@@ -46,8 +46,8 @@ Contexte : PFE startup. Livraison cible : début décembre 2026.
 | **4** | Formulaires (4 formulaires → DB + anti-spam) | ✅ 100% |
 | **5a** | Admin — Auth + Dashboard + CRUD Événements | ✅ 100% |
 | **5b** | Admin — CRUD Activités/Hébergements + Demandes + Paramètres | ✅ 100% |
-| **6** | QA — Sécurité + RTL + SEO + Tests | 🔄 80% (voir §6) |
-| **7** | Production — Déploiement Vercel + Neon main | ⏳ 0% |
+| **6** | QA — Sécurité + RTL + SEO + 7/7 tests smoke | ✅ 100% |
+| **7** | Production — Déploiement Vercel + Neon main | 🔄 50% |
 | Livraison | Guide admin + Formation + Passation | ⏳ 0% |
 
 ---
@@ -196,6 +196,25 @@ npx playwright test
 ---
 
 ## 6. Prochaines étapes dans l'ordre
+
+### Phase 7 — Déploiement production (en cours)
+
+**Fait ✅**
+- Next.js mis à jour vers la dernière version
+- Migration Neon appliquée (`db:migrate` ✅)
+- Code poussé sur GitHub : `https://github.com/mohamed-cheiikh/athlora.git` (branche `master`)
+
+**Reste à faire (nécessite accès Vercel/navigateur) :**
+1. Aller sur **vercel.com** → New Project → importer le repo `athlora`
+2. Configurer les variables d'environnement **Production** dans Vercel :
+   - `DATABASE_URL` = URL poolée Neon branche **main**
+   - `DATABASE_URL_UNPOOLED` = URL directe Neon branche **main**
+   - `SESSION_SECRET` = 32+ chars aléatoires
+   - `BLOB_READ_WRITE_TOKEN` = token Vercel Blob
+   - `NEXT_PUBLIC_SITE_URL` = `https://ton-domaine.com`
+3. Vercel déploie automatiquement depuis le push GitHub
+4. Créer le compte admin client : `npm run admin:create "Nom Client" email@client.dz MotDePasse!`
+5. Saisir le contenu réel via `/admin`
 
 ### Étape immédiate : finir Phase 6 — Tests Playwright
 Créer `e2e/smoke.spec.ts`. Le dev server tourne sur `http://localhost:3000`.

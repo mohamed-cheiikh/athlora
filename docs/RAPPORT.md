@@ -17,8 +17,8 @@
 | **4** | Formulaires (4 formulaires → DB + anti-spam) | ✅ Complété | 100% |
 | **5a** | Admin — Auth + Dashboard + CRUD Événements | ✅ Complété | 100% |
 | **5b** | Admin — CRUD Activités/Hébergements + Demandes + Paramètres | ✅ Complété | 100% |
-| **6** | QA — Sécurité + RTL + SEO + Tests | 🔄 En cours | 80% |
-| **7** | Production — Déploiement Vercel + Neon main | ⏳ À faire | 0% |
+| **6** | QA — Sécurité + RTL + SEO + Tests | ✅ Complété | 100% |
+| **7** | Production — Déploiement Vercel + Neon main | 🔄 En cours | 50% |
 | **Livraison** | Guide admin + Formation + Passation | ⏳ À faire | 0% |
 
 ---
