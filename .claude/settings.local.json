@@ -38,7 +38,18 @@
       "Bash(curl -s -I http://localhost:3000/admin)",
       "Bash(curl *)",
       "Bash(xargs sed *)",
-      "Bash(pkill -f \"next dev\")"
+      "Bash(pkill -f \"next dev\")",
+      "Bash(vercel --version)",
+      "Bash(npm list *)",
+      "Bash(vercel whoami **)",
+      "Bash(vercel whoami *)",
+      "Bash(vercel --yes)",
+      "Bash(vercel inspect *)",
+      "Bash(vercel env *)",
+      "Bash(grep -v \"^$\")",
+      "Bash(vercel --prod --yes)",
+      "Bash(vercel git *)",
+      "Bash(vercel curl *)"
     ]
   }
 }

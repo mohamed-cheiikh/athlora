@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { getDemandesAdmin } from "@/lib/queries/admin/demandes";
 import { updateStatutAction } from "@/lib/actions/admin/demandes";
-import { Phone } from "lucide-react";
+import { Phone, Calendar, Users } from "lucide-react";
 
 const STATUTS = [
   { value: "en_attente", label: "En attente", color: "bg-amber-100 text-amber-700" },
@@ -64,12 +64,15 @@ export default async function AdminDemandesPage({ searchParams }: { searchParams
                       <Phone size={13} /> <bdi dir="ltr">{d.telephone}</bdi>
                     </a>
                     {d.dateSouhaitee && (
-                      <span className="text-[var(--color-on-surface-variant)]">
-                        📅 {new Date(d.dateSouhaitee).toLocaleDateString("fr-DZ")}
+                      <span className="flex items-center gap-1 text-[var(--color-on-surface-variant)]">
+                        <Calendar size={13} />
+                        {new Date(d.dateSouhaitee).toLocaleDateString("fr-DZ")}
                         {d.dateFin && ` → ${new Date(d.dateFin).toLocaleDateString("fr-DZ")}`}
                       </span>
                     )}
-                    <span className="text-[var(--color-on-surface-variant)]">👥 {d.nbPersonnes} pers.</span>
+                    <span className="flex items-center gap-1 text-[var(--color-on-surface-variant)]">
+                      <Users size={13} /> {d.nbPersonnes} pers.
+                    </span>
                   </div>
                   {d.remarques && <p className="text-xs text-[var(--color-on-surface-variant)] mt-2 italic">{d.remarques}</p>}
                 </div>
