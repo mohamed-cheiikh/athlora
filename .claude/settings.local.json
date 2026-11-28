@@ -49,7 +49,9 @@
       "Bash(grep -v \"^$\")",
       "Bash(vercel --prod --yes)",
       "Bash(vercel git *)",
-      "Bash(vercel curl *)"
+      "Bash(vercel curl *)",
+      "Bash(vercel logs *)",
+      "Bash(vercel storage *)"
     ]
   }
 }

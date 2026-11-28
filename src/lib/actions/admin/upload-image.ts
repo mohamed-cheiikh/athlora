@@ -12,6 +12,12 @@ export async function uploadImageAction(formData: FormData): Promise<string | nu
   const ext = file.name.split(".").pop() ?? "jpg";
   const filename = `athlora/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
 
-  const blob = await put(filename, file, { access: "public" });
-  return blob.url;
+  try {
+    // @vercel/blob auto-détecte BLOB_READ_WRITE_TOKEN ou VERCEL_OIDC_TOKEN+BLOB_STORE_ID
+    const blob = await put(filename, file, { access: "public" });
+    return blob.url;
+  } catch (err) {
+    console.error("Image upload failed:", err);
+    return null;
+  }
 }
