@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
+import NextLink from "next/link";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { Menu, X, Lock } from "lucide-react";
 
@@ -51,11 +52,10 @@ export default function Header() {
               <Link
                 key={key}
                 href={href}
-                className={`px-[var(--spacing-space-md)] py-[var(--spacing-space-sm)] text-[14px] font-bold tracking-wide rounded-xl transition-colors ${
-                  isActive
+                className={`px-[var(--spacing-space-md)] py-[var(--spacing-space-sm)] text-[14px] font-bold tracking-wide rounded-xl transition-colors ${isActive
                     ? "bg-[var(--color-primary-container)] text-[var(--color-on-primary)] shadow-sm"
                     : "text-[var(--color-on-surface-variant)] hover:text-[var(--color-secondary)]"
-                }`}
+                  }`}
               >
                 {t(key)}
               </Link>
@@ -71,11 +71,10 @@ export default function Header() {
               <button
                 key={loc}
                 onClick={() => switchLocale(loc)}
-                className={`px-[var(--spacing-space-sm)] py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide transition-all ${
-                  locale === loc
+                className={`px-[var(--spacing-space-sm)] py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide transition-all ${locale === loc
                     ? "bg-[var(--color-primary-container)] text-[var(--color-on-primary)] shadow-sm"
                     : "text-[var(--color-on-surface-variant)] hover:text-[var(--color-secondary)]"
-                }`}
+                  }`}
               >
                 {loc === "fr" ? "FR" : "عربي"}
               </button>
@@ -83,13 +82,13 @@ export default function Header() {
           </div>
 
           {/* Lien Admin */}
-          <Link
+          <NextLink
             href="/admin"
             className="hidden sm:inline-flex items-center gap-[var(--spacing-space-xs)] px-[var(--spacing-space-md)] py-[var(--spacing-space-sm)] rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] text-[14px] font-bold tracking-wide transition-transform hover:scale-[1.02] shadow-sm hover:bg-[var(--color-primary-container)]"
           >
             <Lock size={16} className="text-[var(--color-secondary)]" />
             <span>{t("admin")}</span>
-          </Link>
+          </NextLink>
 
           {/* Burger mobile */}
           <button
@@ -113,24 +112,23 @@ export default function Header() {
                 key={key}
                 href={href}
                 onClick={() => setMenuOpen(false)}
-                className={`px-[var(--spacing-space-md)] py-[var(--spacing-space-sm)] rounded-xl text-[14px] font-bold transition-colors ${
-                  isActive
+                className={`px-[var(--spacing-space-md)] py-[var(--spacing-space-sm)] rounded-xl text-[14px] font-bold transition-colors ${isActive
                     ? "bg-[var(--color-primary-container)] text-[var(--color-on-primary)]"
                     : "text-[var(--color-on-surface)] hover:text-[var(--color-secondary)] hover:bg-[var(--color-surface-container-low)]"
-                }`}
+                  }`}
               >
                 {t(key)}
               </Link>
             );
           })}
-          <Link
+          <NextLink
             href="/admin"
             onClick={() => setMenuOpen(false)}
             className="mt-2 inline-flex items-center gap-2 px-[var(--spacing-space-md)] py-[var(--spacing-space-sm)] rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] text-[14px] font-bold"
           >
             <Lock size={16} className="text-[var(--color-secondary)]" />
             {t("admin")}
-          </Link>
+          </NextLink>
         </div>
       )}
     </header>
