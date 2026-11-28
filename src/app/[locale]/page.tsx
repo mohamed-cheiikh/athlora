@@ -1,6 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
 import { getTranslations } from "next-intl/server";
-import { getLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getEvenementsALaUne } from "@/lib/queries/evenements";
 import { getActivitesSport, getActivitesTourisme } from "@/lib/queries/activites";
@@ -8,7 +7,29 @@ import { getHebergementsAccueil } from "@/lib/queries/hebergements";
 import { EventCard } from "@/components/cards/EventCard";
 import { ActivityCard } from "@/components/cards/ActivityCard";
 import { StayCard } from "@/components/cards/StayCard";
+import { HeroCarousel, type CarouselSlide } from "@/components/home/HeroCarousel";
+import { FadeIn, FadeInStagger, FadeInItem } from "@/components/home/FadeIn";
 import { Mountain, Heart, Users } from "lucide-react";
+
+const SPORT_GRADIENT: Record<string, string> = {
+  course:    "from-orange-400 to-red-600",
+  randonnee: "from-emerald-500 to-teal-700",
+  cyclisme:  "from-blue-500 to-indigo-700",
+  natation:  "from-cyan-400 to-blue-600",
+  trail:     "from-amber-500 to-orange-800",
+  autre:     "from-slate-400 to-slate-600",
+};
+
+const ACTIVITY_GRADIENT: Record<string, string> = {
+  sport:    "from-teal-500 to-emerald-700",
+  tourisme: "from-purple-500 to-indigo-700",
+};
+
+const STAY_GRADIENT: Record<string, string> = {
+  hotel:   "from-amber-500 to-orange-700",
+  auberge: "from-green-500 to-emerald-700",
+  motel:   "from-sky-400 to-indigo-600",
+};
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -30,11 +51,47 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   const [t, featuredEvents, sportActivities, tourismActivities, stays] = await Promise.all([
     getTranslations({ locale }),
-    getEvenementsALaUne(3),
-    getActivitesSport(4),
+    getEvenementsALaUne(6),
+    getActivitesSport(6),
     getActivitesTourisme(4),
-    getHebergementsAccueil(3),
+    getHebergementsAccueil(5),
   ]);
+
+  const isAr = locale === "ar";
+
+  // ── Build carousel slides ──────────────────────────────────────
+  const eventSlides: CarouselSlide[] = featuredEvents.map((e) => ({
+    id: e.id,
+    titre: isAr && e.titreAr ? e.titreAr : e.titreFr,
+    lieu: isAr && e.lieuAr ? e.lieuAr : e.lieuFr,
+    zone: e.zone,
+    image: e.image,
+    href: `/evenements/${e.slug}`,
+    gradient: SPORT_GRADIENT[e.sportType] ?? SPORT_GRADIENT.autre,
+    category: "evenement",
+  }));
+
+  const activitySlides: CarouselSlide[] = [...sportActivities, ...tourismActivities].map((a) => ({
+    id: a.id,
+    titre: isAr && a.titreAr ? a.titreAr : a.titreFr,
+    lieu: isAr && a.lieuAr ? a.lieuAr : a.lieuFr,
+    zone: a.zone,
+    image: a.image,
+    href: `/activites/${a.slug}`,
+    gradient: ACTIVITY_GRADIENT[a.categoriePrincipale] ?? ACTIVITY_GRADIENT.sport,
+    category: "activite",
+  }));
+
+  const staySlides: CarouselSlide[] = stays.map((s) => ({
+    id: s.id,
+    titre: isAr && s.nomAr ? s.nomAr : s.nomFr,
+    lieu: s.adresse,
+    zone: s.zone,
+    image: s.image,
+    href: `/hebergements/${s.slug}`,
+    gradient: STAY_GRADIENT[s.type] ?? STAY_GRADIENT.hotel,
+    category: "hebergement",
+  }));
 
   const values = [
     { icon: <Heart className="w-6 h-6 text-[var(--color-secondary)]" />, titleKey: "home.value1Title" as const, descKey: "home.value1Desc" as const },
@@ -50,50 +107,80 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           className="absolute inset-0 opacity-10"
           style={{ backgroundImage: "radial-gradient(circle at 20% 50%, #FF5E00 0%, transparent 50%), radial-gradient(circle at 80% 20%, #fff 0%, transparent 40%)" }}
         />
-        <div className="relative max-w-7xl mx-auto px-4 lg:px-[var(--spacing-margin)] py-24 md:py-36 flex flex-col gap-6 items-start">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--color-secondary)]/20 border border-[var(--color-secondary)]/30">
-            <span className="w-2 h-2 rounded-full bg-[var(--color-secondary)] animate-pulse" />
-            <span className="text-[11px] font-extrabold uppercase tracking-widest text-[var(--color-secondary)]">
-              Alger • Oran • Mostaganem
-            </span>
-          </div>
+        <div className="relative max-w-7xl mx-auto px-4 lg:px-[var(--spacing-margin)] py-20 md:py-28 flex flex-col gap-6 items-start">
+          <FadeIn direction="none" delay={0.1}>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--color-secondary)]/20 border border-[var(--color-secondary)]/30">
+              <span className="w-2 h-2 rounded-full bg-[var(--color-secondary)] animate-pulse" />
+              <span className="text-[11px] font-extrabold uppercase tracking-widest text-[var(--color-secondary)]">
+                Alger • Oran • Mostaganem
+              </span>
+            </div>
+          </FadeIn>
 
-          <h1 className="text-4xl md:text-6xl font-extrabold text-white leading-tight max-w-3xl">
-            {t("home.heroTitle")}
-          </h1>
-          <p className="text-lg text-white/70 max-w-xl leading-relaxed">
-            {t("home.heroSubtitle")}
-          </p>
-          <div className="flex flex-wrap gap-3 pt-2">
-            <Link
-              href="/evenements"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--color-secondary)] text-white font-bold text-sm hover:opacity-90 transition-opacity shadow-lg shadow-orange-900/30"
-            >
-              {t("home.discoverEvents")}
-            </Link>
-            <Link
-              href="/activites"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/10 border border-white/20 text-white font-bold text-sm hover:bg-white/20 transition-colors backdrop-blur-sm"
-            >
-              {t("home.exploreActivities")}
-            </Link>
-          </div>
+          <FadeIn direction="up" delay={0.2}>
+            <h1 className="text-4xl md:text-6xl font-extrabold text-white leading-tight max-w-3xl">
+              {t("home.heroTitle")}
+            </h1>
+          </FadeIn>
+
+          <FadeIn direction="up" delay={0.3}>
+            <p className="text-lg text-white/70 max-w-xl leading-relaxed">
+              {t("home.heroSubtitle")}
+            </p>
+          </FadeIn>
+
+          <FadeIn direction="up" delay={0.4}>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Link
+                href="/evenements"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--color-secondary)] text-white font-bold text-sm hover:opacity-90 transition-opacity shadow-lg shadow-orange-900/30"
+              >
+                {t("home.discoverEvents")}
+              </Link>
+              <Link
+                href="/activites"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/10 border border-white/20 text-white font-bold text-sm hover:bg-white/20 transition-colors backdrop-blur-sm"
+              >
+                {t("home.exploreActivities")}
+              </Link>
+            </div>
+          </FadeIn>
         </div>
+
+        {/* ── Photo carousel by category ───────────────────────────── */}
+        <HeroCarousel
+          slides={{
+            evenements: eventSlides,
+            activites: activitySlides,
+            hebergements: staySlides,
+          }}
+          labels={{
+            evenements: t("admin.events"),
+            activites: t("admin.activities"),
+            hebergements: t("admin.stays"),
+            discover: t("common.seeDetails"),
+          }}
+          dir={isAr ? "rtl" : "ltr"}
+        />
       </section>
 
       {/* ── Événements à la une ─────────────────────────────────────── */}
       {featuredEvents.length > 0 && (
         <section className="py-16 md:py-20 max-w-7xl mx-auto px-4 lg:px-[var(--spacing-margin)]">
-          <SectionHeader
-            title={t("home.featuredEvents")}
-            linkHref="/evenements"
-            linkLabel={t("home.seeAllEvents")}
-          />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-            {featuredEvents.map((event) => (
-              <EventCard key={event.id} event={event} locale={locale} />
+          <FadeIn direction="left">
+            <SectionHeader
+              title={t("home.featuredEvents")}
+              linkHref="/evenements"
+              linkLabel={t("home.seeAllEvents")}
+            />
+          </FadeIn>
+          <FadeInStagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8" staggerDelay={0.08}>
+            {featuredEvents.slice(0, 3).map((event) => (
+              <FadeInItem key={event.id}>
+                <EventCard event={event} locale={locale} />
+              </FadeInItem>
             ))}
-          </div>
+          </FadeInStagger>
         </section>
       )}
 
@@ -101,16 +188,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {sportActivities.length > 0 && (
         <section className="py-16 md:py-20 bg-[var(--color-surface-container-low)]">
           <div className="max-w-7xl mx-auto px-4 lg:px-[var(--spacing-margin)]">
-            <SectionHeader
-              title={t("home.sportActivities")}
-              linkHref="/activites"
-              linkLabel={t("home.seeAll")}
-            />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
-              {sportActivities.map((act) => (
-                <ActivityCard key={act.id} activity={act} locale={locale} />
+            <FadeIn direction="left">
+              <SectionHeader
+                title={t("home.sportActivities")}
+                linkHref="/activites"
+                linkLabel={t("home.seeAll")}
+              />
+            </FadeIn>
+            <FadeInStagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8" staggerDelay={0.07}>
+              {sportActivities.slice(0, 4).map((act) => (
+                <FadeInItem key={act.id}>
+                  <ActivityCard activity={act} locale={locale} />
+                </FadeInItem>
               ))}
-            </div>
+            </FadeInStagger>
           </div>
         </section>
       )}
@@ -118,16 +209,20 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {/* ── Activités touristiques ──────────────────────────────────── */}
       {tourismActivities.length > 0 && (
         <section className="py-16 md:py-20 max-w-7xl mx-auto px-4 lg:px-[var(--spacing-margin)]">
-          <SectionHeader
-            title={t("home.tourismActivities")}
-            linkHref="/activites"
-            linkLabel={t("home.seeAll")}
-          />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
+          <FadeIn direction="left">
+            <SectionHeader
+              title={t("home.tourismActivities")}
+              linkHref="/activites"
+              linkLabel={t("home.seeAll")}
+            />
+          </FadeIn>
+          <FadeInStagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8" staggerDelay={0.07}>
             {tourismActivities.map((act) => (
-              <ActivityCard key={act.id} activity={act} locale={locale} />
+              <FadeInItem key={act.id}>
+                <ActivityCard activity={act} locale={locale} />
+              </FadeInItem>
             ))}
-          </div>
+          </FadeInStagger>
         </section>
       )}
 
@@ -135,41 +230,46 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {stays.length > 0 && (
         <section className="py-16 md:py-20 bg-[var(--color-surface-container-low)]">
           <div className="max-w-7xl mx-auto px-4 lg:px-[var(--spacing-margin)]">
-            <SectionHeader
-              title={t("home.ourStays")}
-              linkHref="/hebergements"
-              linkLabel={t("home.seeAllStays")}
-            />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-              {stays.map((stay) => (
-                <StayCard key={stay.id} stay={stay} locale={locale} />
+            <FadeIn direction="left">
+              <SectionHeader
+                title={t("home.ourStays")}
+                linkHref="/hebergements"
+                linkLabel={t("home.seeAllStays")}
+              />
+            </FadeIn>
+            <FadeInStagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-8" staggerDelay={0.08}>
+              {stays.slice(0, 3).map((stay) => (
+                <FadeInItem key={stay.id}>
+                  <StayCard stay={stay} locale={locale} />
+                </FadeInItem>
               ))}
-            </div>
+            </FadeInStagger>
           </div>
         </section>
       )}
 
       {/* ── Valeurs ─────────────────────────────────────────────────── */}
       <section className="py-16 md:py-20 max-w-7xl mx-auto px-4 lg:px-[var(--spacing-margin)]">
-        <SectionHeader title={t("home.ourValues")} />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+        <FadeIn direction="left">
+          <SectionHeader title={t("home.ourValues")} />
+        </FadeIn>
+        <FadeInStagger className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8" staggerDelay={0.1}>
           {values.map(({ icon, titleKey, descKey }) => (
-            <div
-              key={titleKey}
-              className="rounded-2xl border border-[var(--color-outline-variant)] bg-[var(--color-surface)] p-6 flex flex-col gap-3"
-            >
-              <div className="w-12 h-12 rounded-xl bg-[var(--color-secondary)]/10 flex items-center justify-center">
-                {icon}
+            <FadeInItem key={titleKey}>
+              <div className="rounded-2xl border border-[var(--color-outline-variant)] bg-[var(--color-surface)] p-6 flex flex-col gap-3 hover:shadow-md transition-shadow duration-300">
+                <div className="w-12 h-12 rounded-xl bg-[var(--color-secondary)]/10 flex items-center justify-center">
+                  {icon}
+                </div>
+                <h3 className="font-extrabold text-[var(--color-on-surface)] text-lg">
+                  {t(titleKey)}
+                </h3>
+                <p className="text-sm text-[var(--color-on-surface-variant)] leading-relaxed">
+                  {t(descKey)}
+                </p>
               </div>
-              <h3 className="font-extrabold text-[var(--color-on-surface)] text-lg">
-                {t(titleKey)}
-              </h3>
-              <p className="text-sm text-[var(--color-on-surface-variant)] leading-relaxed">
-                {t(descKey)}
-              </p>
-            </div>
+            </FadeInItem>
           ))}
-        </div>
+        </FadeInStagger>
       </section>
     </>
   );
