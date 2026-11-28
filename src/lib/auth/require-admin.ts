@@ -6,8 +6,14 @@ import { SESSION_COOKIE, verifySessionToken } from "./session";
 export async function requireAdmin() {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
-  if (!token) redirect("/admin/login");
+  if (!token) {
+    console.error("[requireAdmin] NO TOKEN — cookie absent");
+    redirect("/admin/login");
+  }
   const session = await verifySessionToken(token);
-  if (!session) redirect("/admin/login");
+  if (!session) {
+    console.error("[requireAdmin] INVALID TOKEN — verify failed");
+    redirect("/admin/login");
+  }
   return session;
 }
