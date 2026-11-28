@@ -55,7 +55,8 @@
       "Bash(PLAYWRIGHT_BASE_URL=https://athlora-livid.vercel.app npx playwright test e2e/smoke.spec.ts --grep \"Admin.*CRUD\" --reporter=list)",
       "Bash(python3 -c ' *)",
       "Bash(PLAYWRIGHT_BASE_URL=https://athlora-livid.vercel.app TEST_ADMIN_EMAIL=khadidjazaraa2730@gmail.com TEST_ADMIN_PASSWORD=khadidja2700 npx playwright test e2e/smoke.spec.ts --grep \"login\" --reporter=list)",
-      "Bash(npx drizzle-kit *)"
+      "Bash(npx drizzle-kit *)",
+      "Bash(vercel project *)"
     ]
   }
 }

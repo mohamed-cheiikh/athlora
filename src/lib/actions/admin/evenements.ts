@@ -50,7 +50,9 @@ function formToInsert(fd: FormData, imageUrl?: string | null): EvenementInsert {
 }
 
 export async function createEvenementAction(_: unknown, formData: FormData) {
+  console.log("[createEvenementAction] called — titreFr:", formData.get("titreFr"));
   await requireAdmin();
+  console.log("[createEvenementAction] requireAdmin passed");
 
   let imageUrl: string | null = null;
   const imageFile = formData.get("image") as File | null;
