@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useTranslations, useLocale } from "next-intl";
 import NextLink from "next/link";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { Menu, X, Lock } from "lucide-react";
+import { Menu, X, Lock, Compass } from "lucide-react";
 
 const NAV_LINKS = [
   { key: "home", href: "/" },
@@ -30,7 +30,7 @@ export default function Header() {
     <header className="fixed top-0 start-0 end-0 w-full z-50 bg-[var(--color-surface)]/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(10,27,58,0.06)] border-b border-[var(--color-surface-container-high)]/60">
       <div className="h-20 w-full px-[var(--spacing-space-lg)] lg:px-[var(--spacing-margin)] flex items-center justify-between gap-[var(--spacing-space-md)]">
 
-        {/* Logo + badge ville */}
+        {/* Logo + badge destinations */}
         <div className="flex items-center gap-[var(--spacing-space-sm)]">
           <Link href="/" className="flex items-center gap-2.5 group">
             <Image
@@ -42,13 +42,13 @@ export default function Header() {
               priority
             />
           </Link>
-          <span className="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full bg-orange-100 text-[var(--color-secondary)] border border-orange-200 text-[10px] font-extrabold uppercase tracking-wider ms-[var(--spacing-space-xs)]">
-            Mostaganem
+          <span className="hidden xl:inline-flex items-center px-2.5 py-1 rounded-full bg-[var(--color-surface-container-low)] text-[var(--color-primary)] border border-[var(--color-surface-container-high)] text-[10px] font-extrabold uppercase tracking-wider ms-[var(--spacing-space-xs)]">
+            Alger • Oran • Mosta
           </span>
         </div>
 
-        {/* Nav desktop */}
-        <nav className="hidden lg:flex items-center gap-[var(--spacing-space-xs)] p-1 rounded-xl bg-[var(--color-surface-container-low)] border border-[var(--color-surface-container-high)]">
+        {/* Nav desktop (Capsule v2 Pro) */}
+        <nav className="hidden lg:flex items-center gap-1 p-1 rounded-full bg-[var(--color-surface-container-low)] border border-[var(--color-surface-container-high)]">
           {NAV_LINKS.map(({ key, href }) => {
             const isActive =
               href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -56,8 +56,8 @@ export default function Header() {
               <Link
                 key={key}
                 href={href}
-                className={`px-[var(--spacing-space-md)] py-[var(--spacing-space-sm)] text-[14px] font-bold tracking-wide rounded-xl transition-colors ${isActive
-                  ? "bg-[var(--color-primary-container)] text-[var(--color-on-primary)] shadow-sm"
+                className={`px-4 py-2 text-[13px] font-bold tracking-wide rounded-full transition-all ${isActive
+                  ? "bg-white text-[var(--color-primary)] shadow-sm"
                   : "text-[var(--color-on-surface-variant)] hover:text-[var(--color-secondary)]"
                   }`}
               >
@@ -68,15 +68,15 @@ export default function Header() {
         </nav>
 
         {/* Actions droite */}
-        <div className="flex items-center gap-[var(--spacing-space-sm)]">
+        <div className="flex items-center gap-2.5">
           {/* Sélecteur FR/AR */}
-          <div className="flex items-center p-1 rounded-full bg-[var(--color-surface-container)] border border-[var(--color-surface-container-high)]">
+          <div className="flex items-center p-1 rounded-full bg-[var(--color-surface-container-low)] border border-[var(--color-surface-container-high)]">
             {(["fr", "ar"] as const).map((loc) => (
               <button
                 key={loc}
                 onClick={() => switchLocale(loc)}
-                className={`px-[var(--spacing-space-sm)] py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide transition-all ${locale === loc
-                  ? "bg-[var(--color-primary-container)] text-[var(--color-on-primary)] shadow-sm"
+                className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide transition-all ${locale === loc
+                  ? "bg-[var(--color-primary)] text-white shadow-sm"
                   : "text-[var(--color-on-surface-variant)] hover:text-[var(--color-secondary)]"
                   }`}
               >
@@ -85,13 +85,23 @@ export default function Header() {
             ))}
           </div>
 
-          {/* Lien Admin */}
+          {/* CTA Visiteur Principal */}
+          <Link
+            href="/activites"
+            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--color-secondary)] text-white text-[13px] font-extrabold tracking-wide shadow-[0_4px_14px_rgba(255,94,0,0.3)] hover:bg-[#e65500] transition-all hover:scale-[1.03]"
+          >
+            <Compass size={15} />
+            <span>{t("activities")}</span>
+          </Link>
+
+          {/* Accès Admin discret */}
           <NextLink
             href="/admin"
-            className="hidden sm:inline-flex items-center gap-[var(--spacing-space-xs)] px-[var(--spacing-space-md)] py-[var(--spacing-space-sm)] rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)] text-[14px] font-bold tracking-wide transition-transform hover:scale-[1.02] shadow-sm hover:bg-[var(--color-primary-container)]"
+            title={t("admin")}
+            aria-label={t("admin")}
+            className="hidden sm:inline-flex w-9 h-9 rounded-full bg-[var(--color-surface-container-low)] text-[var(--color-primary)] border border-[var(--color-surface-container-high)] items-center justify-center hover:bg-[var(--color-primary)] hover:text-white transition-colors"
           >
-            <Lock size={16} className="text-[var(--color-secondary)]" />
-            <span>{t("admin")}</span>
+            <Lock size={15} />
           </NextLink>
 
           {/* Burger mobile */}

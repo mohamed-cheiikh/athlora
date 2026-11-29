@@ -1,76 +1,98 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { Calendar, MapPin } from "lucide-react";
+import { Calendar, MapPin, Award, ArrowRight } from "lucide-react";
 import type { Evenement } from "@/db/schema";
 
 const SPORT_GRADIENT: Record<string, string> = {
-  course:    "from-orange-400 to-red-600",
-  randonnee: "from-emerald-500 to-teal-700",
-  cyclisme:  "from-blue-500 to-indigo-700",
-  natation:  "from-cyan-400 to-blue-600",
+  course:    "from-orange-500 to-red-700",
+  randonnee: "from-emerald-500 to-teal-800",
+  cyclisme:  "from-blue-600 to-indigo-800",
+  natation:  "from-cyan-500 to-blue-700",
   trail:     "from-amber-500 to-orange-800",
-  autre:     "from-slate-400 to-slate-600",
+  autre:     "from-slate-600 to-slate-800",
 };
 
 export async function EventCard({ event, locale }: { event: Evenement; locale: string }) {
   const t = await getTranslations({ locale });
-  const titre = locale === "ar" && event.titreAr ? event.titreAr : event.titreFr;
-  const lieu  = locale === "ar" && event.lieuAr  ? event.lieuAr  : event.lieuFr;
+  const isAr = locale === "ar";
+  const titre = isAr && event.titreAr ? event.titreAr : event.titreFr;
+  const lieu  = isAr && event.lieuAr  ? event.lieuAr  : event.lieuFr;
   const isUpcoming = new Date(event.dateDebut) > new Date();
   const gradient = SPORT_GRADIENT[event.sportType] ?? SPORT_GRADIENT.autre;
 
-  const dateStr = new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ" : "fr-DZ", {
+  const dateStr = new Intl.DateTimeFormat(isAr ? "ar-DZ" : "fr-DZ", {
     day: "numeric", month: "short", year: "numeric",
   }).format(new Date(event.dateDebut));
 
   return (
-    <article className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-outline-variant)] shadow-sm hover:shadow-md transition-shadow flex flex-col overflow-hidden">
-      <div className={`relative h-44 bg-gradient-to-br ${gradient} flex items-end p-3`}>
+    <article className="group bg-white rounded-[22px] border border-slate-200/80 shadow-[0_2px_8px_-2px_rgba(10,27,58,0.05)] hover:shadow-[0_12px_24px_-6px_rgba(10,27,58,0.12)] hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden">
+      {/* Visual Header */}
+      <div className={`relative h-48 bg-gradient-to-br ${gradient} flex flex-col justify-between p-4`}>
         {event.image && (
-          <img src={event.image} alt={titre} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+          <img
+            src={event.image}
+            alt={titre}
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            loading="lazy"
+          />
         )}
-        <div className="relative flex gap-2 flex-wrap">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-black/40 backdrop-blur-sm text-white border border-white/20">
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0A1B3A]/85 via-[#0A1B3A]/15 to-transparent" />
+
+        {/* Top Badges (Separated Left / Right) */}
+        <div className="relative z-10 flex items-center justify-between gap-2">
+          <span className="text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[var(--color-secondary)] text-white shadow-sm">
             {t(`enums.sportType.${event.sportType}` as "enums.sportType.course")}
           </span>
-          {event.aLaUne && (
-            <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[var(--color-secondary)] text-white">
-              {t("common.featured")}
-            </span>
-          )}
-          <span className={`text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg ${
-            isUpcoming ? "bg-green-600 text-white" : "bg-black/50 text-white/70"
-          }`}>
+          <span
+            className={`text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full backdrop-blur-md border ${
+              isUpcoming
+                ? "bg-emerald-500/25 text-emerald-100 border-emerald-400/40"
+                : "bg-black/50 text-white/80 border-white/20"
+            }`}
+          >
             {isUpcoming ? t("common.upcoming") : t("common.past")}
           </span>
         </div>
+
+        {/* Bottom Location Caption */}
+        <div className="relative z-10 flex items-center gap-1.5 text-xs font-bold text-white/95">
+          <MapPin size={13} className="shrink-0 text-[var(--color-secondary)]" />
+          <span className="line-clamp-1">{lieu} • {event.zone}</span>
+        </div>
       </div>
 
-      <div className="p-4 flex flex-col gap-3 flex-1">
-        <h3 className="font-bold text-[var(--color-on-surface)] text-base leading-snug line-clamp-2">
+      {/* Body */}
+      <div className="p-5 flex flex-col gap-3 flex-1">
+        <h3 className="font-extrabold text-[var(--color-primary)] text-base md:text-lg leading-snug line-clamp-2 group-hover:text-[var(--color-secondary)] transition-colors">
           {titre}
         </h3>
 
-        <div className="flex flex-col gap-1.5 text-sm text-[var(--color-on-surface-variant)]">
-          <div className="flex items-center gap-2">
-            <Calendar size={14} className="shrink-0 text-[var(--color-secondary)]" />
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-semibold text-slate-500">
+          <span className="inline-flex items-center gap-1.5">
+            <Calendar size={14} className="shrink-0 text-[var(--color-tertiary)]" />
             <bdi dir="ltr">{dateStr}</bdi>
-          </div>
-          <div className="flex items-center gap-2">
-            <MapPin size={14} className="shrink-0 text-[var(--color-secondary)]" />
-            <span className="line-clamp-1">{lieu} — {event.zone}</span>
-          </div>
+          </span>
+          {event.niveau && (
+            <span className="inline-flex items-center gap-1.5">
+              <Award size={14} className="shrink-0 text-[var(--color-secondary)]" />
+              {t(`enums.niveau.${event.niveau}` as "enums.niveau.debutant")}
+            </span>
+          )}
         </div>
 
-        <div className="mt-auto pt-3 flex items-center justify-between border-t border-[var(--color-outline-variant)]">
-          <span className="font-extrabold text-[var(--color-secondary)]">
-            {event.prix ? `${event.prix.toLocaleString()} DA` : t("common.free")}
-          </span>
+        {/* Footer */}
+        <div className="mt-auto pt-4 flex items-center justify-between border-t border-slate-100">
+          <div>
+            <span className="text-lg font-extrabold text-[var(--color-secondary)]">
+              {event.prix ? `${event.prix.toLocaleString()} DA` : t("common.free")}
+            </span>
+          </div>
           <Link
             href={`/evenements/${event.slug}` as "/"}
-            className="text-sm font-bold text-[var(--color-primary)] hover:text-[var(--color-secondary)] transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--color-primary)] text-white text-xs font-extrabold hover:bg-[var(--color-secondary)] transition-colors shadow-sm"
           >
-            {t("common.seeDetails")} →
+            <span>{t("common.seeDetails")}</span>
+            <ArrowRight size={13} className={isAr ? "rotate-180" : ""} />
           </Link>
         </div>
       </div>
