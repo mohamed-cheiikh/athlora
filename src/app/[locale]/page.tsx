@@ -10,7 +10,7 @@ import { StayCard } from "@/components/cards/StayCard";
 import { HeroCarousel, type CarouselSlide } from "@/components/home/HeroCarousel";
 import { QuickSearchBar } from "@/components/home/QuickSearchBar";
 import { FadeIn, FadeInStagger, FadeInItem } from "@/components/home/FadeIn";
-import { Mountain, Heart, Users, Calendar, MapPin, Sparkles, ArrowRight } from "lucide-react";
+import { Mountain, Heart, Users } from "lucide-react";
 
 const SPORT_GRADIENT: Record<string, string> = {
   course: "from-orange-400 to-red-600",
@@ -100,141 +100,48 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     { icon: <Users className="w-6 h-6 text-[var(--color-secondary)]" />, titleKey: "home.value3Title" as const, descKey: "home.value3Desc" as const },
   ];
 
-  const topEvent = featuredEvents[0] ?? null;
-
   return (
     <>
-      {/* ── Hero Split v2 Pro ─────────────────────────────────────────── */}
+      {/* ── Hero v2 Pro ───────────────────────────────────────────────── */}
       <section className="relative bg-[var(--color-primary)] overflow-hidden">
         <div
           className="absolute inset-0 opacity-15 pointer-events-none"
           style={{ backgroundImage: "radial-gradient(circle at 20% 45%, #FF5E00 0%, transparent 45%), radial-gradient(circle at 85% 20%, #2563EB 0%, transparent 40%)" }}
         />
-        <div className="relative max-w-7xl mx-auto px-4 lg:px-[var(--spacing-margin)] py-14 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-          {/* Colonne Gauche : Titre + Search Bar + CTA */}
-          <div className="lg:col-span-7 flex flex-col gap-6 items-start">
-            <FadeIn direction="up" delay={0.15}>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.1] tracking-tight max-w-2xl">
-                {t("home.heroTitle")}
-              </h1>
-            </FadeIn>
+        <div className="relative max-w-7xl mx-auto px-4 lg:px-[var(--spacing-margin)] py-16 md:py-24 flex flex-col gap-6 items-start">
+          <FadeIn direction="up" delay={0.15}>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.1] tracking-tight max-w-3xl">
+              {t("home.heroTitle")}
+            </h1>
+          </FadeIn>
 
-            <FadeIn direction="up" delay={0.25}>
-              <p className="text-base md:text-lg text-slate-300 max-w-xl leading-relaxed">
-                {t("home.heroSubtitle")}
-              </p>
-            </FadeIn>
+          <FadeIn direction="up" delay={0.25}>
+            <p className="text-base md:text-lg text-slate-300 max-w-2xl leading-relaxed">
+              {t("home.heroSubtitle")}
+            </p>
+          </FadeIn>
 
-            {/* Barre de recherche rapide v2 Pro */}
-            <FadeIn direction="up" delay={0.35} className="w-full pt-1">
-              <QuickSearchBar locale={locale} />
-            </FadeIn>
+          {/* Barre de recherche rapide v2 Pro */}
+          <FadeIn direction="up" delay={0.35} className="w-full pt-1">
+            <QuickSearchBar locale={locale} />
+          </FadeIn>
 
-            <FadeIn direction="up" delay={0.45}>
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link
-                  href="/evenements"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 border border-white/20 text-white font-bold text-xs sm:text-sm hover:bg-white/20 transition-colors backdrop-blur-sm"
-                >
-                  {t("home.discoverEvents")}
-                </Link>
-                <Link
-                  href="/activites"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 border border-white/20 text-white font-bold text-xs sm:text-sm hover:bg-white/20 transition-colors backdrop-blur-sm"
-                >
-                  {t("home.exploreActivities")}
-                </Link>
-              </div>
-            </FadeIn>
-          </div>
-
-          {/* Colonne Droite : Carte Vedette "À la une" */}
-          <div className="lg:col-span-5">
-            <FadeIn direction="up" delay={0.3}>
-              {topEvent ? (
-                <div className="rounded-3xl bg-[#11254D]/90 backdrop-blur-xl border border-white/15 p-5 shadow-2xl flex flex-col gap-4">
-                  <div className="relative h-44 rounded-2xl overflow-hidden bg-gradient-to-br from-[#163266] to-[#0A1B3A] flex flex-col justify-between p-4">
-                    {topEvent.image && (
-                      <img
-                        src={topEvent.image}
-                        alt={isAr && topEvent.titreAr ? topEvent.titreAr : topEvent.titreFr}
-                        className="absolute inset-0 w-full h-full object-cover"
-                      />
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0A1B3A]/90 via-[#0A1B3A]/20 to-transparent" />
-                    <div className="relative z-10 flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--color-secondary)] text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm">
-                        <Sparkles size={11} />
-                        {t("common.featured")}
-                      </span>
-                      <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-extrabold uppercase tracking-wider backdrop-blur-sm">
-                        {topEvent.zone}
-                      </span>
-                    </div>
-                    <div className="relative z-10 flex items-center gap-1.5 text-xs font-bold text-slate-200">
-                      <MapPin size={13} className="text-[var(--color-secondary)] shrink-0" />
-                      <span className="truncate">{isAr && topEvent.lieuAr ? topEvent.lieuAr : topEvent.lieuFr}</span>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2 px-1">
-                    <h2 className="text-lg md:text-xl font-extrabold text-white leading-snug line-clamp-2">
-                      {isAr && topEvent.titreAr ? topEvent.titreAr : topEvent.titreFr}
-                    </h2>
-                    <div className="flex items-center gap-3 text-xs text-slate-300 font-semibold">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Calendar size={13} className="text-[var(--color-secondary)]" />
-                        <bdi dir="ltr">
-                          {new Intl.DateTimeFormat(isAr ? "ar-DZ" : "fr-DZ", { day: "numeric", month: "short", year: "numeric" }).format(new Date(topEvent.dateDebut))}
-                        </bdi>
-                      </span>
-                      <span>•</span>
-                      <span>{t(`enums.sportType.${topEvent.sportType}` as "enums.sportType.course")}</span>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 border-t border-white/10 flex items-center justify-between px-1">
-                    <div>
-                      <span className="text-xl font-extrabold text-[var(--color-secondary)]">
-                        {topEvent.prix ? `${topEvent.prix.toLocaleString()} DA` : t("common.free")}
-                      </span>
-                    </div>
-                    <Link
-                      href={`/evenements/${topEvent.slug}` as "/"}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[var(--color-primary)] text-xs font-extrabold hover:bg-slate-100 transition-colors shadow-sm"
-                    >
-                      <span>{t("common.seeDetails")}</span>
-                      <ArrowRight size={14} className={isAr ? "rotate-180" : ""} />
-                    </Link>
-                  </div>
-                </div>
-              ) : (
-                <div className="rounded-3xl bg-[#11254D]/90 backdrop-blur-xl border border-white/15 p-6 shadow-2xl flex flex-col gap-4">
-                  <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[var(--color-secondary)]">
-                    <Sparkles size={14} />
-                    <span>{isAr ? "منصة أتلور" : "Plateforme Athlora"}</span>
-                  </div>
-                  <p className="text-xl font-extrabold text-white leading-snug">
-                    {isAr ? "اكتشف أفضل المسارات والأنشطة الرياضية في الجزائر" : "Trails côtiers, sports nautiques et hébergements labellisés"}
-                  </p>
-                  <div className="grid grid-cols-3 gap-3 pt-2">
-                    <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-                      <p className="text-xl font-extrabold text-[var(--color-secondary)]">3</p>
-                      <p className="text-[11px] text-slate-300 font-semibold">{isAr ? "ولايات" : "Wilayas"}</p>
-                    </div>
-                    <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-                      <p className="text-xl font-extrabold text-blue-400">24h</p>
-                      <p className="text-[11px] text-slate-300 font-semibold">{isAr ? "تأكيد" : "Réponse"}</p>
-                    </div>
-                    <div className="p-3 rounded-2xl bg-white/5 border border-white/10">
-                      <p className="text-xl font-extrabold text-emerald-400">100%</p>
-                      <p className="text-[11px] text-slate-300 font-semibold">{isAr ? "موثوق" : "Certifié"}</p>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </FadeIn>
-          </div>
+          <FadeIn direction="up" delay={0.45}>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                href="/evenements"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 border border-white/20 text-white font-bold text-xs sm:text-sm hover:bg-white/20 transition-colors backdrop-blur-sm"
+              >
+                {t("home.discoverEvents")}
+              </Link>
+              <Link
+                href="/activites"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 border border-white/20 text-white font-bold text-xs sm:text-sm hover:bg-white/20 transition-colors backdrop-blur-sm"
+              >
+                {t("home.exploreActivities")}
+              </Link>
+            </div>
+          </FadeIn>
         </div>
 
         {/* ── Photo carousel by category ───────────────────────────── */}
