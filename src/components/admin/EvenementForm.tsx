@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import type { Evenement } from "@/db/schema";
 import { Loader2 } from "lucide-react";
 
@@ -129,9 +130,9 @@ export function EvenementForm({ event, action, submitLabel }: Props) {
           {isPending && <Loader2 size={16} className="animate-spin" />}
           {isPending ? "Enregistrement…" : submitLabel}
         </button>
-        <a href="/admin/evenements" className="px-6 py-3 rounded-xl border border-[var(--color-outline-variant)] text-sm font-bold text-[var(--color-on-surface)] hover:bg-[var(--color-surface-container-low)]">
+        <Link href="/admin/evenements" className="px-6 py-3 rounded-xl border border-[var(--color-outline-variant)] text-sm font-bold text-[var(--color-on-surface)] hover:bg-[var(--color-surface-container-low)]">
           Annuler
-        </a>
+        </Link>
       </div>
     </form>
   );

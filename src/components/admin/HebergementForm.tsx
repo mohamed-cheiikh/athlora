@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import type { Hebergement } from "@/db/schema";
 import { Loader2 } from "lucide-react";
 
@@ -10,14 +11,14 @@ const TYPES = ["hotel", "auberge", "motel"] as const;
 const ZONES = ["Alger", "Oran", "Mostaganem"] as const;
 
 const AMENITIES: { key: string; label: string }[] = [
-  { key: "wifi",           label: "WiFi" },
-  { key: "parking",        label: "Parking" },
-  { key: "piscine",        label: "Piscine" },
-  { key: "restaurant",     label: "Restaurant" },
-  { key: "clim",           label: "Climatisation" },
+  { key: "wifi", label: "WiFi" },
+  { key: "parking", label: "Parking" },
+  { key: "piscine", label: "Piscine" },
+  { key: "restaurant", label: "Restaurant" },
+  { key: "clim", label: "Climatisation" },
   { key: "petit_dejeuner", label: "Petit-déjeuner" },
-  { key: "salle_sport",    label: "Salle de sport" },
-  { key: "spa",            label: "Spa" },
+  { key: "salle_sport", label: "Salle de sport" },
+  { key: "spa", label: "Spa" },
 ];
 
 interface Props {
@@ -133,12 +134,12 @@ export function HebergementForm({ hebergement, action, submitLabel }: Props) {
           {isPending && <Loader2 size={16} className="animate-spin" />}
           {isPending ? "Enregistrement…" : submitLabel}
         </button>
-        <a
+        <Link
           href="/admin/hebergements"
           className="px-6 py-3 rounded-xl border border-[var(--color-outline-variant)] text-sm font-bold text-[var(--color-on-surface)] hover:bg-[var(--color-surface-container-low)]"
         >
           Annuler
-        </a>
+        </Link>
       </div>
     </form>
   );

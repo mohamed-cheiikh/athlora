@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { getMessagesAdmin } from "@/lib/queries/admin/messages";
 import { markLuAction, markAllLuAction } from "@/lib/actions/admin/messages";
-import { Mail, MailOpen, Phone } from "lucide-react";
+import { MailOpen, Phone } from "lucide-react";
 
 const SUJETS: Record<string, string> = {
   question_generale: "Question générale",
