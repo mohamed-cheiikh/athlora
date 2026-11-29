@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useTranslations, useLocale } from "next-intl";
 import NextLink from "next/link";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { Menu, X, Lock, Compass } from "lucide-react";
+import { Menu, X, Lock } from "lucide-react";
 
 const NAV_LINKS = [
   { key: "home", href: "/" },
@@ -30,8 +30,8 @@ export default function Header() {
     <header className="fixed top-0 start-0 end-0 w-full z-50 bg-[var(--color-surface)]/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(10,27,58,0.06)] border-b border-[var(--color-surface-container-high)]/60">
       <div className="h-20 w-full px-[var(--spacing-space-lg)] lg:px-[var(--spacing-margin)] flex items-center justify-between gap-[var(--spacing-space-md)]">
 
-        {/* Logo + badge destinations */}
-        <div className="flex items-center gap-[var(--spacing-space-sm)]">
+        {/* Logo */}
+        <div className="flex items-center">
           <Link href="/" className="flex items-center gap-2.5 group">
             <Image
               src="/images/logo-horizontal.png"
@@ -42,9 +42,6 @@ export default function Header() {
               priority
             />
           </Link>
-          <span className="hidden xl:inline-flex items-center px-2.5 py-1 rounded-full bg-[var(--color-surface-container-low)] text-[var(--color-primary)] border border-[var(--color-surface-container-high)] text-[10px] font-extrabold uppercase tracking-wider ms-[var(--spacing-space-xs)]">
-            Alger • Oran • Mosta
-          </span>
         </div>
 
         {/* Nav desktop (Capsule v2 Pro) */}
@@ -84,15 +81,6 @@ export default function Header() {
               </button>
             ))}
           </div>
-
-          {/* CTA Visiteur Principal */}
-          <Link
-            href="/activites"
-            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--color-secondary)] text-white text-[13px] font-extrabold tracking-wide shadow-[0_4px_14px_rgba(255,94,0,0.3)] hover:bg-[#e65500] transition-all hover:scale-[1.03]"
-          >
-            <Compass size={15} />
-            <span>{t("activities")}</span>
-          </Link>
 
           {/* Accès Admin discret */}
           <NextLink

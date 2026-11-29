@@ -113,15 +113,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <div className="relative max-w-7xl mx-auto px-4 lg:px-[var(--spacing-margin)] py-14 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Colonne Gauche : Titre + Search Bar + CTA */}
           <div className="lg:col-span-7 flex flex-col gap-6 items-start">
-            <FadeIn direction="none" delay={0.1}>
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md">
-                <span className="w-2 h-2 rounded-full bg-[var(--color-secondary)] animate-pulse" />
-                <span className="text-[11px] font-extrabold uppercase tracking-widest text-[var(--color-secondary)]">
-                  Alger • Oran • Mostaganem
-                </span>
-              </div>
-            </FadeIn>
-
             <FadeIn direction="up" delay={0.15}>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.1] tracking-tight max-w-2xl">
                 {t("home.heroTitle")}
