@@ -12,23 +12,23 @@ import { FadeIn, FadeInStagger, FadeInItem } from "@/components/home/FadeIn";
 import { Mountain, Heart, Users } from "lucide-react";
 
 const SPORT_GRADIENT: Record<string, string> = {
-  course:    "from-orange-400 to-red-600",
+  course: "from-orange-400 to-red-600",
   randonnee: "from-emerald-500 to-teal-700",
-  cyclisme:  "from-blue-500 to-indigo-700",
-  natation:  "from-cyan-400 to-blue-600",
-  trail:     "from-amber-500 to-orange-800",
-  autre:     "from-slate-400 to-slate-600",
+  cyclisme: "from-blue-500 to-indigo-700",
+  natation: "from-cyan-400 to-blue-600",
+  trail: "from-amber-500 to-orange-800",
+  autre: "from-slate-400 to-slate-600",
 };
 
 const ACTIVITY_GRADIENT: Record<string, string> = {
-  sport:    "from-teal-500 to-emerald-700",
+  sport: "from-teal-500 to-emerald-700",
   tourisme: "from-purple-500 to-indigo-700",
 };
 
 const STAY_GRADIENT: Record<string, string> = {
-  hotel:   "from-amber-500 to-orange-700",
+  hotel: "from-amber-500 to-orange-700",
   auberge: "from-green-500 to-emerald-700",
-  motel:   "from-sky-400 to-indigo-600",
+  motel: "from-sky-400 to-indigo-600",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
