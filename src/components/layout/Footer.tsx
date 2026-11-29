@@ -13,7 +13,7 @@ export default function Footer() {
 
           {/* Col 1 — Marque */}
           <div className="flex flex-col gap-[var(--spacing-space-md)]">
-            <div className="inline-flex items-center gap-3">
+            <div className="inline-flex items-center">
               <Image
                 src="/images/logo-horizontal-white.png"
                 alt="Athlora"
@@ -21,9 +21,6 @@ export default function Footer() {
                 height={36}
                 className="h-8 w-auto object-contain"
               />
-              <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-[var(--color-secondary)] border border-white/15">
-                Mostaganem
-              </span>
             </div>
             <p className="text-sm text-white/70 leading-relaxed max-w-xs">
               {t("seo.siteDescription")}
