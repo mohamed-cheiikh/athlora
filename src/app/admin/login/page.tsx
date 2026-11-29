@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Image from "next/image";
 import { loginAction } from "@/lib/actions/admin/login";
 import { AlertCircle, Loader2, Lock } from "lucide-react";
 
@@ -12,10 +13,15 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 mb-4">
-            <div className="h-10 px-4 py-1 rounded-xl bg-white/10 border border-white/20 flex items-center">
-              <span className="font-extrabold text-lg text-white tracking-tight">ATHLORA</span>
-            </div>
+          <div className="inline-flex flex-col items-center gap-3 mb-4">
+            <Image
+              src="/images/logo-white.png"
+              alt="Athlora"
+              width={180}
+              height={100}
+              className="h-20 w-auto object-contain mx-auto"
+              priority
+            />
           </div>
           <h1 className="text-xl font-extrabold text-white">Espace Admin</h1>
           <p className="text-sm text-white/50 mt-1">Connexion requise</p>

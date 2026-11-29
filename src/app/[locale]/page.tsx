@@ -51,10 +51,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   const [t, featuredEvents, sportActivities, tourismActivities, stays] = await Promise.all([
     getTranslations({ locale }),
-    getEvenementsALaUne(6),
-    getActivitesSport(6),
-    getActivitesTourisme(4),
-    getHebergementsAccueil(5),
+    getEvenementsALaUne(6).catch(() => []),
+    getActivitesSport(6).catch(() => []),
+    getActivitesTourisme(4).catch(() => []),
+    getHebergementsAccueil(5).catch(() => []),
   ]);
 
   const isAr = locale === "ar";

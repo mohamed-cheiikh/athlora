@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { Phone, Mail, MapPin } from "lucide-react";
 
@@ -12,11 +13,15 @@ export default function Footer() {
 
           {/* Col 1 — Marque */}
           <div className="flex flex-col gap-[var(--spacing-space-md)]">
-            <div className="inline-flex items-center gap-2">
-              <div className="h-9 px-3 py-1 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center">
-                <span className="font-extrabold text-base tracking-tight">ATHLORA</span>
-              </div>
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--color-secondary)]">
+            <div className="inline-flex items-center gap-3">
+              <Image
+                src="/images/logo-horizontal-white.png"
+                alt="Athlora"
+                width={140}
+                height={36}
+                className="h-8 w-auto object-contain"
+              />
+              <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-[var(--color-secondary)] border border-white/15">
                 Mostaganem
               </span>
             </div>
@@ -29,14 +34,14 @@ export default function Footer() {
                 aria-label="Facebook"
                 className="w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center hover:bg-[var(--color-secondary)] transition-colors"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></svg>
               </a>
               <a
                 href="#"
                 aria-label="Instagram"
                 className="w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center hover:bg-[var(--color-secondary)] transition-colors"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="2" width="20" height="20" rx="5" /><circle cx="12" cy="12" r="5" /><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none" /></svg>
               </a>
             </div>
           </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -115,15 +116,19 @@ export function AdminNav({ email, logoutAction }: Props) {
 
       {/* ── Mobile top bar ────────────────────────────────────── */}
       <div className="lg:hidden fixed top-0 start-0 end-0 z-40 h-16 bg-[#0A1B3A] border-b border-slate-800 flex items-center justify-between px-4 shadow-md">
-        <div className="flex items-center gap-2.5">
-          <div className="h-8 px-3 rounded-lg bg-white/10 border border-white/20 flex items-center">
-            <span className="font-extrabold text-sm text-white tracking-wider">ATHLORA</span>
-            <span className="ms-1 w-1.5 h-1.5 rounded-full bg-[#FF5E00]" />
-          </div>
+        <Link href="/admin" className="flex items-center gap-2.5">
+          <Image
+            src="/images/logo-horizontal-white.png"
+            alt="Athlora"
+            width={120}
+            height={30}
+            className="h-7 w-auto object-contain"
+            priority
+          />
           <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FF5E00]/20 text-[#FF5E00] border border-[#FF5E00]/30">
             Admin
           </span>
-        </div>
+        </Link>
         <button
           onClick={() => setOpen(true)}
           className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20 transition-colors"
@@ -145,10 +150,14 @@ export function AdminNav({ email, logoutAction }: Props) {
           <aside className="relative w-72 max-w-[85vw] bg-[#0A1B3A] flex flex-col h-full shadow-2xl z-10 border-e border-slate-800">
             <div className="h-16 px-4 flex items-center justify-between border-b border-white/10">
               <div className="flex items-center gap-2">
-                <div className="h-8 px-3 rounded-lg bg-white/10 border border-white/20 flex items-center">
-                  <span className="font-extrabold text-sm text-white tracking-wider">ATHLORA</span>
-                  <span className="ms-1 w-1.5 h-1.5 rounded-full bg-[#FF5E00]" />
-                </div>
+                <Image
+                  src="/images/logo-horizontal-white.png"
+                  alt="Athlora"
+                  width={110}
+                  height={28}
+                  className="h-6 w-auto object-contain"
+                  priority
+                />
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#FF5E00]">
                   Admin
                 </span>
@@ -204,12 +213,16 @@ export function AdminNav({ email, logoutAction }: Props) {
 function SidebarHeader() {
   return (
     <div className="h-20 px-5 flex items-center justify-between border-b border-slate-800 bg-[#071329]">
-      <div className="flex items-center gap-3">
-        <div className="h-10 px-3.5 rounded-xl bg-gradient-to-br from-white/15 to-white/5 border border-white/20 flex items-center shadow-inner">
-          <span className="font-extrabold text-base text-white tracking-widest">ATHLORA</span>
-          <span className="ms-1.5 w-2 h-2 rounded-full bg-[#FF5E00] shadow-[0_0_8px_#FF5E00]" />
-        </div>
-      </div>
+      <Link href="/admin" className="flex items-center gap-3">
+        <Image
+          src="/images/logo-horizontal-white.png"
+          alt="Athlora"
+          width={135}
+          height={34}
+          className="h-8 w-auto object-contain"
+          priority
+        />
+      </Link>
       <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FF5E00]/20 text-[#FF5E00] border border-[#FF5E00]/30">
         Admin
       </span>

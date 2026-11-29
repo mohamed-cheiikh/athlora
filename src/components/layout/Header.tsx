@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useTranslations, useLocale } from "next-intl";
 import NextLink from "next/link";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -31,15 +32,18 @@ export default function Header() {
 
         {/* Logo + badge ville */}
         <div className="flex items-center gap-[var(--spacing-space-sm)]">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="h-10 px-3 py-1 rounded-xl bg-white shadow-sm border border-[var(--color-outline-variant)]/30 flex items-center justify-center">
-              <span className="font-extrabold text-lg text-[var(--color-primary)] tracking-tight">
-                ATHLORA
-              </span>
-            </div>
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <Image
+              src="/images/logo-horizontal.png"
+              alt="Athlora"
+              width={140}
+              height={36}
+              className="h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+              priority
+            />
           </Link>
-          <span className="hidden xl:inline-flex items-center px-[var(--spacing-space-xs)] py-0.5 rounded-full bg-orange-100 text-[var(--color-secondary)] border border-orange-200 text-[10px] font-extrabold uppercase tracking-wider ms-[var(--spacing-space-xs)]">
-            Algérie
+          <span className="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full bg-orange-100 text-[var(--color-secondary)] border border-orange-200 text-[10px] font-extrabold uppercase tracking-wider ms-[var(--spacing-space-xs)]">
+            Mostaganem
           </span>
         </div>
 
@@ -53,8 +57,8 @@ export default function Header() {
                 key={key}
                 href={href}
                 className={`px-[var(--spacing-space-md)] py-[var(--spacing-space-sm)] text-[14px] font-bold tracking-wide rounded-xl transition-colors ${isActive
-                    ? "bg-[var(--color-primary-container)] text-[var(--color-on-primary)] shadow-sm"
-                    : "text-[var(--color-on-surface-variant)] hover:text-[var(--color-secondary)]"
+                  ? "bg-[var(--color-primary-container)] text-[var(--color-on-primary)] shadow-sm"
+                  : "text-[var(--color-on-surface-variant)] hover:text-[var(--color-secondary)]"
                   }`}
               >
                 {t(key)}
@@ -72,8 +76,8 @@ export default function Header() {
                 key={loc}
                 onClick={() => switchLocale(loc)}
                 className={`px-[var(--spacing-space-sm)] py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide transition-all ${locale === loc
-                    ? "bg-[var(--color-primary-container)] text-[var(--color-on-primary)] shadow-sm"
-                    : "text-[var(--color-on-surface-variant)] hover:text-[var(--color-secondary)]"
+                  ? "bg-[var(--color-primary-container)] text-[var(--color-on-primary)] shadow-sm"
+                  : "text-[var(--color-on-surface-variant)] hover:text-[var(--color-secondary)]"
                   }`}
               >
                 {loc === "fr" ? "FR" : "عربي"}
@@ -113,8 +117,8 @@ export default function Header() {
                 href={href}
                 onClick={() => setMenuOpen(false)}
                 className={`px-[var(--spacing-space-md)] py-[var(--spacing-space-sm)] rounded-xl text-[14px] font-bold transition-colors ${isActive
-                    ? "bg-[var(--color-primary-container)] text-[var(--color-on-primary)]"
-                    : "text-[var(--color-on-surface)] hover:text-[var(--color-secondary)] hover:bg-[var(--color-surface-container-low)]"
+                  ? "bg-[var(--color-primary-container)] text-[var(--color-on-primary)]"
+                  : "text-[var(--color-on-surface)] hover:text-[var(--color-secondary)] hover:bg-[var(--color-surface-container-low)]"
                   }`}
               >
                 {t(key)}
