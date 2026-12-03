@@ -10,13 +10,15 @@ const sql = neon(url);
 const db = drizzle({ client: sql, schema, casing: "snake_case" });
 
 const nom = process.argv[2];
-const email = process.argv[3];
+const emailRaw = process.argv[3];
 const mdp = process.argv[4];
 
-if (!nom || !email || !mdp) {
+if (!nom || !emailRaw || !mdp) {
   console.error("Usage: npm run admin:create <nom> <email> <mot-de-passe>");
   process.exit(1);
 }
+
+const email = emailRaw.trim().toLowerCase();
 
 async function main() {
   const hash = await bcrypt.hash(mdp, 12);
