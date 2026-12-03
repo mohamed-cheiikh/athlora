@@ -331,7 +331,18 @@
       "adresse": "Adresse",
       "adressePlaceholder": "Adresse complète",
       "tarif": "Tarif indicatif",
-      "chooseOption": "— Choisir —"
+      "chooseOption": "— Choisir —",
+      "photo": "Photo (optionnel)",
+      "photoHint": "JPG, PNG ou WebP — 5 Mo max",
+      "photoChoose": "Cliquer pour choisir une photo",
+      "photoRemove": "Retirer",
+      "photoErrors": {
+        "tooLarge": "Image trop lourde (5 Mo max).",
+        "badType": "Format non supporté (JPG, PNG ou WebP).",
+        "tooManyRequests": "Trop d'envois. Patientez quelques minutes.",
+        "uploadFailed": "L'envoi a échoué. Réessayez.",
+        "empty": "Aucun fichier sélectionné."
+      }
     },
     "submit": "Envoyer la proposition",
     "submitting": "Envoi…",

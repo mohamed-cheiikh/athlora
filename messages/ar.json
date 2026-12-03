@@ -331,7 +331,18 @@
       "adresse": "العنوان",
       "adressePlaceholder": "العنوان الكامل",
       "tarif": "السعر الإرشادي",
-      "chooseOption": "— اختر —"
+      "chooseOption": "— اختر —",
+      "photo": "الصورة (اختياري)",
+      "photoHint": "JPG أو PNG أو WebP — بحد أقصى 5 ميغا",
+      "photoChoose": "اضغط لاختيار صورة",
+      "photoRemove": "إزالة",
+      "photoErrors": {
+        "tooLarge": "الصورة ثقيلة جدًا (5 ميغا كحد أقصى).",
+        "badType": "صيغة غير مدعومة (JPG أو PNG أو WebP).",
+        "tooManyRequests": "عدد كبير من الإرسالات. انتظر بضع دقائق.",
+        "uploadFailed": "فشل الإرسال. أعد المحاولة.",
+        "empty": "لم يتم اختيار أي ملف."
+      }
     },
     "submit": "إرسال الاقتراح",
     "submitting": "جاري الإرسال…",

@@ -60,6 +60,8 @@ export async function approvePropositionAction(id: number): Promise<void> {
   const now = new Date();
   const adminId = Number(session.sub);
 
+  const image = s(data, "imageUrl");
+
   if (proposition.type === "evenement") {
     const titre = s(data, "titre") ?? "evenement";
     const insert: EvenementInsert = {
@@ -72,6 +74,7 @@ export async function approvePropositionAction(id: number): Promise<void> {
       lieuFr: s(data, "lieu") ?? "",
       zone: s(data, "zone") ?? "",
       prix: n(data, "prix"),
+      image,
       publie: false,
     };
     await db.insert(evenements).values(insert);
@@ -87,6 +90,7 @@ export async function approvePropositionAction(id: number): Promise<void> {
       lieuFr: s(data, "lieu") ?? "",
       zone: s(data, "zone") ?? "",
       prix: n(data, "prix"),
+      image,
       publie: false,
     };
     await db.insert(activites).values(insert);
@@ -101,6 +105,7 @@ export async function approvePropositionAction(id: number): Promise<void> {
       zone: s(data, "zone") ?? "",
       lieuFr: s(data, "adresse") ?? "",
       tarifIndicatif: n(data, "tarifIndicatif"),
+      image,
       publie: false,
     };
     await db.insert(hebergements).values(insert);

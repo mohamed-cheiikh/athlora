@@ -4,6 +4,7 @@ import { useState, useActionState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Trophy, Compass, Home, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { proposeAction, type ProposeState } from "@/lib/actions/public/propose";
+import ImageUpload from "./ImageUpload";
 
 type Type = "evenement" | "activite" | "hebergement";
 
@@ -62,6 +63,17 @@ export type ProposeFormLabels = {
     adressePlaceholder: string;
     tarif: string;
     chooseOption: string;
+    photo: string;
+    photoHint: string;
+    photoChoose: string;
+    photoRemove: string;
+    photoErrors: {
+      tooLarge: string;
+      badType: string;
+      tooManyRequests: string;
+      uploadFailed: string;
+      empty: string;
+    };
   };
   submit: string;
   submitting: string;
@@ -86,6 +98,7 @@ const HEB_TYPES = ["hotel", "auberge", "motel"] as const;
 
 export default function ProposeForm({ locale, isAr, labels }: Props) {
   const [active, setActive] = useState<Type>("evenement");
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [state, formAction, isPending] = useActionState<ProposeState, FormData>(proposeAction, null);
 
   const activeConfig = TYPES.find((t) => t.key === active)!;
@@ -157,6 +170,7 @@ export default function ProposeForm({ locale, isAr, labels }: Props) {
       <form action={formAction} className="space-y-8">
         <input type="hidden" name="type" value={active} />
         <input type="hidden" name="locale" value={locale} />
+        <input type="hidden" name="imageUrl" value={imageUrl ?? ""} />
         <input type="text" name="_hp" tabIndex={-1} autoComplete="off" className="hidden" />
 
         {/* Erreur globale */}
@@ -224,6 +238,19 @@ export default function ProposeForm({ locale, isAr, labels }: Props) {
           style={{ borderTopColor: accent, borderTopWidth: 4 }}
         >
           <SectionLabel color={accent}>{labels.details.section}</SectionLabel>
+
+          <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <ImageUpload
+              accent={accent}
+              label={labels.details.photo}
+              hint={labels.details.photoHint}
+              chooseCta={labels.details.photoChoose}
+              removeCta={labels.details.photoRemove}
+              isAr={isAr}
+              errorLabels={labels.details.photoErrors}
+              onChange={setImageUrl}
+            />
+          </div>
 
           <AnimatePresence mode="wait">
             <motion.div

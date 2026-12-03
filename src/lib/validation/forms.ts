@@ -82,6 +82,7 @@ const priceOpt = z.preprocess(
   (v) => (v === "" || v == null ? undefined : v),
   z.coerce.number().int().nonnegative().optional(),
 );
+const imageUrlOpt = z.string().url().optional().or(z.literal("")).transform((v) => v || undefined);
 
 export const proposeEventSchema = z.object({
   type:                z.literal("evenement"),
@@ -94,6 +95,7 @@ export const proposeEventSchema = z.object({
   lieu,
   zone,
   prix:                priceOpt,
+  imageUrl:            imageUrlOpt,
 });
 
 export const proposeActivitySchema = z.object({
@@ -107,6 +109,7 @@ export const proposeActivitySchema = z.object({
   lieu,
   zone,
   prix:                priceOpt,
+  imageUrl:            imageUrlOpt,
 });
 
 export const proposeStaySchema = z.object({
@@ -118,6 +121,7 @@ export const proposeStaySchema = z.object({
   adresse:             z.string().trim().min(5, "required").max(255),
   zone,
   tarifIndicatif:      priceOpt,
+  imageUrl:            imageUrlOpt,
 });
 
 export const propositionSchema = z.discriminatedUnion("type", [
