@@ -30,6 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# hero image drafts (iterations before final WebP picks)
+/public/hero/_drafts/
+
 # env files — secrets never committed
 .env
 .env.local

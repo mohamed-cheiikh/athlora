@@ -13,6 +13,7 @@
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx --env-file=.env.local scripts/seed.ts",
     "admin:create": "tsx --env-file=.env.local scripts/create-admin.ts",
+    "gen:hero": "tsx --env-file=.env.local scripts/generate-hero-images.ts",
     "test": "playwright test",
     "test:ui": "playwright test --ui"
   },
@@ -20,6 +21,7 @@
     "@neondatabase/serverless": "^1.2.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@vercel/blob": "^2.9.0",
+    "ai": "^7.0.188",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.4",
     "framer-motion": "^14.14.0",
