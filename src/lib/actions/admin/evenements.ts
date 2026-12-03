@@ -24,6 +24,7 @@ function formToInsert(fd: FormData, imageUrl?: string | null): EvenementInsert {
     slug:          fd.get("slug")?.toString().trim() || slugify(fd.get("titreFr")?.toString() ?? "event") + "-" + Date.now(),
     titreFr:       fd.get("titreFr")?.toString().trim() ?? "",
     titreAr:       fd.get("titreAr")?.toString().trim() || null,
+    titreEn:       fd.get("titreEn")?.toString().trim() || null,
     descriptionFr: fd.get("descriptionFr")?.toString().trim() ?? "",
     descriptionAr: fd.get("descriptionAr")?.toString().trim() || null,
     programmeFr:   fd.get("programmeFr")?.toString().trim() || null,

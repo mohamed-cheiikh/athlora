@@ -78,6 +78,11 @@ export function EvenementForm({ event, action, submitLabel }: Props) {
         <Textarea label="شروط المشاركة بالعربية" name="conditionsAr" rows={3} dir="rtl" defaultValue={event?.conditionsAr ?? ""} />
       </Section>
 
+      {/* EN Content */}
+      <Section title="English content">
+        <Field label="Title EN" name="titreEn" defaultValue={event?.titreEn ?? ""} />
+      </Section>
+
       {/* Dates & Places */}
       <Section title="Dates & Places">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

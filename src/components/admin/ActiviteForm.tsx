@@ -65,6 +65,11 @@ export function ActiviteForm({ activite, action, submitLabel }: Props) {
         <Textarea label="المعدات المطلوبة بالعربية" name="equipementAr" rows={2} dir="rtl" defaultValue={activite?.equipementAr ?? ""} />
       </Section>
 
+      {/* EN Content */}
+      <Section title="English content">
+        <Field label="Title EN" name="titreEn" defaultValue={activite?.titreEn ?? ""} />
+      </Section>
+
       {/* Contact organisateur */}
       <Section title="Contact organisateur">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

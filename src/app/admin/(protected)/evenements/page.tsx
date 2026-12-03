@@ -67,6 +67,9 @@ export default async function AdminEvenementsPage({
                       {!ev.titreAr && (
                         <span className="ms-2 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-orange-100 text-orange-600">AR manquant</span>
                       )}
+                      {!ev.titreEn && (
+                        <span className="ms-2 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">EN manquant</span>
+                      )}
                     </td>
                     <td className="px-5 py-3 text-xs font-bold uppercase text-[var(--color-on-surface-variant)]">{ev.sportType}</td>
                     <td className="px-5 py-3 text-sm text-[var(--color-on-surface-variant)]">{ev.zone}</td>

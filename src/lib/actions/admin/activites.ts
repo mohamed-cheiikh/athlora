@@ -26,6 +26,7 @@ function formToInsert(fd: FormData, imageUrl?: string | null): ActiviteInsert {
     sousCategorie:            fd.get("sousCategorie")?.toString().trim() ?? "autre",
     titreFr:                  fd.get("titreFr")?.toString().trim() ?? "",
     titreAr:                  fd.get("titreAr")?.toString().trim() || null,
+    titreEn:                  fd.get("titreEn")?.toString().trim() || null,
     descriptionFr:            fd.get("descriptionFr")?.toString().trim() ?? "",
     descriptionAr:            fd.get("descriptionAr")?.toString().trim() || null,
     dureeFr:                  fd.get("dureeFr")?.toString().trim() || null,

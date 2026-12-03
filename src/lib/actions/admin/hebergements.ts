@@ -22,6 +22,7 @@ function formToInsert(fd: FormData, imageUrl?: string | null): HebergementInsert
     type:          fd.get("type") as HebergementInsert["type"] ?? "hotel",
     nomFr:         fd.get("nomFr")?.toString().trim() ?? "",
     nomAr:         fd.get("nomAr")?.toString().trim() || null,
+    nomEn:         fd.get("nomEn")?.toString().trim() || null,
     descriptionFr: fd.get("descriptionFr")?.toString().trim() ?? "",
     descriptionAr: fd.get("descriptionAr")?.toString().trim() || null,
     adresse:       fd.get("adresse")?.toString().trim() ?? "",

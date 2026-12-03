@@ -46,6 +46,7 @@ export default async function AdminHebergementsPage({ searchParams }: { searchPa
                     <td className="px-5 py-3 text-sm font-semibold text-[var(--color-on-surface)] max-w-[200px] truncate">
                       {h.nomFr}
                       {!h.nomAr && <span className="ms-2 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-orange-100 text-orange-600">AR manquant</span>}
+                      {!h.nomEn && <span className="ms-2 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">EN manquant</span>}
                     </td>
                     <td className="px-5 py-3 text-xs font-bold uppercase text-[var(--color-on-surface-variant)]">{h.type}</td>
                     <td className="px-5 py-3 text-sm text-[var(--color-on-surface-variant)]">{h.zone}</td>

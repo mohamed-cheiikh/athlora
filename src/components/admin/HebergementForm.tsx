@@ -75,6 +75,11 @@ export function HebergementForm({ hebergement, action, submitLabel }: Props) {
         <Textarea label="الوصف بالعربية" name="descriptionAr" rows={4} dir="rtl" defaultValue={hebergement?.descriptionAr ?? ""} />
       </Section>
 
+      {/* EN Content */}
+      <Section title="English content">
+        <Field label="Name EN" name="nomEn" defaultValue={hebergement?.nomEn ?? ""} />
+      </Section>
+
       {/* Commodités */}
       <Section title="Commodités">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
