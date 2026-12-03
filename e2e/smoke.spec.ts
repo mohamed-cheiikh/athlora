@@ -36,8 +36,8 @@ test.describe("1 — Accueil", () => {
   test("FR — hero visible + liens nav", async ({ page }) => {
     await page.goto("/fr");
 
-    // Titre hero
-    await expect(page.locator("h1").first()).toContainText("Tourisme sportif");
+    // Titre hero (nouveau slogan)
+    await expect(page.locator("h1").first()).toContainText("L'Algérie se vit en mouvement");
 
     // Nav links
     await expect(page.getByRole("link", { name: /événements/i }).first()).toBeVisible();
@@ -48,8 +48,8 @@ test.describe("1 — Accueil", () => {
   test("AR — hero visible + direction RTL + sélecteur langue", async ({ page }) => {
     await page.goto("/ar");
 
-    // Titre hero en arabe
-    await expect(page.locator("h1").first()).toContainText("السياحة الرياضية");
+    // Titre hero en arabe (nouveau slogan)
+    await expect(page.locator("h1").first()).toContainText("الجزائر تنبض بالحركة");
 
     // Direction RTL sur <html>
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
@@ -121,6 +121,58 @@ test.describe("3 — Réservation hébergement", () => {
     await expect(
       page.getByText(/demande reçue|en attente de confirmation|trop de tentatives/i)
     ).toBeVisible({ timeout: 10_000 });
+  });
+});
+
+// ─── 3b. Page publique /proposer ─────────────────────────────────────────────
+
+test.describe("3b — Page /proposer", () => {
+  test("FR — 3 boutons visibles + form événement par défaut", async ({ page }) => {
+    await page.goto("/fr/proposer");
+
+    // Titre de page
+    await expect(page.locator("h1").first()).toContainText("Partagez");
+
+    // Les 3 boutons types (dans le pill group)
+    await expect(page.getByRole("button", { name: /évènement/i }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /activité/i }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /hébergement/i }).first()).toBeVisible();
+
+    // Section "Qui propose" avec les 3 champs
+    await expect(page.locator('input[name="proposerNom"]')).toBeVisible();
+    await expect(page.locator('input[name="proposerEmail"]')).toBeVisible();
+    await expect(page.locator('input[name="proposerTel"]')).toBeVisible();
+
+    // Champ titre d'événement visible par défaut
+    await expect(page.locator('input[name="titre"]')).toBeVisible();
+    await expect(page.locator('select[name="sportType"]')).toBeVisible();
+
+    // Hidden input type = evenement
+    await expect(page.locator('input[name="type"]')).toHaveValue("evenement");
+  });
+
+  test("FR — changer de type change les champs affichés", async ({ page }) => {
+    await page.goto("/fr/proposer");
+
+    // Switch vers Hébergement
+    await page.getByRole("button", { name: /hébergement/i }).first().click();
+
+    // Attendre la transition framer-motion
+    await page.waitForTimeout(400);
+
+    // Les champs spécifiques hébergement apparaissent
+    await expect(page.locator('input[name="nom"]')).toBeVisible();
+    await expect(page.locator('select[name="typeHebergement"]')).toBeVisible();
+    await expect(page.locator('input[name="adresse"]')).toBeVisible();
+
+    // Hidden input type = hebergement
+    await expect(page.locator('input[name="type"]')).toHaveValue("hebergement");
+  });
+
+  test("AR — RTL + titre arabe", async ({ page }) => {
+    await page.goto("/ar/proposer");
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page.locator("h1").first()).toContainText("شاركنا");
   });
 });
 
