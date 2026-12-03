@@ -23,7 +23,7 @@ export default function Header() {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  function switchLocale(next: "fr" | "ar") {
+  function switchLocale(next: "fr" | "ar" | "en") {
     router.replace(pathname, { locale: next });
   }
 
@@ -67,9 +67,9 @@ export default function Header() {
 
         {/* Actions droite */}
         <div className="flex items-center gap-2.5">
-          {/* Sélecteur FR/AR */}
+          {/* Sélecteur FR/EN/AR */}
           <div className="flex items-center p-1 rounded-full bg-[var(--color-surface-container-low)] border border-[var(--color-surface-container-high)]">
-            {(["fr", "ar"] as const).map((loc) => (
+            {(["fr", "en", "ar"] as const).map((loc) => (
               <button
                 key={loc}
                 onClick={() => switchLocale(loc)}
@@ -78,7 +78,7 @@ export default function Header() {
                   : "text-[var(--color-on-surface-variant)] hover:text-[var(--color-secondary)]"
                   }`}
               >
-                {loc === "fr" ? "FR" : "عربي"}
+                {loc === "fr" ? "FR" : loc === "en" ? "EN" : "عربي"}
               </button>
             ))}
           </div>
