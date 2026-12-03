@@ -22,8 +22,11 @@ import {
   Users,
   Mail,
   Activity,
+  Lightbulb,
+  Trophy,
+  Home,
 } from "lucide-react";
-import type { DemandeReservation, MessageContact } from "@/db/schema";
+import type { DemandeReservation, MessageContact, Proposition } from "@/db/schema";
 
 interface DashboardStats {
   totalEvents: number;
@@ -34,22 +37,22 @@ interface DashboardStats {
   totalRequests: number;
   unreadMessages: number;
   totalMessages: number;
+  pendingPropositions: number;
+  totalPropositions: number;
 }
 
 interface Props {
   stats: DashboardStats;
   recentRequests: DemandeReservation[];
   recentMessages: MessageContact[];
+  recentPropositions: Proposition[];
 }
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.05,
-    },
+    transition: { staggerChildren: 0.08, delayChildren: 0.05 },
   },
 };
 
@@ -58,10 +61,7 @@ const itemVariants: Variants = {
   visible: {
     opacity: 1,
     y: 0,
-    transition: {
-      duration: 0.45,
-      ease: "easeOut",
-    },
+    transition: { duration: 0.45, ease: "easeOut" },
   },
 };
 
@@ -69,51 +69,33 @@ const STATUT_CONFIG: Record<
   string,
   { label: string; bg: string; text: string; border: string; icon: typeof Clock }
 > = {
-  en_attente: {
-    label: "En attente",
-    bg: "bg-amber-50",
-    text: "text-amber-700",
-    border: "border-amber-200",
-    icon: Clock,
-  },
-  confirme: {
-    label: "Confirmé",
-    bg: "bg-emerald-50",
-    text: "text-emerald-700",
-    border: "border-emerald-200",
-    icon: CheckCircle2,
-  },
-  annule: {
-    label: "Annulé",
-    bg: "bg-rose-50",
-    text: "text-rose-700",
-    border: "border-rose-200",
-    icon: XCircle,
-  },
+  en_attente: { label: "En attente", bg: "bg-amber-50", text: "text-amber-700", border: "border-amber-200", icon: Clock },
+  confirme: { label: "Confirmé", bg: "bg-emerald-50", text: "text-emerald-700", border: "border-emerald-200", icon: CheckCircle2 },
+  annule: { label: "Annulé", bg: "bg-rose-50", text: "text-rose-700", border: "border-rose-200", icon: XCircle },
+};
+
+const PROP_STATUT_CONFIG: Record<
+  string,
+  { label: string; bg: string; text: string; border: string }
+> = {
+  en_attente: { label: "À examiner", bg: "bg-amber-50", text: "text-amber-700", border: "border-amber-200" },
+  approuve: { label: "Approuvée", bg: "bg-emerald-50", text: "text-emerald-700", border: "border-emerald-200" },
+  refuse: { label: "Refusée", bg: "bg-rose-50", text: "text-rose-700", border: "border-rose-200" },
 };
 
 const CIBLE_ICONS: Record<
   string,
   { label: string; icon: typeof CalendarDays; color: string; badgeBg: string }
 > = {
-  evenement: {
-    label: "Événement",
-    icon: CalendarDays,
-    color: "text-blue-600",
-    badgeBg: "bg-blue-50 text-blue-700 border-blue-200",
-  },
-  activite: {
-    label: "Activité",
-    icon: Compass,
-    color: "text-teal-600",
-    badgeBg: "bg-teal-50 text-teal-700 border-teal-200",
-  },
-  hebergement: {
-    label: "Hébergement",
-    icon: Building2,
-    color: "text-amber-600",
-    badgeBg: "bg-amber-50 text-amber-700 border-amber-200",
-  },
+  evenement: { label: "Événement", icon: CalendarDays, color: "text-blue-600", badgeBg: "bg-blue-50 text-blue-700 border-blue-200" },
+  activite: { label: "Activité", icon: Compass, color: "text-teal-600", badgeBg: "bg-teal-50 text-teal-700 border-teal-200" },
+  hebergement: { label: "Hébergement", icon: Building2, color: "text-amber-600", badgeBg: "bg-amber-50 text-amber-700 border-amber-200" },
+};
+
+const PROP_TYPE_ICONS: Record<string, typeof Trophy> = {
+  evenement: Trophy,
+  activite: Compass,
+  hebergement: Home,
 };
 
 const SUJET_LABELS: Record<string, string> = {
@@ -122,7 +104,7 @@ const SUJET_LABELS: Record<string, string> = {
   assistance: "Assistance",
 };
 
-export function DashboardOverview({ stats, recentRequests, recentMessages }: Props) {
+export function DashboardOverview({ stats, recentRequests, recentMessages, recentPropositions }: Props) {
   const [filterStatut, setFilterStatut] = useState<string>("all");
 
   const filteredRequests =
@@ -140,7 +122,6 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
       ? Math.round((stats.confirmedRequests / stats.totalRequests) * 100)
       : 100;
 
-  // Format today date in French
   const todayFormatted = new Intl.DateTimeFormat("fr-DZ", {
     weekday: "long",
     day: "numeric",
@@ -150,9 +131,9 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
 
   const kpiCards = [
     {
-      label: "Événements Sportifs",
+      label: "Événements sportifs",
       value: stats.totalEvents,
-      subtext: "Compétitions & Trails",
+      subtext: "Compétitions & trails",
       icon: CalendarDays,
       href: "/admin/evenements",
       iconBg: "bg-blue-500/10 text-blue-600",
@@ -160,9 +141,9 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
       tag: "Catalogue",
     },
     {
-      label: "Activités Outdoor",
+      label: "Activités outdoor",
       value: stats.totalActivities,
-      subtext: "Sensations & Aventure",
+      subtext: "Sport & tourisme",
       icon: Compass,
       href: "/admin/activites",
       iconBg: "bg-teal-500/10 text-teal-600",
@@ -172,7 +153,7 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
     {
       label: "Hébergements",
       value: stats.totalStays,
-      subtext: "Hôtels, Auberges & Séjours",
+      subtext: "Hôtels & auberges",
       icon: Building2,
       href: "/admin/hebergements",
       iconBg: "bg-amber-500/10 text-amber-600",
@@ -191,6 +172,17 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
       highlight: stats.pendingRequests > 0,
     },
     {
+      label: "Propositions publiques",
+      value: stats.pendingPropositions,
+      subtext: "Soumises via /proposer",
+      icon: Lightbulb,
+      href: "/admin/propositions",
+      iconBg: "bg-violet-500/10 text-violet-600",
+      borderAccent: "hover:border-violet-300",
+      tag: stats.pendingPropositions > 0 ? "À valider" : "À jour",
+      highlight: stats.pendingPropositions > 0,
+    },
+    {
       label: "Messages non lus",
       value: stats.unreadMessages,
       subtext: "Formulaires de contact",
@@ -199,7 +191,6 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
       iconBg: "bg-rose-500/10 text-rose-600",
       borderAccent: "hover:border-rose-300",
       tag: stats.unreadMessages > 0 ? "Non lus" : "Boîte vide",
-      badgeColor: stats.unreadMessages > 0 ? "bg-rose-500 text-white" : undefined,
     },
   ];
 
@@ -210,12 +201,11 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
       animate="visible"
       className="p-5 md:p-8 space-y-8 max-w-7xl mx-auto"
     >
-      {/* ── 1. Top Athletic Hero / Welcome Banner ─────────────────── */}
+      {/* ── 1. Hero / Welcome Banner ──────────────────────────────── */}
       <motion.div
         variants={itemVariants}
         className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A1B3A] via-[#0E244E] to-[#122C5C] text-white p-6 md:p-8 shadow-xl border border-slate-800"
       >
-        {/* Ambient kinetic glow circles */}
         <div className="absolute -top-24 -end-24 w-96 h-96 bg-[#FF5E00]/15 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -start-24 w-80 h-80 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
 
@@ -233,7 +223,7 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
               </div>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-extrabold uppercase tracking-wider text-[#FF5E00]">
                 <span className="w-2 h-2 rounded-full bg-[#FF5E00] animate-ping" />
-                Athlora Mostaganem
+                Athlora Algérie
               </span>
               <span className="text-xs text-slate-300 capitalize flex items-center gap-1">
                 <CalendarDays size={13} className="text-slate-400" />
@@ -246,8 +236,8 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
             </h1>
 
             <p className="text-sm md:text-base text-slate-300 leading-relaxed">
-              Supervision de la plateforme sportive et touristique de Mostaganem. Consultez l&apos;état
-              des réservations, les nouveaux messages et les statistiques d&apos;offre en temps réel.
+              Supervision de la plateforme Athlora — tourisme sportif en Algérie. Consultez l&apos;état
+              des réservations, les propositions publiques et les statistiques d&apos;offre en temps réel.
             </p>
           </div>
 
@@ -286,8 +276,8 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
         </div>
       </motion.div>
 
-      {/* ── 2. Animated KPI Metric Cards Grid ─────────────────────── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      {/* ── 2. KPI Metric Cards Grid (6 cartes) ───────────────────── */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
@@ -327,7 +317,7 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
                     </p>
                     <ArrowUpRight
                       size={16}
-                      className="text-slate-400 group-hover:text-[#FF5E00] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                      className="text-slate-400 group-hover:text-[#FF5E00] transition-colors"
                     />
                   </div>
                   <p className="text-xs font-bold text-slate-800 mt-1">{card.label}</p>
@@ -343,7 +333,7 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
         })}
       </div>
 
-      {/* ── 3. Visual Telemetry Bar / Balance Gauge ───────────────── */}
+      {/* ── 3. Répartition catalogue + taux de confirmation ───────── */}
       <motion.div
         variants={itemVariants}
         className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-[0_2px_8px_-2px_rgba(10,27,58,0.05)]"
@@ -355,39 +345,37 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
               Répartition du catalogue et performance
             </h3>
             <p className="text-xs text-slate-500 font-medium">
-              Volume global de {totalCatalog} offres actives à Mostaganem et taux de confirmation
-              des demandes.
+              {totalCatalog} offres actives sur Alger, Oran et Mostaganem, et taux de confirmation
+              des demandes clients.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <span className="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
-              Taux de confirmation:{" "}
+              Taux de confirmation :{" "}
               <span className="text-emerald-600 font-extrabold">{confirmationRate}%</span>
             </span>
           </div>
         </div>
 
-        {/* Visual Progress Bar */}
         <div className="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden flex p-0.5 gap-1">
           <div
             style={{ width: `${eventsPct}%` }}
-            title={`Événements: ${stats.totalEvents} (${eventsPct}%)`}
+            title={`Événements : ${stats.totalEvents} (${eventsPct}%)`}
             className="h-full bg-blue-500 rounded-full transition-all duration-500 hover:brightness-110"
           />
           <div
             style={{ width: `${actsPct}%` }}
-            title={`Activités: ${stats.totalActivities} (${actsPct}%)`}
+            title={`Activités : ${stats.totalActivities} (${actsPct}%)`}
             className="h-full bg-teal-500 rounded-full transition-all duration-500 hover:brightness-110"
           />
           <div
             style={{ width: `${staysPct}%` }}
-            title={`Hébergements: ${stats.totalStays} (${staysPct}%)`}
+            title={`Hébergements : ${stats.totalStays} (${staysPct}%)`}
             className="h-full bg-amber-500 rounded-full transition-all duration-500 hover:brightness-110"
           />
         </div>
 
-        {/* Legend */}
         <div className="flex flex-wrap items-center justify-between gap-3 mt-3 text-xs text-slate-600 font-semibold">
           <div className="flex items-center gap-4 flex-wrap">
             <span className="flex items-center gap-1.5">
@@ -404,19 +392,18 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
             </span>
           </div>
           <span className="text-[11px] text-slate-400 font-medium">
-            Mise à jour en temps réel via PostgreSQL
+            Données Neon Postgres · synchronisation temps réel
           </span>
         </div>
       </motion.div>
 
       {/* ── 4. Main Two-Column Section ────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* ── Left Column: Demandes Récentes (7 Cols) ─────────────── */}
+        {/* ── Left Column: Demandes récentes (8 cols) ─────────────── */}
         <motion.div
           variants={itemVariants}
           className="lg:col-span-8 bg-white rounded-3xl border border-slate-200/80 shadow-[0_2px_8px_-2px_rgba(10,27,58,0.05)] overflow-hidden flex flex-col"
         >
-          {/* Section Header */}
           <div className="p-5 md:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2.5">
@@ -430,7 +417,6 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
               </p>
             </div>
 
-            {/* Filter Tabs */}
             <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
               {[
                 { id: "all", label: "Toutes" },
@@ -452,7 +438,6 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
             </div>
           </div>
 
-          {/* Requests Content */}
           <div className="p-4 md:p-6 flex-1">
             {filteredRequests.length === 0 ? (
               <div className="text-center py-16 px-4">
@@ -544,7 +529,6 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
             )}
           </div>
 
-          {/* Section Footer */}
           <div className="p-4 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between">
             <span className="text-xs text-slate-500 font-medium">
               Affichage des dernières demandes reçues
@@ -558,9 +542,9 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
           </div>
         </motion.div>
 
-        {/* ── Right Column: Messages & Quick Admin Shortcuts (4 Cols) ─ */}
+        {/* ── Right Column (4 cols) : Messages + Propositions + Raccourcis ─ */}
         <div className="lg:col-span-4 space-y-6">
-          {/* Recent Messages Card */}
+          {/* Messages récents */}
           <motion.div
             variants={itemVariants}
             className="bg-white rounded-3xl border border-slate-200/80 shadow-[0_2px_8px_-2px_rgba(10,27,58,0.05)] overflow-hidden"
@@ -632,7 +616,92 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
             </div>
           </motion.div>
 
-          {/* Quick System & Shortcuts Card */}
+          {/* Propositions récentes */}
+          <motion.div
+            variants={itemVariants}
+            className="bg-white rounded-3xl border border-slate-200/80 shadow-[0_2px_8px_-2px_rgba(10,27,58,0.05)] overflow-hidden"
+          >
+            <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-violet-500/10 text-violet-600 flex items-center justify-center font-bold">
+                  <Lightbulb size={16} />
+                </div>
+                <div>
+                  <h3 className="text-sm font-extrabold text-[#0A1B3A]">Propositions publiques</h3>
+                  <p className="text-[11px] text-slate-500">Soumises via /proposer</p>
+                </div>
+              </div>
+
+              {stats.pendingPropositions > 0 && (
+                <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">
+                  {stats.pendingPropositions} à examiner
+                </span>
+              )}
+            </div>
+
+            <div className="p-4 space-y-3">
+              {recentPropositions.length === 0 ? (
+                <p className="text-xs text-slate-400 text-center py-6">
+                  Aucune proposition reçue
+                </p>
+              ) : (
+                recentPropositions.map((prop) => {
+                  const TypeIcon = PROP_TYPE_ICONS[prop.type] ?? Trophy;
+                  const statut = PROP_STATUT_CONFIG[prop.statut] ?? PROP_STATUT_CONFIG.en_attente;
+                  const data = prop.data as Record<string, unknown>;
+                  const title =
+                    (typeof data.titre === "string" && data.titre) ||
+                    (typeof data.nom === "string" && data.nom) ||
+                    "(sans titre)";
+
+                  return (
+                    <Link
+                      key={prop.id}
+                      href="/admin/propositions"
+                      className="block p-3 rounded-2xl border border-slate-100 hover:border-slate-300 hover:bg-slate-50/80 transition-all"
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <TypeIcon size={13} className="text-violet-600 shrink-0" />
+                          <span className="text-xs font-extrabold text-[#0A1B3A] truncate">
+                            {title}
+                          </span>
+                        </div>
+                        <span className="text-[10px] text-slate-400 shrink-0">
+                          {new Date(prop.createdAt).toLocaleDateString("fr-DZ", {
+                            day: "numeric",
+                            month: "short",
+                          })}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border ${statut.bg} ${statut.text} ${statut.border}`}
+                        >
+                          {statut.label}
+                        </span>
+                        <span className="text-[11px] text-slate-500 truncate">
+                          par {prop.proposerNom}
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="p-3 bg-slate-50/80 border-t border-slate-100 text-center">
+              <Link
+                href="/admin/propositions"
+                className="text-xs font-extrabold text-[#0A1B3A] hover:text-[#FF5E00] transition-colors"
+              >
+                Voir toutes les propositions ({stats.totalPropositions}) →
+              </Link>
+            </div>
+          </motion.div>
+
+          {/* Raccourcis système */}
           <motion.div
             variants={itemVariants}
             className="bg-gradient-to-br from-[#0A1B3A] to-[#122C5C] text-white rounded-3xl p-5 shadow-lg border border-slate-800 space-y-4"
@@ -641,12 +710,12 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
               <div className="flex items-center gap-2">
                 <Sparkles size={16} className="text-[#FF5E00]" />
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-300">
-                  Raccourcis Système
+                  Raccourcis système
                 </h3>
               </div>
               <span className="text-[10px] text-emerald-400 font-extrabold flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                Vercel Edge
+                En ligne
               </span>
             </div>
 
@@ -672,13 +741,12 @@ export function DashboardOverview({ stats, recentRequests, recentMessages }: Pro
                   <ExternalLink size={15} className="text-blue-400" />
                   Site public Athlora
                 </span>
-                <span className="text-[10px] text-slate-300">fr / ar</span>
+                <span className="text-[10px] text-slate-300">FR · AR · EN</span>
               </Link>
             </div>
 
             <div className="pt-2 border-t border-white/10 text-[11px] text-slate-400 leading-normal">
-              Athlora Sports & Adventure Platform • Région de Mostaganem (Sablettes, Salamandre,
-              Ouréah, Kharrouba).
+              Athlora — tourisme sportif · Alger · Oran · Mostaganem
             </div>
           </motion.div>
         </div>

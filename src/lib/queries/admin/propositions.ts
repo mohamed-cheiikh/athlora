@@ -32,9 +32,14 @@ export async function getPropositionById(id: number) {
 }
 
 export async function countPendingPropositions(): Promise<number> {
-  const [{ count }] = await db
-    .select({ count: sql<number>`cast(count(*) as int)` })
-    .from(propositions)
-    .where(eq(propositions.statut, "en_attente"));
-  return count;
+  try {
+    const [{ count }] = await db
+      .select({ count: sql<number>`cast(count(*) as int)` })
+      .from(propositions)
+      .where(eq(propositions.statut, "en_attente"));
+    return count;
+  } catch (err) {
+    console.error("countPendingPropositions failed:", err);
+    return 0;
+  }
 }
