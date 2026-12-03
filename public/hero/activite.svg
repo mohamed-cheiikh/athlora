@@ -12,11 +12,4 @@
   </defs>
   <rect width="1536" height="1024" fill="url(#g)"/>
   <rect width="1536" height="1024" fill="url(#h)"/>
-  <g font-family="'Plus Jakarta Sans', system-ui, sans-serif" fill="#ffffff" text-anchor="middle">
-    <text x="768" y="490" font-size="140" font-weight="800" letter-spacing="-4">ACTIVITÉ</text>
-    <text x="768" y="570" font-size="36" font-weight="700" letter-spacing="8" opacity="0.75">PHOTO À VENIR — PLACEHOLDER</text>
-  </g>
-  <g font-family="'Plus Jakarta Sans', system-ui, sans-serif" fill="#ffffff" opacity="0.4">
-    <text x="60" y="980" font-size="22" font-weight="700" letter-spacing="4">ATHLORA · HERO 02</text>
-  </g>
 </svg>

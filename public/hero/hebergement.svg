@@ -18,7 +18,6 @@
   <rect width="1536" height="1024" fill="url(#g)"/>
   <rect width="1536" height="1024" fill="url(#stars)"/>
   <rect width="1536" height="1024" fill="url(#h)"/>
-  <!-- Fake stars -->
   <g fill="#ffffff" opacity="0.8">
     <circle cx="1120" cy="180" r="2"/>
     <circle cx="1280" cy="140" r="1.5"/>
@@ -26,12 +25,5 @@
     <circle cx="1380" cy="250" r="1.8"/>
     <circle cx="1200" cy="310" r="1"/>
     <circle cx="860" cy="200" r="1.5"/>
-  </g>
-  <g font-family="'Plus Jakarta Sans', system-ui, sans-serif" fill="#ffffff" text-anchor="middle">
-    <text x="768" y="490" font-size="140" font-weight="800" letter-spacing="-4">HÉBERGEMENT</text>
-    <text x="768" y="570" font-size="36" font-weight="700" letter-spacing="8" opacity="0.75">PHOTO À VENIR — PLACEHOLDER</text>
-  </g>
-  <g font-family="'Plus Jakarta Sans', system-ui, sans-serif" fill="#ffffff" opacity="0.4">
-    <text x="60" y="980" font-size="22" font-weight="700" letter-spacing="4">ATHLORA · HERO 03</text>
   </g>
 </svg>
