@@ -5,7 +5,10 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 const ZONES = ["Alger", "Oran", "Mostaganem"] as const;
-const CATEGORIES = ["sport", "tourisme"] as const;
+const CATEGORIES = [
+  { value: "sport", labelKey: "activities.sport" },
+  { value: "tourisme", labelKey: "activities.tourism" },
+] as const;
 
 export function ActivityFilters() {
   const t = useTranslations();
@@ -48,15 +51,15 @@ export function ActivityFilters() {
           </button>
           {CATEGORIES.map((c) => (
             <button
-              key={c}
-              onClick={() => update("categorie", c)}
+              key={c.value}
+              onClick={() => update("categorie", c.value)}
               className={`px-4 py-2 text-sm font-bold transition-colors ${
-                categorie === c
+                categorie === c.value
                   ? "bg-[var(--color-primary-container)] text-[var(--color-on-primary)]"
                   : "text-[var(--color-on-surface-variant)] hover:text-[var(--color-secondary)]"
               }`}
             >
-              {t(`activities.${c}`)}
+              {t(c.labelKey)}
             </button>
           ))}
         </div>

@@ -21,7 +21,7 @@ export async function ActivityCard({ activity, locale }: { activity: Activite; l
     : t("activities.tourism");
 
   const sousCatKey = `activities.subCategories.${activity.sousCategorie}` as "activities.subCategories.course";
-  const sousCatLabel = t(sousCatKey);
+  const sousCatLabel = t.has(sousCatKey) ? t(sousCatKey) : activity.sousCategorie;
 
   return (
     <article className="group bg-white rounded-[22px] border border-slate-200/80 shadow-[0_2px_8px_-2px_rgba(10,27,58,0.05)] hover:shadow-[0_12px_24px_-6px_rgba(10,27,58,0.12)] hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden">

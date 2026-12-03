@@ -56,6 +56,7 @@ export default async function ActiviteDetailPage({ params }: { params: Promise<{
 
   const catLabel = activity.categoriePrincipale === "sport" ? t("activities.sport") : t("activities.tourism");
   const sousCatKey = `activities.subCategories.${activity.sousCategorie}` as "activities.subCategories.course";
+  const sousCatLabel = t.has(sousCatKey) ? t(sousCatKey) : activity.sousCategorie;
 
   return (
     <div className="max-w-4xl mx-auto px-4 lg:px-6 py-10">
@@ -81,7 +82,7 @@ export default async function ActiviteDetailPage({ params }: { params: Promise<{
               {catLabel}
             </span>
             <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-white/20 backdrop-blur-sm text-white border border-white/30">
-              {t(sousCatKey)}
+              {sousCatLabel}
             </span>
           </div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-white leading-tight">{titre}</h1>
