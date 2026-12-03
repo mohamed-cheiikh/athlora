@@ -123,7 +123,7 @@ export function AdminNav({ email, logoutAction, pendingPropositions = 0 }: Props
                 <ExternalLink size={14} className="text-[#FF5E00]" />
                 Site public
               </span>
-              <span className="text-[10px] text-slate-400">Mostaganem</span>
+              <span className="text-[10px] text-slate-400">FR · AR · EN</span>
             </Link>
           </div>
         </nav>
