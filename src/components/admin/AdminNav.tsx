@@ -10,6 +10,7 @@ import {
   Layers,
   Building2,
   InboxIcon,
+  Sparkles,
   MessageSquare,
   Settings,
   LogOut,
@@ -20,18 +21,20 @@ import {
 } from "lucide-react";
 
 const NAV = [
-  { label: "Tableau de bord", href: "/admin", icon: LayoutDashboard },
-  { label: "Événements", href: "/admin/evenements", icon: CalendarDays },
-  { label: "Activités", href: "/admin/activites", icon: Layers },
-  { label: "Hébergements", href: "/admin/hebergements", icon: Building2 },
-  { label: "Demandes", href: "/admin/demandes", icon: InboxIcon },
-  { label: "Messages", href: "/admin/messages", icon: MessageSquare },
-  { label: "Paramètres", href: "/admin/settings", icon: Settings },
+  { label: "Tableau de bord", href: "/admin", icon: LayoutDashboard, key: "home" as const },
+  { label: "Événements", href: "/admin/evenements", icon: CalendarDays, key: "ev" as const },
+  { label: "Activités", href: "/admin/activites", icon: Layers, key: "ac" as const },
+  { label: "Hébergements", href: "/admin/hebergements", icon: Building2, key: "he" as const },
+  { label: "Propositions", href: "/admin/propositions", icon: Sparkles, key: "propositions" as const },
+  { label: "Demandes", href: "/admin/demandes", icon: InboxIcon, key: "de" as const },
+  { label: "Messages", href: "/admin/messages", icon: MessageSquare, key: "ms" as const },
+  { label: "Paramètres", href: "/admin/settings", icon: Settings, key: "se" as const },
 ] as const;
 
 interface Props {
   email: string;
   logoutAction: () => Promise<void>;
+  pendingPropositions?: number;
 }
 
 function NavItemLink({
@@ -39,12 +42,14 @@ function NavItemLink({
   href,
   icon: Icon,
   isActive,
+  badge,
   onNavigate,
 }: {
   label: string;
   href: string;
   icon: React.ComponentType<{ size?: number; className?: string }>;
   isActive: boolean;
+  badge?: number;
   onNavigate?: () => void;
 }) {
   return (
@@ -62,19 +67,27 @@ function NavItemLink({
           }`}
       />
       <span className="truncate">{label}</span>
-      {isActive && (
+      {badge && badge > 0 ? (
+        <span className="ms-auto inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-[#FF5E00] text-white text-[10px] font-extrabold">
+          {badge > 99 ? "99+" : badge}
+        </span>
+      ) : isActive ? (
         <span className="ms-auto w-1.5 h-1.5 rounded-full bg-[#FF5E00] animate-pulse" />
-      )}
+      ) : null}
     </Link>
   );
 }
 
-export function AdminNav({ email, logoutAction }: Props) {
+export function AdminNav({ email, logoutAction, pendingPropositions = 0 }: Props) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
   function isLinkActive(href: string) {
     return href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
+  }
+
+  function badgeFor(key: typeof NAV[number]["key"]) {
+    return key === "propositions" ? pendingPropositions : undefined;
   }
 
   return (
@@ -91,8 +104,11 @@ export function AdminNav({ email, logoutAction }: Props) {
           {NAV.map((item) => (
             <NavItemLink
               key={item.href}
-              {...item}
+              label={item.label}
+              href={item.href}
+              icon={item.icon}
               isActive={isLinkActive(item.href)}
+              badge={badgeFor(item.key)}
             />
           ))}
 
@@ -180,8 +196,11 @@ export function AdminNav({ email, logoutAction }: Props) {
               {NAV.map((item) => (
                 <NavItemLink
                   key={item.href}
-                  {...item}
+                  label={item.label}
+                  href={item.href}
+                  icon={item.icon}
                   isActive={isLinkActive(item.href)}
+                  badge={badgeFor(item.key)}
                   onNavigate={() => setOpen(false)}
                 />
               ))}
