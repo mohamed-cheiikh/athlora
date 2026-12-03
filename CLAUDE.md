@@ -45,6 +45,10 @@ npm run db:generate | db:migrate | db:studio | db:seed | admin:create
 - Réutilise les composants listés dans docs/COMPONENTS.md avant d'en créer un nouveau.
 - Images : next/image. Icônes : lucide-react. Pas de CDN externe.
 
+## FigCraft — charte graphique
+Charte Athlora (couleurs, typographie, composants clés) imposée pour tout travail UI/UX. À respecter dès qu'on touche un écran, une carte, un bouton ou un badge.
+@.agents/rules/figcraft-ui.md
+
 ## Sécurité
 - Jamais de dangerouslySetInnerHTML. Descriptions en texte brut (whitespace-pre-line).
 - Ne lis jamais .env / .env.local ; utilise .env.example pour connaître les variables.
