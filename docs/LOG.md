@@ -119,3 +119,33 @@
 
 ### Non commité encore
 - typecheck 0 erreur ✅ — build ✅
+
+---
+
+## PHASE 7 — Admin Pro Refactor 🔄 [03/12/2026]
+
+### Dashboard refonte
+- `src/lib/queries/admin/dashboard.ts` : +`pendingPropositions`, +`totalPropositions`, +`getRecentPropositions()`
+- `src/components/admin/DashboardOverview.tsx` : 6 KPI (ajout Propositions), 3e carte droite "Propositions récentes"
+- Textes Mostaganem-only remplacés par "Alger · Oran · Mostaganem" (V1)
+- Retrait de "Vercel Edge" (mention technique inappropriée)
+- Grid KPI : 1 → 2 → 3 → 6 colonnes (sm/lg/xl)
+
+### Settings refonte pro
+- Nouveau `src/components/admin/SettingsLayout.tsx` : tabs sidebar (Accueil · Contact · Réseaux)
+- Suppression `SettingsForms.tsx`
+- `src/lib/actions/admin/settings.ts` : Zod validation + état retourné (`SettingsState`)
+- Validation serveur : email, URL http/https, WA chiffres, lat ±90, lng ±180
+- Validation client : format URL live, champs obligatoires avec *
+- Preview hero bilingue (FR + AR) live sur la carte navy
+- Helper géoloc : coller URL Google Maps → extraction auto lat/lng + lien "Prévisualiser"
+- Icônes brand SVG inline (Facebook, Instagram, TikTok, YouTube)
+- Toast succès/erreur (bottom-end, auto-dismiss 3.5s)
+- `src/app/admin/layout.tsx` : chargement de `Noto_Naskh_Arabic` pour previews AR
+- `src/app/globals.css` : règle `[dir="rtl"]:is(...)` pour font arabe auto
+- Breadcrumb + bouton "Voir le site public"
+
+### Vérifications
+- typecheck 0 erreur ✅
+- lint 0 erreur, 13 warnings préexistants ✅
+- build 0 erreur ✅
