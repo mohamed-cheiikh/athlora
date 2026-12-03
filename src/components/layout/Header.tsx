@@ -12,6 +12,7 @@ const NAV_LINKS = [
   { key: "events", href: "/evenements" },
   { key: "activities", href: "/activites" },
   { key: "stays", href: "/hebergements" },
+  { key: "propose", href: "/proposer" },
   { key: "contact", href: "/contact" },
 ] as const;
 

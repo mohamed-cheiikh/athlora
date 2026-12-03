@@ -5,6 +5,7 @@
     "activities": "الأنشطة",
     "stays": "أماكن الإقامة",
     "contact": "اتصل بنا",
+    "propose": "اقترح",
     "admin": "فضاء الإدارة",
     "openMenu": "فتح القائمة",
     "closeMenu": "إغلاق القائمة"
@@ -260,5 +261,85 @@
     "call": "اتصال",
     "whatsapp": "واتساب",
     "exportCsv": "تصدير CSV"
+  },
+  "propose": {
+    "metaTitle": "اقترح إعلانًا — أثلورا",
+    "metaDescription": "اقترح فعالية أو تجربة أو مكان إقامة على أثلورا. يقوم فريقنا بمراجعة كل اقتراح قبل النشر.",
+    "eyebrow": "اقترح إعلانًا",
+    "title": "شاركنا فعالية أو تجربة أو مكان إقامة",
+    "intro": "هل أنت منظم أو مرشد أو صاحب إقامة؟ أرسل إعلانك أدناه. يراجعه فريقنا وينشره بعد التحقق — عادةً خلال 48 ساعة.",
+    "types": {
+      "evenement": "فعالية",
+      "activite": "تجربة",
+      "hebergement": "إقامة"
+    },
+    "proposer": {
+      "section": "من يقترح",
+      "nom": "الاسم الكامل",
+      "email": "البريد الإلكتروني",
+      "tel": "الهاتف",
+      "nomPlaceholder": "الاسم واللقب",
+      "emailPlaceholder": "nom@exemple.com",
+      "telPlaceholder": "+213 ..."
+    },
+    "details": {
+      "section": "تفاصيل الإعلان",
+      "titre": "العنوان",
+      "titrePlaceholder": "مثال: سباق تريل الشواطئ",
+      "nom": "اسم مكان الإقامة",
+      "nomPlaceholder": "مثال: نُزل السابليت",
+      "description": "الوصف",
+      "descriptionPlaceholder": "اشرح الإعلان في بضع جمل…",
+      "sportType": "نوع الرياضة",
+      "sportTypes": {
+        "course": "جري",
+        "randonnee": "رحلات مشي",
+        "cyclisme": "دراجات",
+        "natation": "سباحة",
+        "trail": "تريل",
+        "autre": "أخرى"
+      },
+      "niveau": "المستوى المطلوب",
+      "niveaux": {
+        "debutant": "مبتدئ",
+        "intermediaire": "متوسط",
+        "confirme": "متمرّس",
+        "expert": "خبير"
+      },
+      "dateDebut": "تاريخ البداية",
+      "lieu": "المكان",
+      "lieuPlaceholder": "مثال: شاطئ السابليت",
+      "zone": "المدينة",
+      "zonePlaceholder": "مثال: وهران",
+      "prix": "السعر",
+      "prixOptional": "(دج، اختياري)",
+      "categorie": "الفئة",
+      "categories": {
+        "sport": "رياضة",
+        "tourisme": "سياحة"
+      },
+      "sousCategorie": "الاختصاص / الفئة الفرعية",
+      "sousCategoriePlaceholder": "مثال: كاياك، رحلة، اكتشاف…",
+      "duree": "المدة",
+      "dureePlaceholder": "مثال: 3 ساعات، نصف يوم…",
+      "typeHebergement": "نوع الإقامة",
+      "typesHebergement": {
+        "hotel": "فندق",
+        "auberge": "نُزل",
+        "motel": "موتيل"
+      },
+      "adresse": "العنوان",
+      "adressePlaceholder": "العنوان الكامل",
+      "tarif": "السعر الإرشادي",
+      "chooseOption": "— اختر —"
+    },
+    "submit": "إرسال الاقتراح",
+    "submitting": "جاري الإرسال…",
+    "successTitle": "تم استلام اقتراحك، شكرًا!",
+    "successDesc": "يراجع فريقنا الإعلان ويعاود الاتصال بك خلال 48 ساعة كحد أقصى. ستتلقى بريدًا إلكترونيًا أو مكالمة فور النشر.",
+    "errorGeneric": "حدث خطأ. أعد المحاولة بعد لحظة.",
+    "errorRateLimit": "عدد كبير من الاقتراحات المرسلة. انتظر بضع دقائق قبل إعادة المحاولة.",
+    "errorValidation": "بعض الحقول غير صحيحة أو ناقصة.",
+    "resetCta": "إرسال اقتراح آخر"
   }
 }

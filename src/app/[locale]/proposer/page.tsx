@@ -1,0 +1,118 @@
+import { setRequestLocale, getTranslations } from "next-intl/server";
+import ProposeForm, { type ProposeFormLabels } from "@/components/propose/ProposeForm";
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "propose" });
+  return {
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+  };
+}
+
+export default async function ProposerPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const isAr = locale === "ar";
+  const t = await getTranslations({ locale, namespace: "propose" });
+
+  const labels: ProposeFormLabels = {
+    intro: t("intro"),
+    types: {
+      evenement: t("types.evenement"),
+      activite: t("types.activite"),
+      hebergement: t("types.hebergement"),
+    },
+    proposer: {
+      section: t("proposer.section"),
+      nom: t("proposer.nom"),
+      email: t("proposer.email"),
+      tel: t("proposer.tel"),
+      nomPlaceholder: t("proposer.nomPlaceholder"),
+      emailPlaceholder: t("proposer.emailPlaceholder"),
+      telPlaceholder: t("proposer.telPlaceholder"),
+    },
+    details: {
+      section: t("details.section"),
+      titre: t("details.titre"),
+      titrePlaceholder: t("details.titrePlaceholder"),
+      nom: t("details.nom"),
+      nomPlaceholder: t("details.nomPlaceholder"),
+      description: t("details.description"),
+      descriptionPlaceholder: t("details.descriptionPlaceholder"),
+      sportType: t("details.sportType"),
+      sportTypes: {
+        course: t("details.sportTypes.course"),
+        randonnee: t("details.sportTypes.randonnee"),
+        cyclisme: t("details.sportTypes.cyclisme"),
+        natation: t("details.sportTypes.natation"),
+        trail: t("details.sportTypes.trail"),
+        autre: t("details.sportTypes.autre"),
+      },
+      niveau: t("details.niveau"),
+      niveaux: {
+        debutant: t("details.niveaux.debutant"),
+        intermediaire: t("details.niveaux.intermediaire"),
+        confirme: t("details.niveaux.confirme"),
+        expert: t("details.niveaux.expert"),
+      },
+      dateDebut: t("details.dateDebut"),
+      lieu: t("details.lieu"),
+      lieuPlaceholder: t("details.lieuPlaceholder"),
+      zone: t("details.zone"),
+      zonePlaceholder: t("details.zonePlaceholder"),
+      prix: t("details.prix"),
+      prixOptional: t("details.prixOptional"),
+      categorie: t("details.categorie"),
+      categories: {
+        sport: t("details.categories.sport"),
+        tourisme: t("details.categories.tourisme"),
+      },
+      sousCategorie: t("details.sousCategorie"),
+      sousCategoriePlaceholder: t("details.sousCategoriePlaceholder"),
+      duree: t("details.duree"),
+      dureePlaceholder: t("details.dureePlaceholder"),
+      typeHebergement: t("details.typeHebergement"),
+      typesHebergement: {
+        hotel: t("details.typesHebergement.hotel"),
+        auberge: t("details.typesHebergement.auberge"),
+        motel: t("details.typesHebergement.motel"),
+      },
+      adresse: t("details.adresse"),
+      adressePlaceholder: t("details.adressePlaceholder"),
+      tarif: t("details.tarif"),
+      chooseOption: t("details.chooseOption"),
+    },
+    submit: t("submit"),
+    submitting: t("submitting"),
+    successTitle: t("successTitle"),
+    successDesc: t("successDesc"),
+    errorGeneric: t("errorGeneric"),
+    errorRateLimit: t("errorRateLimit"),
+    errorValidation: t("errorValidation"),
+    resetCta: t("resetCta"),
+  };
+
+  return (
+    <main className="min-h-screen bg-[#F8F9FF] pt-28 pb-20">
+      <div className="max-w-5xl mx-auto px-4 lg:px-8">
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-4">
+            <span className="block h-px w-8 bg-[#FF5E00]" aria-hidden="true" />
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#FF5E00]">
+              {t("eyebrow")}
+            </span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#0A1B3A] tracking-tight leading-[1.1] max-w-3xl">
+            {t("title")}
+          </h1>
+        </div>
+        <ProposeForm locale={locale === "ar" ? "ar" : "fr"} isAr={isAr} labels={labels} />
+      </div>
+    </main>
+  );
+}

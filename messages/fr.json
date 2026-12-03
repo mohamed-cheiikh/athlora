@@ -5,6 +5,7 @@
     "activities": "Activités",
     "stays": "Hébergements",
     "contact": "Contact",
+    "propose": "Proposer",
     "admin": "Espace Admin",
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu"
@@ -260,5 +261,85 @@
     "call": "Appeler",
     "whatsapp": "WhatsApp",
     "exportCsv": "Exporter CSV"
+  },
+  "propose": {
+    "metaTitle": "Proposer une annonce — Athlora",
+    "metaDescription": "Proposez un évènement, une expérience ou un hébergement sur Athlora. Notre équipe valide chaque proposition avant publication.",
+    "eyebrow": "Proposer une annonce",
+    "title": "Partagez un évènement, une expérience ou un hébergement",
+    "intro": "Vous êtes organisateur, guide ou hébergeur ? Soumettez votre annonce ci-dessous. Notre équipe la relit et la publie après validation — en général sous 48 h.",
+    "types": {
+      "evenement": "Évènement",
+      "activite": "Activité",
+      "hebergement": "Hébergement"
+    },
+    "proposer": {
+      "section": "Qui propose",
+      "nom": "Nom complet",
+      "email": "Adresse e-mail",
+      "tel": "Téléphone",
+      "nomPlaceholder": "Prénom et nom",
+      "emailPlaceholder": "nom@exemple.com",
+      "telPlaceholder": "+213 ..."
+    },
+    "details": {
+      "section": "Détails de l'annonce",
+      "titre": "Titre",
+      "titrePlaceholder": "Ex. Trail des Falaises",
+      "nom": "Nom de l'hébergement",
+      "nomPlaceholder": "Ex. Auberge des Sablettes",
+      "description": "Description",
+      "descriptionPlaceholder": "Décrivez l'annonce en quelques phrases…",
+      "sportType": "Type de sport",
+      "sportTypes": {
+        "course": "Course à pied",
+        "randonnee": "Randonnée",
+        "cyclisme": "Cyclisme",
+        "natation": "Natation",
+        "trail": "Trail",
+        "autre": "Autre"
+      },
+      "niveau": "Niveau requis",
+      "niveaux": {
+        "debutant": "Débutant",
+        "intermediaire": "Intermédiaire",
+        "confirme": "Confirmé",
+        "expert": "Expert"
+      },
+      "dateDebut": "Date de début",
+      "lieu": "Lieu",
+      "lieuPlaceholder": "Ex. Plage des Sablettes",
+      "zone": "Ville",
+      "zonePlaceholder": "Ex. Oran",
+      "prix": "Prix",
+      "prixOptional": "(DA, optionnel)",
+      "categorie": "Catégorie",
+      "categories": {
+        "sport": "Sport",
+        "tourisme": "Tourisme"
+      },
+      "sousCategorie": "Discipline / sous-catégorie",
+      "sousCategoriePlaceholder": "Ex. kayak, randonnée, découverte…",
+      "duree": "Durée",
+      "dureePlaceholder": "Ex. 3 heures, demi-journée…",
+      "typeHebergement": "Type d'hébergement",
+      "typesHebergement": {
+        "hotel": "Hôtel",
+        "auberge": "Auberge",
+        "motel": "Motel"
+      },
+      "adresse": "Adresse",
+      "adressePlaceholder": "Adresse complète",
+      "tarif": "Tarif indicatif",
+      "chooseOption": "— Choisir —"
+    },
+    "submit": "Envoyer la proposition",
+    "submitting": "Envoi…",
+    "successTitle": "Proposition reçue, merci !",
+    "successDesc": "Notre équipe examine votre annonce et vous recontacte sous 48 h au maximum. Vous recevrez un e-mail ou un appel dès qu'elle est publiée.",
+    "errorGeneric": "Une erreur est survenue. Réessayez dans un instant.",
+    "errorRateLimit": "Trop de propositions envoyées. Patientez quelques minutes avant de réessayer.",
+    "errorValidation": "Certains champs sont incorrects ou manquants.",
+    "resetCta": "Soumettre une autre annonce"
   }
 }
