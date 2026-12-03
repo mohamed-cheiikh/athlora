@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { MapPin, Wifi, Car, Waves, Utensils, Wind, Coffee, Dumbbell, Sparkles, ArrowRight } from "lucide-react";
 import type { Hebergement } from "@/db/schema";
+import { pickLocalized } from "@/lib/i18n/pick";
 
 const TYPE_GRADIENT: Record<string, string> = {
   hotel:   "from-amber-500 to-orange-800",
@@ -23,7 +24,7 @@ const AMENITY_ICON: Record<string, React.ReactNode> = {
 export async function StayCard({ stay, locale }: { stay: Hebergement; locale: string }) {
   const t = await getTranslations({ locale });
   const isAr = locale === "ar";
-  const nom = isAr && stay.nomAr ? stay.nomAr : stay.nomFr;
+  const nom = pickLocalized(locale, stay.nomFr, stay.nomAr, stay.nomEn);
   const gradient = TYPE_GRADIENT[stay.type] ?? TYPE_GRADIENT.hotel;
   const typeLabel = t(`stays.${stay.type}` as "stays.hotel");
   const amenities = (stay.commodites ?? []).slice(0, 3);

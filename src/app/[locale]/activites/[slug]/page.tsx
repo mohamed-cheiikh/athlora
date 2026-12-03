@@ -6,12 +6,13 @@ import { getHebergementsPourActivite } from "@/lib/queries/hebergements";
 import { StayCard } from "@/components/cards/StayCard";
 import { BookingActivityForm } from "@/components/forms/BookingActivityForm";
 import { MapPin, Clock, Package, ChevronLeft, ExternalLink, Phone, Mail } from "lucide-react";
+import { pickLocalized } from "@/lib/i18n/pick";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
   const activity = await getActiviteBySlug(slug);
   if (!activity) return { title: "Activité introuvable" };
-  const titre = locale === "ar" && activity.titreAr ? activity.titreAr : activity.titreFr;
+  const titre = pickLocalized(locale, activity.titreFr, activity.titreAr, activity.titreEn);
   const description = locale === "ar" && activity.descriptionAr ? activity.descriptionAr : activity.descriptionFr;
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://athlora.com";
   const frUrl = `${base}/activites/${slug}`;
@@ -43,7 +44,7 @@ export default async function ActiviteDetailPage({ params }: { params: Promise<{
 
   if (!activity) notFound();
 
-  const titre       = locale === "ar" && activity.titreAr       ? activity.titreAr       : activity.titreFr;
+  const titre       = pickLocalized(locale, activity.titreFr, activity.titreAr, activity.titreEn);
   const description = locale === "ar" && activity.descriptionAr ? activity.descriptionAr : activity.descriptionFr;
   const duree       = locale === "ar" && activity.dureeAr       ? activity.dureeAr       : (activity.dureeFr ?? null);
   const equipement  = locale === "ar" && activity.equipementAr  ? activity.equipementAr  : (activity.equipementFr ?? null);

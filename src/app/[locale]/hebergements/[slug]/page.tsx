@@ -4,12 +4,13 @@ import { Link } from "@/i18n/navigation";
 import { getHebergementBySlug } from "@/lib/queries/hebergements";
 import { BookingStayForm } from "@/components/forms/BookingStayForm";
 import { ChevronLeft, MapPin, Phone, Mail, Globe, ExternalLink, Wifi, Car, Waves, Utensils, Wind, Coffee, Dumbbell, Sparkles } from "lucide-react";
+import { pickLocalized } from "@/lib/i18n/pick";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
   const stay = await getHebergementBySlug(slug);
   if (!stay) return { title: "Hébergement introuvable" };
-  const nom = locale === "ar" && stay.nomAr ? stay.nomAr : stay.nomFr;
+  const nom = pickLocalized(locale, stay.nomFr, stay.nomAr, stay.nomEn);
   const description = locale === "ar" && stay.descriptionAr ? stay.descriptionAr : stay.descriptionFr;
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://athlora.com";
   const frUrl = `${base}/hebergements/${slug}`;
@@ -58,7 +59,7 @@ export default async function HebergementDetailPage({ params }: { params: Promis
 
   if (!stay) notFound();
 
-  const nom         = locale === "ar" && stay.nomAr         ? stay.nomAr         : stay.nomFr;
+  const nom         = pickLocalized(locale, stay.nomFr, stay.nomAr, stay.nomEn);
   const description = locale === "ar" && stay.descriptionAr ? stay.descriptionAr : stay.descriptionFr;
   const gradient = TYPE_GRADIENT[stay.type] ?? TYPE_GRADIENT.hotel;
 

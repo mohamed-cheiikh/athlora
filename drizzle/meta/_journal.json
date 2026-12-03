@@ -15,6 +15,13 @@
       "when": 1796319825992,
       "tag": "0001_chilly_robin_chapel",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796335838650,
+      "tag": "0002_black_ghost_rider",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { MapPin, Clock, ArrowRight } from "lucide-react";
 import type { Activite } from "@/db/schema";
+import { pickLocalized } from "@/lib/i18n/pick";
 
 const CATEGORY_GRADIENT: Record<string, string> = {
   sport:    "from-blue-600 to-indigo-800",
@@ -11,9 +12,9 @@ const CATEGORY_GRADIENT: Record<string, string> = {
 export async function ActivityCard({ activity, locale }: { activity: Activite; locale: string }) {
   const t = await getTranslations({ locale });
   const isAr = locale === "ar";
-  const titre = isAr && activity.titreAr ? activity.titreAr : activity.titreFr;
-  const lieu  = isAr && activity.lieuAr  ? activity.lieuAr  : activity.lieuFr;
-  const duree = isAr && activity.dureeAr ? activity.dureeAr : (activity.dureeFr ?? null);
+  const titre = pickLocalized(locale, activity.titreFr, activity.titreAr, activity.titreEn);
+  const lieu = pickLocalized(locale, activity.lieuFr, activity.lieuAr);
+  const duree = pickLocalized(locale, activity.dureeFr ?? "", activity.dureeAr) || null;
   const gradient = CATEGORY_GRADIENT[activity.categoriePrincipale] ?? CATEGORY_GRADIENT.sport;
 
   const catLabel = activity.categoriePrincipale === "sport"

@@ -6,13 +6,14 @@ import { getHebergementsPourEvenement } from "@/lib/queries/hebergements";
 import { StayCard } from "@/components/cards/StayCard";
 import { EventRegistrationForm } from "@/components/forms/EventRegistrationForm";
 import { Calendar, MapPin, Users, ChevronLeft, ExternalLink } from "lucide-react";
+import { pickLocalized } from "@/lib/i18n/pick";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
   const event = await getEvenementBySlug(slug);
   if (!event) return { title: "Événement introuvable" };
   const t = await getTranslations({ locale, namespace: "seo" });
-  const titre = locale === "ar" && event.titreAr ? event.titreAr : event.titreFr;
+  const titre = pickLocalized(locale, event.titreFr, event.titreAr, event.titreEn);
   const description = locale === "ar" && event.descriptionAr ? event.descriptionAr : event.descriptionFr;
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://athlora.com";
   const frUrl = `${base}/evenements/${slug}`;
@@ -44,7 +45,7 @@ export default async function EvenementDetailPage({ params }: { params: Promise<
 
   if (!event) notFound();
 
-  const titre       = locale === "ar" && event.titreAr       ? event.titreAr       : event.titreFr;
+  const titre       = pickLocalized(locale, event.titreFr, event.titreAr, event.titreEn);
   const description = locale === "ar" && event.descriptionAr ? event.descriptionAr : event.descriptionFr;
   const programme   = locale === "ar" && event.programmeAr   ? event.programmeAr   : (event.programmeFr ?? null);
   const conditions  = locale === "ar" && event.conditionsAr  ? event.conditionsAr  : (event.conditionsFr ?? null);

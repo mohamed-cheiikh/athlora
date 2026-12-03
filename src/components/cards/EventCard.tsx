@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Calendar, MapPin, Award, ArrowRight } from "lucide-react";
 import type { Evenement } from "@/db/schema";
+import { pickLocalized } from "@/lib/i18n/pick";
 
 const SPORT_GRADIENT: Record<string, string> = {
   course:    "from-orange-500 to-red-700",
@@ -15,8 +16,8 @@ const SPORT_GRADIENT: Record<string, string> = {
 export async function EventCard({ event, locale }: { event: Evenement; locale: string }) {
   const t = await getTranslations({ locale });
   const isAr = locale === "ar";
-  const titre = isAr && event.titreAr ? event.titreAr : event.titreFr;
-  const lieu  = isAr && event.lieuAr  ? event.lieuAr  : event.lieuFr;
+  const titre = pickLocalized(locale, event.titreFr, event.titreAr, event.titreEn);
+  const lieu = pickLocalized(locale, event.lieuFr, event.lieuAr);
   const isUpcoming = new Date(event.dateDebut) > new Date();
   const gradient = SPORT_GRADIENT[event.sportType] ?? SPORT_GRADIENT.autre;
 
