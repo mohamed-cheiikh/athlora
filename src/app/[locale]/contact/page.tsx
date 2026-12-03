@@ -52,7 +52,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
           <ContactCard
             icon={<MapPin size={20} className="text-[var(--color-secondary)]" />}
             label={t("contact.address")}
-            value="Algérie — Alger • Oran • Mostaganem"
+            value={t("footer.coverage")}
           />
           <ContactCard
             icon={

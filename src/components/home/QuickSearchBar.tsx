@@ -40,9 +40,9 @@ export function QuickSearchBar({ locale }: Props) {
             aria-label={isAr ? "الوجهة" : "Destination"}
           >
             <option value="">{isAr ? "كل الولايات" : "Toutes les villes"}</option>
-            <option value="Mostaganem">Mostaganem (Sablettes)</option>
-            <option value="Oran">Oran</option>
             <option value="Alger">Alger</option>
+            <option value="Oran">Oran</option>
+            <option value="Mostaganem">Mostaganem</option>
           </select>
         </div>
       </div>
