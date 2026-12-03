@@ -58,3 +58,75 @@ export type RegisterEventInput = z.infer<typeof registerEventSchema>;
 export type BookActivityInput  = z.infer<typeof bookActivitySchema>;
 export type BookStayInput      = z.infer<typeof bookStaySchema>;
 export type ContactInput       = z.infer<typeof contactSchema>;
+
+// ── Propositions publiques (soumission d'un évènement, activité ou hébergement) ──
+
+const sportTypes          = ["course", "randonnee", "cyclisme", "natation", "trail", "autre"] as const;
+const niveaux             = ["debutant", "intermediaire", "confirme", "expert"] as const;
+const activiteCategories  = ["sport", "tourisme"] as const;
+const hebergementTypes    = ["hotel", "auberge", "motel"] as const;
+
+const propositionBase = {
+  proposerNom:   name,
+  proposerEmail: email,
+  proposerTel:   phone,
+  locale:        z.enum(["fr", "ar"]).default("fr"),
+  _hp:           z.literal(""),
+};
+
+const titre    = z.string().trim().min(3, "required").max(200);
+const descrip  = z.string().trim().min(20, "required").max(5000);
+const lieu     = z.string().trim().min(2, "required").max(200);
+const zone     = z.string().trim().min(2, "required").max(80);
+const priceOpt = z.preprocess(
+  (v) => (v === "" || v == null ? undefined : v),
+  z.coerce.number().int().nonnegative().optional(),
+);
+
+export const proposeEventSchema = z.object({
+  type:                z.literal("evenement"),
+  ...propositionBase,
+  titre,
+  description:         descrip,
+  sportType:           z.enum(sportTypes),
+  niveau:              z.enum(niveaux).optional().or(z.literal("")),
+  dateDebut:           z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "dateFuture"),
+  lieu,
+  zone,
+  prix:                priceOpt,
+});
+
+export const proposeActivitySchema = z.object({
+  type:                z.literal("activite"),
+  ...propositionBase,
+  titre,
+  description:         descrip,
+  categoriePrincipale: z.enum(activiteCategories),
+  sousCategorie:       z.string().trim().min(2, "required").max(40),
+  dureeTxt:            z.string().trim().max(80).optional().or(z.literal("")),
+  lieu,
+  zone,
+  prix:                priceOpt,
+});
+
+export const proposeStaySchema = z.object({
+  type:                z.literal("hebergement"),
+  ...propositionBase,
+  nom:                 z.string().trim().min(3, "required").max(200),
+  description:         descrip,
+  typeHebergement:     z.enum(hebergementTypes),
+  adresse:             z.string().trim().min(5, "required").max(255),
+  zone,
+  tarifIndicatif:      priceOpt,
+});
+
+export const propositionSchema = z.discriminatedUnion("type", [
+  proposeEventSchema,
+  proposeActivitySchema,
+  proposeStaySchema,
+]);
+
+export type ProposeEventInput    = z.infer<typeof proposeEventSchema>;
+export type ProposeActivityInput = z.infer<typeof proposeActivitySchema>;
+export type ProposeStayInput     = z.infer<typeof proposeStaySchema>;
+export type PropositionInput     = z.infer<typeof propositionSchema>;

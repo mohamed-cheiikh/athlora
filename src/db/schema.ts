@@ -10,6 +10,7 @@ export const categorieActiviteEnum= pgEnum("categorie_activite", ["sport", "tour
 export const typeHebergementEnum  = pgEnum("type_hebergement",   ["hotel", "auberge", "motel"]);
 export const typeCibleEnum        = pgEnum("type_cible",         ["evenement", "activite", "hebergement"]);
 export const statutDemandeEnum    = pgEnum("statut_demande",     ["en_attente", "confirme", "annule"]);
+export const statutPropositionEnum= pgEnum("statut_proposition", ["en_attente", "approuve", "refuse"]);
 export const sujetContactEnum     = pgEnum("sujet_contact",      ["question_generale", "partenariat", "assistance"]);
 export const localeEnum           = pgEnum("locale",             ["fr", "ar"]);
 
@@ -140,6 +141,24 @@ export const demandesReservations = pgTable("demandes_reservations", {
   index("demandes_cible_idx").on(t.typeCible, t.cibleId),
 ]);
 
+export const propositions = pgTable("propositions", {
+  id:            integer().primaryKey().generatedAlwaysAsIdentity(),
+  type:          typeCibleEnum().notNull(),
+  statut:        statutPropositionEnum().default("en_attente").notNull(),
+  proposerNom:   varchar({ length: 120 }).notNull(),
+  proposerEmail: varchar({ length: 160 }).notNull(),
+  proposerTel:   varchar({ length: 30 }).notNull(),
+  data:          jsonb().$type<Record<string, unknown>>().notNull(),
+  motifRefus:    text(),
+  reviewedAt:    timestamp({ withTimezone: true }),
+  reviewedBy:    integer().references(() => usersAdmin.id, { onDelete: "set null" }),
+  locale:        localeEnum().default("fr").notNull(),
+  ...timestamps,
+}, (t) => [
+  index("propositions_statut_idx").on(t.statut, t.createdAt),
+  index("propositions_type_statut_idx").on(t.type, t.statut),
+]);
+
 export const messagesContact = pgTable("messages_contact", {
   id:        integer().primaryKey().generatedAlwaysAsIdentity(),
   nom:       varchar({ length: 120 }).notNull(),
@@ -186,4 +205,6 @@ export type DemandeReservation       = typeof demandesReservations.$inferSelect;
 export type DemandeReservationInsert = typeof demandesReservations.$inferInsert;
 export type MessageContact           = typeof messagesContact.$inferSelect;
 export type MessageContactInsert     = typeof messagesContact.$inferInsert;
+export type Proposition              = typeof propositions.$inferSelect;
+export type PropositionInsert        = typeof propositions.$inferInsert;
 export type UserAdmin                = typeof usersAdmin.$inferSelect;
