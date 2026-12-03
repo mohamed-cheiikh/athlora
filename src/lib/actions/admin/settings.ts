@@ -1,45 +1,149 @@
 "use server";
 
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { upsertParametre } from "@/lib/queries/parametres";
 
-export async function updateAccueilAction(_: unknown, formData: FormData) {
-  await requireAdmin();
-  await upsertParametre("accueil", {
-    heroTitreFr:     formData.get("heroTitreFr")?.toString().trim() ?? "",
-    heroTitreAr:     formData.get("heroTitreAr")?.toString().trim() ?? "",
-    heroSousTitreFr: formData.get("heroSousTitreFr")?.toString().trim() ?? "",
-    heroSousTitreAr: formData.get("heroSousTitreAr")?.toString().trim() ?? "",
-    presentationFr:  formData.get("presentationFr")?.toString().trim() ?? "",
-    presentationAr:  formData.get("presentationAr")?.toString().trim() ?? "",
+export type SettingsState =
+  | { ok: true; section: "accueil" | "contact" | "reseaux" }
+  | { ok: false; section: "accueil" | "contact" | "reseaux"; errors: Record<string, string> }
+  | null;
+
+// ── Schemas ──────────────────────────────────────────────────────────
+
+const trimmedString = (max: number) =>
+  z.string().trim().max(max).optional().default("");
+
+const optionalEmail = z
+  .string()
+  .trim()
+  .optional()
+  .default("")
+  .refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), {
+    message: "Email invalide",
   });
-  revalidatePath("/admin/settings");
-  revalidatePath("/");
+
+const optionalUrl = z
+  .string()
+  .trim()
+  .optional()
+  .default("")
+  .refine(
+    (v) => {
+      if (v === "") return true;
+      try {
+        const u = new URL(v);
+        return u.protocol === "http:" || u.protocol === "https:";
+      } catch {
+        return false;
+      }
+    },
+    { message: "URL invalide (http/https)" },
+  );
+
+const latField = z
+  .string()
+  .trim()
+  .optional()
+  .default("")
+  .transform((v) => (v === "" ? null : Number(v)))
+  .refine((n) => n === null || (!Number.isNaN(n) && n >= -90 && n <= 90), {
+    message: "Latitude : nombre entre -90 et 90",
+  });
+
+const lngField = z
+  .string()
+  .trim()
+  .optional()
+  .default("")
+  .transform((v) => (v === "" ? null : Number(v)))
+  .refine((n) => n === null || (!Number.isNaN(n) && n >= -180 && n <= 180), {
+    message: "Longitude : nombre entre -180 et 180",
+  });
+
+const accueilSchema = z.object({
+  heroTitreFr: z.string().trim().min(1, "Titre FR obligatoire").max(160),
+  heroTitreAr: z.string().trim().min(1, "Titre AR obligatoire").max(160),
+  heroSousTitreFr: trimmedString(240),
+  heroSousTitreAr: trimmedString(240),
+  presentationFr: trimmedString(2000),
+  presentationAr: trimmedString(2000),
+});
+
+const contactSchema = z.object({
+  email: optionalEmail,
+  telephone: trimmedString(30),
+  whatsapp: z
+    .string()
+    .trim()
+    .optional()
+    .default("")
+    .refine((v) => v === "" || /^\d{6,20}$/.test(v), {
+      message: "WhatsApp : chiffres uniquement (6–20)",
+    }),
+  adresseFr: trimmedString(240),
+  adresseAr: trimmedString(240),
+  latitude: latField,
+  longitude: lngField,
+});
+
+const reseauxSchema = z.object({
+  facebook: optionalUrl,
+  instagram: optionalUrl,
+  tiktok: optionalUrl,
+  youtube: optionalUrl,
+});
+
+// ── Helper ───────────────────────────────────────────────────────────
+
+function toErrors(issues: z.ZodIssue[]): Record<string, string> {
+  return Object.fromEntries(issues.map((i) => [i.path.join("."), i.message]));
 }
 
-export async function updateContactAction(_: unknown, formData: FormData) {
+// ── Actions ──────────────────────────────────────────────────────────
+
+export async function updateAccueilAction(
+  _: SettingsState,
+  formData: FormData,
+): Promise<SettingsState> {
   await requireAdmin();
-  await upsertParametre("contact", {
-    email:     formData.get("email")?.toString().trim() ?? "",
-    telephone: formData.get("telephone")?.toString().trim() ?? "",
-    whatsapp:  formData.get("whatsapp")?.toString().trim() ?? "",
-    adresseFr: formData.get("adresseFr")?.toString().trim() ?? "",
-    adresseAr: formData.get("adresseAr")?.toString().trim() ?? "",
-    latitude:  formData.get("latitude")?.toString() ? Number(formData.get("latitude")) : null,
-    longitude: formData.get("longitude")?.toString() ? Number(formData.get("longitude")) : null,
-  });
+  const parsed = accueilSchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) {
+    return { ok: false, section: "accueil", errors: toErrors(parsed.error.issues) };
+  }
+  await upsertParametre("accueil", parsed.data);
   revalidatePath("/admin/settings");
-  revalidatePath("/contact");
+  revalidatePath("/", "layout");
+  return { ok: true, section: "accueil" };
 }
 
-export async function updateReseauxAction(_: unknown, formData: FormData) {
+export async function updateContactAction(
+  _: SettingsState,
+  formData: FormData,
+): Promise<SettingsState> {
   await requireAdmin();
-  await upsertParametre("reseaux", {
-    facebook:  formData.get("facebook")?.toString().trim() ?? "",
-    instagram: formData.get("instagram")?.toString().trim() ?? "",
-    tiktok:    formData.get("tiktok")?.toString().trim() ?? "",
-    youtube:   formData.get("youtube")?.toString().trim() ?? "",
-  });
+  const parsed = contactSchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) {
+    return { ok: false, section: "contact", errors: toErrors(parsed.error.issues) };
+  }
+  await upsertParametre("contact", parsed.data);
   revalidatePath("/admin/settings");
+  revalidatePath("/", "layout");
+  return { ok: true, section: "contact" };
+}
+
+export async function updateReseauxAction(
+  _: SettingsState,
+  formData: FormData,
+): Promise<SettingsState> {
+  await requireAdmin();
+  const parsed = reseauxSchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) {
+    return { ok: false, section: "reseaux", errors: toErrors(parsed.error.issues) };
+  }
+  await upsertParametre("reseaux", parsed.data);
+  revalidatePath("/admin/settings");
+  revalidatePath("/", "layout");
+  return { ok: true, section: "reseaux" };
 }
