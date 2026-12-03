@@ -122,16 +122,73 @@
 
 ---
 
-## PHASE 7 — Admin Pro Refactor 🔄 [03/12/2026]
+## PHASE 7 — Production push + HANDOVER ✅ [25/11/2026 — Session 4]
 
-### Dashboard refonte
+- Mise à jour Next.js vers dernière stable
+- Script `deploy-prod.sh` + migration appliquée sur Neon prod
+- Dépôt poussé sur GitHub + `docs/HANDOVER.md` généré
+- Admin : layout mobile responsive + remplacement émojis par icônes lucide-react
+- Commits : `7c34e77`, `b9df30c`, `4fd2c3a`
+
+---
+
+## PHASE 8 — Polish & stabilité technique ✅ [26-28/11/2026]
+
+- `next/font` auto-hébergé + favicon SVG Athlora (`a6af39f`)
+- Carousel photo hero + scroll reveal (Framer Motion) (`986dbb0`)
+- Vercel Blob : fix OIDC + try/catch gracieux pour upload (`72fc17a`)
+- `postcss.config.js` + `@tailwindcss/postcss` pour build Webpack prod (`0673a84`)
+- `next.config.ts` : `serverActions.bodySizeLimit = 5mb` (upload images > 1MB) (`6cff854`)
+- Admin/fallback root layouts + pipeline Tailwind v4 PostCSS unifié (`d718661`)
+- Debug logs auth + createEvenementAction, puis cleanup (`fe8d0e8`, `7051493`, `34d08e6`)
+
+---
+
+## PHASE 9 — Rebrand Athletic Velocity (v2 Pro) ✅ [29/11/2026]
+
+- FigCraft : règles UI/UX + MCP server configuré (`e15fa9e`)
+- Fichiers de design FigCraft : outdoor experience, v2 Pro desktop/mobile, Full UI Kit (`17dbd4e`, `bd88713`, `9a0d1a5`)
+- Logo officiel Athlora intégré : header, footer, admin sidebar, login, favicon (`beebe84`)
+- Admin dashboard : redesign Athletic Velocity theme + animations Framer Motion (`38935ea`)
+- Site public : v2 Pro Header, Split Hero + QuickSearchBar, cards redesignées (`b4d1e35`)
+- Cleanup badges "Mostaganem" (header, hero featured card, footer) (`e1d01dd`, `9a78271`, `fa27713`)
+
+---
+
+## PHASE 10 — Fondations fonctionnelles supplémentaires ✅ [03/12/2026 — Session 5]
+
+### Sécurité auth
+- Normalisation email (trim + lowercase), timing attack fermée (bcrypt dummy), rate limit login (`8c7562e`)
+
+### Charte + génération d'images
+- `.agents/rules/figcraft-ui.md` lié depuis CLAUDE.md (`f9effe7`)
+- Pipeline Vercel AI Gateway : génération hero images (`5a9aa5a`)
+
+### Accueil rebrand
+- Nouveau tagline + fullscreen hero + section "value" (`b9223bd`)
+
+### Système Propositions (contributions publiques)
+- Table `propositions` + validation Zod (`0d88654`)
+- Page publique `/proposer` : switcher animé 3 types (événement/activité/hébergement) (`d9840cb`)
+- Upload image optionnel sur `/proposer` (`f036494`)
+- Admin : dashboard de revue + badge compteur (`c7c1196`)
+
+### Trilingue FR · AR · EN
+- Locale English ajoutée au site public et à l'admin (`ab1a90a`)
+- Tests E2E : smoke aligné sur nouveau slogan + couverture `/proposer` (`a4508c8`)
+
+---
+
+## PHASE 11 — Admin Pro Refactor ✅ [03/12/2026]
+
+### Dashboard refonte (`d2eb697`)
 - `src/lib/queries/admin/dashboard.ts` : +`pendingPropositions`, +`totalPropositions`, +`getRecentPropositions()`
 - `src/components/admin/DashboardOverview.tsx` : 6 KPI (ajout Propositions), 3e carte droite "Propositions récentes"
 - Textes Mostaganem-only remplacés par "Alger · Oran · Mostaganem" (V1)
 - Retrait de "Vercel Edge" (mention technique inappropriée)
 - Grid KPI : 1 → 2 → 3 → 6 colonnes (sm/lg/xl)
 
-### Settings refonte pro
+### Settings refonte pro (`bea4d5c`)
 - Nouveau `src/components/admin/SettingsLayout.tsx` : tabs sidebar (Accueil · Contact · Réseaux)
 - Suppression `SettingsForms.tsx`
 - `src/lib/actions/admin/settings.ts` : Zod validation + état retourné (`SettingsState`)
@@ -144,6 +201,16 @@
 - `src/app/admin/layout.tsx` : chargement de `Noto_Naskh_Arabic` pour previews AR
 - `src/app/globals.css` : règle `[dir="rtl"]:is(...)` pour font arabe auto
 - Breadcrumb + bouton "Voir le site public"
+
+### Polish & fixes post-refacto
+- Sidebar label FR·AR·EN (plus "Mostaganem") (`33ad725`)
+- Catalogue activités : fix crash `MISSING_MESSAGE` sur filtre et carte (`c7e73c6`)
+- Footer : pill de couverture localisée (sans suffixe Mostaganem) (`1a3b6b3`)
+- Footer : contact et réseaux chargés depuis `parametres` (4 brands dynamiques) (`6477a6f`)
+- Hero SVG : suppression des overlays texte FR hardcodés (`3b8f42d`)
+- Script `db:clean-test` : purge données test Playwright (`8c711c0`)
+- i18n EN : `titreEn`/`nomEn` lus sur pages publiques (`f56806f`)
+- Admin : input titre EN + badge "EN manquant" (`cc8ebac`)
 
 ### Vérifications
 - typecheck 0 erreur ✅

@@ -1,8 +1,8 @@
 # Athlora — Rapport d'avancement
 
-**Projet :** Plateforme bilingue FR/AR — Tourisme sportif Algérie (Alger · Oran · Mostaganem)
-**Stack :** Next.js 16.4.6 · Neon Postgres · Drizzle ORM · next-intl v4 · Tailwind v4
-**Dernière mise à jour :** 25/11/2026
+**Projet :** Plateforme trilingue FR/AR/EN — Tourisme sportif Algérie (Alger · Oran · Mostaganem)
+**Stack :** Next.js 16.4.6 · Neon Postgres · Drizzle ORM · next-intl v4 · Tailwind v4 · Framer Motion · Vercel AI Gateway
+**Dernière mise à jour :** 04/12/2026
 
 ---
 
@@ -18,7 +18,11 @@
 | **5a** | Admin — Auth + Dashboard + CRUD Événements | ✅ Complété | 100% |
 | **5b** | Admin — CRUD Activités/Hébergements + Demandes + Paramètres | ✅ Complété | 100% |
 | **6** | QA — Sécurité + RTL + SEO + Tests | ✅ Complété | 100% |
-| **7** | Production — Déploiement Vercel + Neon main | 🔄 En cours | 50% |
+| **7** | Production push + HANDOVER (GitHub, deploy-prod, Neon prod) | ✅ Complété | 100% |
+| **8** | Polish & stabilité technique (Blob, PostCSS, animations) | ✅ Complété | 100% |
+| **9** | Rebrand Athletic Velocity (v2 Pro, logo, FigCraft) | ✅ Complété | 100% |
+| **10** | Propositions publiques + locale EN + AI Gateway | ✅ Complété | 100% |
+| **11** | Admin Pro Refactor (dashboard + settings + polish) | ✅ Complété | 100% |
 | **Livraison** | Guide admin + Formation + Passation | ⏳ À faire | 0% |
 
 ---
@@ -116,15 +120,93 @@
 
 ---
 
+## Phase 7 — Production push ✅
+
+- Next.js mis à jour, `deploy-prod.sh`, migration appliquée sur Neon prod
+- Dépôt GitHub poussé, `docs/HANDOVER.md` généré
+- Admin responsive mobile + icônes lucide-react
+
+---
+
+## Phase 8 — Polish & stabilité ✅
+
+- `next/font` auto-hébergé + favicon SVG Athlora
+- Hero : carousel photo + scroll reveal (Framer Motion)
+- Vercel Blob : fix OIDC + try/catch gracieux
+- `postcss.config.js` + Tailwind v4 PostCSS unifié (admin & public)
+- `serverActions.bodySizeLimit = 5mb` (upload images)
+
+---
+
+## Phase 9 — Rebrand Athletic Velocity ✅
+
+- Charte FigCraft (`.agents/rules/figcraft-ui.md`) + MCP server configuré
+- Fichiers de design FigCraft : outdoor, v2 Pro desktop/mobile, Full UI Kit
+- Logo officiel Athlora (header, footer, admin sidebar, login, favicon)
+- Admin dashboard : theme Athletic Velocity + animations Framer Motion
+- Site public : v2 Pro Header, Split Hero + QuickSearchBar, cards redesignées
+
+---
+
+## Phase 10 — Propositions + EN + AI Gateway ✅
+
+### Sécurité auth
+- Email normalisé, timing attack fermée (bcrypt dummy), rate limit login
+
+### Nouveau système : Propositions publiques
+- Table `propositions` + validation Zod
+- Page publique `/proposer` : switcher animé 3 types (événement/activité/hébergement) + upload image
+- Admin : dashboard de revue + badge compteur dans la sidebar
+
+### Trilingue FR · AR · EN
+- Locale **English** ajoutée (site public + admin)
+- Champs BDD `titreEn`/`nomEn` lus sur fiches publiques
+- Admin : input titre EN + badge "EN manquant"
+
+### IA
+- Pipeline Vercel AI Gateway pour génération hero images
+
+### Rebrand accueil
+- Nouveau tagline, fullscreen hero, section "value"
+
+### Tests
+- E2E smoke mis à jour (nouveau slogan) + couverture `/proposer`
+
+---
+
+## Phase 11 — Admin Pro Refactor ✅
+
+### Dashboard
+- 6 KPI (dont Propositions), 3e carte droite "Propositions récentes"
+- Textes recalés "Alger · Oran · Mostaganem" (V1)
+
+### Settings
+- `SettingsLayout` avec tabs sidebar (Accueil · Contact · Réseaux)
+- Validation Zod serveur + client live, preview hero bilingue
+- Helper géoloc : URL Google Maps → lat/lng auto
+- Toast succès/erreur + breadcrumb + icônes brand SVG inline
+
+### Polish & fixes
+- Sidebar label FR·AR·EN
+- Footer : contact + réseaux chargés depuis `parametres`, pill de couverture localisée
+- Hero SVG : suppression overlays texte FR hardcodés
+- Catalogue activités : fix crash `MISSING_MESSAGE`
+- Script `db:clean-test` pour purger les données Playwright
+
+---
+
 ## Décisions confirmées
 
 | # | Décision | Valeur |
 |---|----------|--------|
 | Zone géographique | Algérie entière — V1 couvre : Alger, Oran, Mostaganem | ✅ |
-| Auth | Maison (jose + bcryptjs) | ✅ |
-| Stockage images | Vercel Blob | ✅ |
+| Langues | FR · AR · EN (trilingue depuis Phase 10) | ✅ |
+| Auth | Maison (jose + bcryptjs) + rate limit login | ✅ |
+| Stockage images | Vercel Blob (OIDC, 5mb max) | ✅ |
 | ORM | Drizzle + neon-http driver | ✅ |
 | Formulaires publics | Téléphone obligatoire, email facultatif (sauf Contact) | ✅ |
-| URLs FR | Sans préfixe (`/evenements`) — AR avec préfixe (`/ar/evenements`) | ✅ |
+| URLs FR | Sans préfixe (`/evenements`) — AR/EN avec préfixe | ✅ |
 | Google Maps | Lien direct ouverture Google Maps, pas d'API ni d'embed | ✅ |
 | Filtrage | Par "ville" (zone) : Alger, Oran, Mostaganem | ✅ |
+| Propositions | Table publique `/proposer` → revue admin | ✅ |
+| IA hero images | Vercel AI Gateway | ✅ |

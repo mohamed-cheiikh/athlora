@@ -60,7 +60,10 @@
       "Bash(xargs -I {} ls C:/Users/cheik/Desktop/athlora/node_modules/ai/docs/{})",
       "Bash(vercel ai-gateway *)",
       "Bash(grep -En \"\\\\\"[A-ZÉ][a-zéèàûôâ ]{3,}\\\\\"\" src/components/propose/ProposeForm.tsx)",
-      "Bash(PLAYWRIGHT_BASE_URL=http://localhost:3000 npx playwright test --project=chromium)"
+      "Bash(PLAYWRIGHT_BASE_URL=http://localhost:3000 npx playwright test --project=chromium)",
+      "Bash(awk -F'|' '{print $2, $3}')",
+      "Bash(git check-ignore *)",
+      "Bash(echo \"exit=$?\")"
     ]
   }
 }
