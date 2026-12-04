@@ -299,3 +299,55 @@ Alternative in-app à la feature email (abandonnée faute de domaine vérifiable
 - typecheck 0 erreur ✅
 - lint 0 erreur ✅
 - Commit : `bfab3d0`
+
+---
+
+## PHASE 15 — Galerie photos ✅ [04/12/2026 — Session 6]
+
+- Max **4 photos** supplémentaires par fiche (évènement, activité, hébergement), en plus de l'image principale
+- Section "Galerie" ajoutée dans les 3 forms admin sous l'image principale
+- Upload multi-fichiers via `Promise.all` sur `uploadImageAction` existante (1 POST par photo → contourne limite 4.5 MB body Server Action)
+- UI admin : thumbs 16:9 avec bouton X par image, tuile "+Ajouter" dashed, compteur `X/4`, état loading, message d'erreur
+- Public : composant `Gallery` avec row de thumbs 4:3 sous le hero, clic → lightbox fullscreen custom
+- Lightbox : fond noir 90% + blur, nav flèches ←/→ + clavier, Escape pour fermer, compteur `index/total`, body scroll lock
+- **Pas de migration BDD** : le champ `medias.galerie: string[]` existait depuis le début (défaut `[]`)
+- Validation serveur : `parseGalerie()` dans chaque action parse le JSON, filtre strings, limite à 4
+
+### Fichiers touchés (11)
+- NEW : `src/components/common/Gallery.tsx`, `src/components/admin/GalerieInput.tsx`
+- MOD : `src/components/admin/{Evenement,Activite,Hebergement}Form.tsx`
+- MOD : `src/lib/actions/admin/{evenements,activites,hebergements}.ts` — `parseGalerie()` + lecture du champ
+- MOD : `src/app/[locale]/{evenements,activites,hebergements}/[slug]/page.tsx` — `<Gallery>` sous le hero
+
+### Vérifications
+- typecheck 0 erreur ✅
+- lint 0 erreur ✅
+- build 0 erreur ✅
+- Commit : `03b6c83`
+
+---
+
+## LIVRAISON — Guide admin + Mémo technique ✅ [04/12/2026 — Session 6]
+
+Clôture du MVP Athlora V1. Deux documents destinés aux humains (pas aux IA) :
+
+### `docs/GUIDE-ADMIN.md`
+Manuel utilisateur destiné au client final / jury PFE. Ton accessible, pas de jargon technique.
+- 13 sections : connexion, dashboard, CRUD des 3 types, demandes, propositions, messages, paramètres, langues, images, dépannage, astuces
+- Explique les pastilles orange, l'export CSV, la bannière "Action requise"
+- Bonnes pratiques i18n (FR obligatoire, AR fortement conseillé, EN bonus)
+- Contact développeur en pied de doc
+
+### `docs/MEMO-TECHNIQUE.md`
+Référence rapide pour un développeur qui reprend le projet.
+- Stack détaillée + versions
+- Arborescence complète commentée (src/, docs/)
+- 10 variables env listées (requises/optionnelles) + comment les récupérer
+- Commandes utiles (dev, DB, admin:create, tests, deploy)
+- Procédure déploiement production en 5 étapes + rollback
+- Règles d'architecture Next.js 16 (proxy.ts, await params, pas de cacheComponents en V1)
+- Troubleshooting courant (build échoue, auth loop, upload blob)
+- Évolutions V2 non livrées avec motif
+
+### Statut final
+Phases 0 → 15 toutes ✅ · Livraison ✅ · Site en production sur Vercel

@@ -2,7 +2,7 @@
 
 **Projet :** Plateforme trilingue FR/AR/EN — Tourisme sportif Algérie (Alger · Oran · Mostaganem)
 **Stack :** Next.js 16.4.6 · Neon Postgres · Drizzle ORM · next-intl v4 · Tailwind v4 · Framer Motion · Vercel AI Gateway
-**Dernière mise à jour :** 04/12/2026 (soir — Phase 14)
+**Dernière mise à jour :** 04/12/2026 (soir — Livraison complète)
 
 ---
 
@@ -26,7 +26,8 @@
 | **12** | Recherche texte sur les 3 catalogues (`?q=…` + ILIKE) | ✅ Complété | 100% |
 | **13** | Export CSV admin (demandes · propositions · messages) | ✅ Complété | 100% |
 | **14** | Notifications dashboard (badges sidebar + bannière action requise) | ✅ Complété | 100% |
-| **Livraison** | Guide admin + Formation + Passation | ⏳ À faire | 0% |
+| **15** | Galerie photos (max 4 par fiche + lightbox) | ✅ Complété | 100% |
+| **Livraison** | Guide admin + Mémo technique | ✅ Complété | 100% |
 
 ---
 
@@ -225,6 +226,28 @@ Alternative in-app à l'email admin (abandonné faute de domaine vérifiable Res
 - Badges orange sidebar étendus à **Demandes** (en_attente) et **Messages** (non lus), en plus de Propositions
 - Bannière **"Action requise"** sur `/admin` : masquée si tout est à 0, sinon affiche un total + 3 pills cliquables vers les pages concernées
 - Helper `getSidebarCounters()` : 3 compteurs en 1 call parallèle avec try/catch
+
+---
+
+## Phase 15 — Galerie photos ✅
+
+- Section "Galerie (max 4)" sur les 3 forms admin
+- Upload multi-fichiers via `Promise.all` sur l'action existante (contourne limite 4.5 MB body)
+- Composant public `Gallery` avec thumbs 4:3 + lightbox fullscreen
+- Navigation lightbox : flèches, clavier ←/→/Esc, compteur, scroll lock
+- Pas de migration BDD : le champ `galerie: string[]` existait depuis le début
+
+---
+
+## Livraison — docs utilisateur et technique ✅
+
+- **`docs/GUIDE-ADMIN.md`** : manuel destiné au client/jury
+  - Connexion, tableau de bord, CRUD des 3 types, demandes, propositions, messages, paramètres
+  - Astuces i18n, gestion images, troubleshooting courant
+- **`docs/MEMO-TECHNIQUE.md`** : mémo pour développeur reprenant le projet
+  - Stack détaillée, arborescence commentée, variables env, procédure déploiement
+  - Règles d'architecture (Next.js 16, Server/Client, i18n), services externes, évolutions V2
+- **`docs/HANDOVER.md`** reste pour la passation session Claude → session Claude
 
 ---
 
