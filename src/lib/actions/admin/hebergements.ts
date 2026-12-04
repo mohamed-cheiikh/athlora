@@ -15,6 +15,16 @@ function slugify(str: string) {
   return str.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 150);
 }
 
+function parseGalerie(raw: string | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((u): u is string => typeof u === "string").slice(0, 4) : [];
+  } catch {
+    return [];
+  }
+}
+
 function formToInsert(fd: FormData, imageUrl?: string | null): HebergementInsert {
   const commodites = AMENITIES_KEYS.filter((k) => fd.get(k) === "on");
   return {
@@ -39,7 +49,7 @@ function formToInsert(fd: FormData, imageUrl?: string | null): HebergementInsert
     longitude:     fd.get("longitude")?.toString() ? Number(fd.get("longitude")) : null,
     mapsUrl:       fd.get("mapsUrl")?.toString().trim() || null,
     image:         imageUrl ?? (fd.get("imageExistante")?.toString() || null),
-    galerie:       [],
+    galerie:       parseGalerie(fd.get("galerie")?.toString()),
   };
 }
 

@@ -5,6 +5,7 @@ import { getActiviteBySlug } from "@/lib/queries/activites";
 import { getHebergementsPourActivite } from "@/lib/queries/hebergements";
 import { StayCard } from "@/components/cards/StayCard";
 import { BookingActivityForm } from "@/components/forms/BookingActivityForm";
+import { Gallery } from "@/components/common/Gallery";
 import { MapPin, Clock, Package, ChevronLeft, ExternalLink, Phone, Mail } from "lucide-react";
 import { pickLocalized } from "@/lib/i18n/pick";
 
@@ -89,6 +90,12 @@ export default async function ActiviteDetailPage({ params }: { params: Promise<{
           <h1 className="text-2xl md:text-3xl font-extrabold text-white leading-tight">{titre}</h1>
         </div>
       </div>
+
+      {activity.galerie && activity.galerie.length > 0 && (
+        <div className="mb-8">
+          <Gallery images={activity.galerie} title={titre} />
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main */}

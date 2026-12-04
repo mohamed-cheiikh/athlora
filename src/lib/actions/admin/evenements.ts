@@ -19,6 +19,16 @@ function slugify(str: string) {
     .slice(0, 150);
 }
 
+function parseGalerie(raw: string | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((u): u is string => typeof u === "string").slice(0, 4) : [];
+  } catch {
+    return [];
+  }
+}
+
 function formToInsert(fd: FormData, imageUrl?: string | null): EvenementInsert {
   return {
     slug:          fd.get("slug")?.toString().trim() || slugify(fd.get("titreFr")?.toString() ?? "event") + "-" + Date.now(),
@@ -46,7 +56,7 @@ function formToInsert(fd: FormData, imageUrl?: string | null): EvenementInsert {
     longitude:     fd.get("longitude")?.toString() ? Number(fd.get("longitude")) : null,
     mapsUrl:       fd.get("mapsUrl")?.toString().trim() || null,
     image:         imageUrl ?? (fd.get("imageExistante")?.toString() || null),
-    galerie:       [],
+    galerie:       parseGalerie(fd.get("galerie")?.toString()),
   };
 }
 

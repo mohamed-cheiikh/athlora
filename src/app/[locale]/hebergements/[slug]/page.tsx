@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { getHebergementBySlug } from "@/lib/queries/hebergements";
 import { BookingStayForm } from "@/components/forms/BookingStayForm";
+import { Gallery } from "@/components/common/Gallery";
 import { ChevronLeft, MapPin, Phone, Mail, Globe, ExternalLink, Wifi, Car, Waves, Utensils, Wind, Coffee, Dumbbell, Sparkles } from "lucide-react";
 import { pickLocalized } from "@/lib/i18n/pick";
 
@@ -113,6 +114,12 @@ export default async function HebergementDetailPage({ params }: { params: Promis
           <h1 className="text-2xl md:text-3xl font-extrabold text-white leading-tight">{nom}</h1>
         </div>
       </div>
+
+      {stay.galerie && stay.galerie.length > 0 && (
+        <div className="mb-8">
+          <Gallery images={stay.galerie} title={nom} />
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main */}

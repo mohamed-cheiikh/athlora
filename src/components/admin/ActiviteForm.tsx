@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import type { Activite } from "@/db/schema";
 import { Loader2 } from "lucide-react";
+import { GalerieInput } from "./GalerieInput";
 
 type Action = (prevState: unknown, formData: FormData) => Promise<unknown>;
 
@@ -113,6 +114,11 @@ export function ActiviteForm({ activite, action, submitLabel }: Props) {
           accept="image/jpeg,image/png,image/webp"
           className="text-sm text-[var(--color-on-surface-variant)] file:me-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-[var(--color-secondary)] file:text-white file:font-bold file:text-xs hover:file:opacity-90"
         />
+      </Section>
+
+      {/* Galerie */}
+      <Section title="Galerie (facultatif, max 4)">
+        <GalerieInput defaultValue={activite?.galerie ?? []} />
       </Section>
 
       <div className="flex gap-3">

@@ -5,6 +5,7 @@ import { getEvenementBySlug } from "@/lib/queries/evenements";
 import { getHebergementsPourEvenement } from "@/lib/queries/hebergements";
 import { StayCard } from "@/components/cards/StayCard";
 import { EventRegistrationForm } from "@/components/forms/EventRegistrationForm";
+import { Gallery } from "@/components/common/Gallery";
 import { Calendar, MapPin, Users, ChevronLeft, ExternalLink } from "lucide-react";
 import { pickLocalized } from "@/lib/i18n/pick";
 
@@ -131,6 +132,12 @@ export default async function EvenementDetailPage({ params }: { params: Promise<
           <h1 className="text-2xl md:text-3xl font-extrabold text-white leading-tight">{titre}</h1>
         </div>
       </div>
+
+      {event.galerie && event.galerie.length > 0 && (
+        <div className="mb-8">
+          <Gallery images={event.galerie} title={titre} />
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main content */}
