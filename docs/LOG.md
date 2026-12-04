@@ -242,3 +242,29 @@
 - build 0 erreur ✅
 - Smoke test : `/evenements?q=trail` → 2 résultats ; `/hebergements?q=Alger` → 2 (match description) ; `/ar/evenements?q=trail` → 2 (RTL ok) ; `/en/activites?q=hike` → "No results for « hike »"
 - Commit : `07c8543`
+
+---
+
+## PHASE 13 — Export CSV admin ✅ [04/12/2026 — Session 6]
+
+- Bouton "Exporter CSV" ajouté sur `/admin/demandes`, `/admin/propositions`, `/admin/messages`
+- Respecte le filtre actif de l'URL (statut / lu)
+- Format Excel FR-friendly : UTF-8 BOM (`﻿`) + séparateur `;` + dates ISO
+- Escape RFC 4180 : `"` doublé, cellule entre guillemets si contient `; " \n \r`
+- Nom de fichier horodaté : `demandes-2026-12-04.csv`
+- Propositions : 11 colonnes "plates" (dont `data_titre`, `data_ville`, `data_description`, `data_telephone`, `data_prix`) + colonne finale `data_json` avec le JSON brut
+- Route handlers `GET /admin/api/export/{entity}` protégés par le proxy (redirect login) **et** `requireAdmin()` dans le handler
+- Queries dédiées sans pagination : `getDemandesForExport`, `getPropositionsForExport`, `getMessagesForExport`
+
+### Fichiers touchés (10)
+- `src/lib/csv.ts` — helper `toCsv`, `csvResponse`, `todayStamp`, type `CsvColumn<T>`
+- `src/app/admin/api/export/{demandes,propositions,messages}/route.ts` — handlers GET
+- `src/lib/queries/admin/{demandes,propositions,messages}.ts` — queries unpaginated
+- `src/app/admin/(protected)/{demandes,propositions,messages}/page.tsx` — bouton + icône Download
+
+### Vérifications
+- typecheck 0 erreur ✅
+- lint 0 erreur ✅
+- build 0 erreur ✅ — 3 route handlers listés : `ƒ /admin/api/export/*`
+- Les 3 routes retournent `307 → /admin/login` quand non-authentifié (proxy + handler)
+- Commit : `cfd0fc8`
