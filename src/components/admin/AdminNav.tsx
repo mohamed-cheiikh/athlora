@@ -35,6 +35,8 @@ interface Props {
   email: string;
   logoutAction: () => Promise<void>;
   pendingPropositions?: number;
+  pendingDemandes?: number;
+  unreadMessages?: number;
 }
 
 function NavItemLink({
@@ -78,7 +80,13 @@ function NavItemLink({
   );
 }
 
-export function AdminNav({ email, logoutAction, pendingPropositions = 0 }: Props) {
+export function AdminNav({
+  email,
+  logoutAction,
+  pendingPropositions = 0,
+  pendingDemandes = 0,
+  unreadMessages = 0,
+}: Props) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -87,7 +95,12 @@ export function AdminNav({ email, logoutAction, pendingPropositions = 0 }: Props
   }
 
   function badgeFor(key: typeof NAV[number]["key"]) {
-    return key === "propositions" ? pendingPropositions : undefined;
+    switch (key) {
+      case "propositions": return pendingPropositions;
+      case "de":           return pendingDemandes;
+      case "ms":           return unreadMessages;
+      default:             return undefined;
+    }
   }
 
   return (

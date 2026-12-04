@@ -1,11 +1,11 @@
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { logoutAction } from "@/lib/actions/admin/logout";
 import { AdminNav } from "@/components/admin/AdminNav";
-import { countPendingPropositions } from "@/lib/queries/admin/propositions";
+import { getSidebarCounters } from "@/lib/queries/admin/dashboard";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await requireAdmin();
-  const pendingPropositions = await countPendingPropositions();
+  const { pendingPropositions, pendingDemandes, unreadMessages } = await getSidebarCounters();
 
   return (
     <div className="min-h-screen flex bg-[var(--color-surface-container-low)]">
@@ -13,6 +13,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         email={session.email}
         logoutAction={logoutAction}
         pendingPropositions={pendingPropositions}
+        pendingDemandes={pendingDemandes}
+        unreadMessages={unreadMessages}
       />
 
       {/* Décalage sur mobile pour le top bar fixe */}

@@ -72,7 +72,10 @@
       "Bash(grep -oE \"résultat[s]?|Aucun résultat pour[^<]{0,80}|<h2[^>]*>[^<]{0,80}</h2>\")",
       "Read(//tmp/**)",
       "Bash(grep -oE \"<p[^>]*>[^<]{0,50}résultat[^<]{0,50}\" /tmp/evt.html)",
-      "Bash(grep -oE \"\\([0-9]+\\)[^<]*résultat|No results[^<]{0,60}\")"
+      "Bash(grep -oE \"\\([0-9]+\\)[^<]*résultat|No results[^<]{0,60}\")",
+      "Bash(vercel integration *)",
+      "Bash(vercel link *)",
+      "Bash(powershell *)"
     ]
   }
 }

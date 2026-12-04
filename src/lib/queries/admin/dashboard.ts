@@ -60,3 +60,30 @@ export async function getRecentMessages(limit = 4) {
 export async function getRecentPropositions(limit = 4) {
   return db.select().from(propositions).orderBy(desc(propositions.createdAt)).limit(limit);
 }
+
+export async function getSidebarCounters() {
+  try {
+    const [[props], [demandes], [msgs]] = await Promise.all([
+      db
+        .select({ count: sql<number>`cast(count(*) as int)` })
+        .from(propositions)
+        .where(eq(propositions.statut, "en_attente")),
+      db
+        .select({ count: sql<number>`cast(count(*) as int)` })
+        .from(demandesReservations)
+        .where(eq(demandesReservations.statut, "en_attente")),
+      db
+        .select({ count: sql<number>`cast(count(*) as int)` })
+        .from(messagesContact)
+        .where(eq(messagesContact.lu, false)),
+    ]);
+    return {
+      pendingPropositions: props?.count ?? 0,
+      pendingDemandes: demandes?.count ?? 0,
+      unreadMessages: msgs?.count ?? 0,
+    };
+  } catch (err) {
+    console.error("getSidebarCounters failed:", err);
+    return { pendingPropositions: 0, pendingDemandes: 0, unreadMessages: 0 };
+  }
+}

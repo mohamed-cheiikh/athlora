@@ -25,6 +25,8 @@ import {
   Lightbulb,
   Trophy,
   Home,
+  Bell,
+  ChevronRight,
 } from "lucide-react";
 import type { DemandeReservation, MessageContact, Proposition } from "@/db/schema";
 
@@ -275,6 +277,13 @@ export function DashboardOverview({ stats, recentRequests, recentMessages, recen
           </div>
         </div>
       </motion.div>
+
+      {/* ── 1.5 Action Required Banner ─────────────────────────── */}
+      <ActionRequiredBanner
+        pendingRequests={stats.pendingRequests}
+        unreadMessages={stats.unreadMessages}
+        pendingPropositions={stats.pendingPropositions}
+      />
 
       {/* ── 2. KPI Metric Cards Grid (6 cartes) ───────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
@@ -749,6 +758,68 @@ export function DashboardOverview({ stats, recentRequests, recentMessages, recen
               Athlora — tourisme sportif · Alger · Oran · Mostaganem
             </div>
           </motion.div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+function ActionRequiredBanner({
+  pendingRequests,
+  unreadMessages,
+  pendingPropositions,
+}: {
+  pendingRequests: number;
+  unreadMessages: number;
+  pendingPropositions: number;
+}) {
+  const total = pendingRequests + unreadMessages + pendingPropositions;
+  if (total === 0) return null;
+
+  const pills = [
+    { count: pendingRequests, label: "demande", labelPlural: "demandes", href: "/admin/demandes", suffix: "en attente" },
+    { count: pendingPropositions, label: "proposition", labelPlural: "propositions", href: "/admin/propositions", suffix: "à examiner" },
+    { count: unreadMessages, label: "message", labelPlural: "messages", href: "/admin/messages", suffix: "non lu" },
+  ].filter((p) => p.count > 0);
+
+  return (
+    <motion.div
+      variants={itemVariants}
+      className="relative overflow-hidden rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 p-5 md:p-6 shadow-sm"
+    >
+      <div className="absolute top-0 end-0 w-32 h-32 bg-amber-300/15 rounded-full blur-2xl pointer-events-none" />
+      <div className="relative z-10 flex flex-col md:flex-row md:items-center gap-4 md:gap-6">
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
+            <Bell size={20} className="text-amber-700" />
+          </div>
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">
+              Action requise
+            </p>
+            <p className="text-sm font-bold text-amber-900">
+              {total} élément{total > 1 ? "s" : ""} à traiter
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 md:ms-auto">
+          {pills.map((p) => (
+            <Link
+              key={p.href}
+              href={p.href}
+              className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-amber-200 shadow-sm hover:border-amber-400 hover:shadow transition-all"
+            >
+              <span className="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-lg bg-[#FF5E00] text-white text-xs font-extrabold">
+                {p.count}
+              </span>
+              <span className="text-xs font-bold text-slate-800">
+                {p.count > 1 ? p.labelPlural : p.label}{" "}
+                <span className="text-slate-500 font-semibold">{p.suffix}{p.count > 1 && p.suffix === "non lu" ? "s" : ""}</span>
+              </span>
+              <ChevronRight size={14} className="text-slate-400 group-hover:text-[#FF5E00] transition-colors" />
+            </Link>
+          ))}
         </div>
       </div>
     </motion.div>
