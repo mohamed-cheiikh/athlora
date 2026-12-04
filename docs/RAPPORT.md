@@ -2,7 +2,7 @@
 
 **Projet :** Plateforme trilingue FR/AR/EN — Tourisme sportif Algérie (Alger · Oran · Mostaganem)
 **Stack :** Next.js 16.4.6 · Neon Postgres · Drizzle ORM · next-intl v4 · Tailwind v4 · Framer Motion · Vercel AI Gateway
-**Dernière mise à jour :** 04/12/2026 (soir — Phase 13)
+**Dernière mise à jour :** 04/12/2026 (soir — Phase 14)
 
 ---
 
@@ -25,6 +25,7 @@
 | **11** | Admin Pro Refactor (dashboard + settings + polish) | ✅ Complété | 100% |
 | **12** | Recherche texte sur les 3 catalogues (`?q=…` + ILIKE) | ✅ Complété | 100% |
 | **13** | Export CSV admin (demandes · propositions · messages) | ✅ Complété | 100% |
+| **14** | Notifications dashboard (badges sidebar + bannière action requise) | ✅ Complété | 100% |
 | **Livraison** | Guide admin + Formation + Passation | ⏳ À faire | 0% |
 
 ---
@@ -214,6 +215,16 @@
 - Respecte le filtre actif de l'URL (statut / lu)
 - Propositions : colonnes aplaties (`data_titre`, `data_ville`, …) + colonne `data_json` brute
 - Route handlers protégés par proxy + `requireAdmin()` (double sécurité)
+
+---
+
+## Phase 14 — Notifications dashboard admin ✅
+
+Alternative in-app à l'email admin (abandonné faute de domaine vérifiable Resend).
+
+- Badges orange sidebar étendus à **Demandes** (en_attente) et **Messages** (non lus), en plus de Propositions
+- Bannière **"Action requise"** sur `/admin` : masquée si tout est à 0, sinon affiche un total + 3 pills cliquables vers les pages concernées
+- Helper `getSidebarCounters()` : 3 compteurs en 1 call parallèle avec try/catch
 
 ---
 

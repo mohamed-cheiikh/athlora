@@ -268,3 +268,34 @@
 - build 0 erreur ✅ — 3 route handlers listés : `ƒ /admin/api/export/*`
 - Les 3 routes retournent `307 → /admin/login` quand non-authentifié (proxy + handler)
 - Commit : `cfd0fc8`
+
+---
+
+## PHASE 14 — Notifications dashboard admin ✅ [04/12/2026 — Session 6]
+
+Alternative in-app à la feature email (abandonnée faute de domaine vérifiable pour Resend).
+
+- **Sidebar** : badges orange étendus à Demandes (statut `en_attente`) et Messages (`non lus`), en plus de Propositions existant
+- **Dashboard** : nouvelle bannière "Action requise" entre le hero et les KPI
+  - Masquée quand les 3 compteurs sont à 0
+  - Icône cloche + total "X éléments à traiter"
+  - 1 pill cliquable par type (demandes · propositions · messages) avec badge compteur orange + chevron → lien direct
+  - Design cohérent avec la charte Athletic Velocity (amber/orange gradient)
+- Nouveau helper `getSidebarCounters()` : 3 counts en 1 call parallèle, try/catch pour gracieusement renvoyer 0 si BDD indispo
+
+### Fichiers touchés (4 code + 2 config)
+- `src/lib/queries/admin/dashboard.ts` — `getSidebarCounters()`
+- `src/app/admin/(protected)/layout.tsx` — remplace `countPendingPropositions` par le nouveau helper
+- `src/components/admin/AdminNav.tsx` — 2 nouvelles props, `badgeFor()` étendu via switch
+- `src/components/admin/DashboardOverview.tsx` — composant local `ActionRequiredBanner`
+- `.gitignore` — dédup `.vercel` + `.env*` ajouté par `vercel link`
+
+### Note sur l'email admin (abandonné)
+- Resend était la top reco Marketplace mais l'intégration Vercel exige `-m domain=<owned>`, l'utilisateur n'a pas de domaine vérifié
+- Décision : skip email en V1, les notifications in-app couvrent l'intention
+- Si besoin plus tard : option Marketplace reste ouverte avec un domaine, ou compte Resend direct sans intégration
+
+### Vérifications
+- typecheck 0 erreur ✅
+- lint 0 erreur ✅
+- Commit : `bfab3d0`
