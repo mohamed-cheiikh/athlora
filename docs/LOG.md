@@ -216,3 +216,29 @@
 - typecheck 0 erreur ✅
 - lint 0 erreur, 13 warnings préexistants ✅
 - build 0 erreur ✅
+
+---
+
+## PHASE 12 — Recherche texte sur les 3 catalogues ✅ [04/12/2026 — Session 6]
+
+- Nouveau param URL `?q=…` sur `/evenements`, `/activites`, `/hebergements`
+- ILIKE insensible à la casse sur 4 colonnes : titre FR/AR/EN + description FR (nom FR/AR/EN pour hébergements)
+- Combinable avec filtres existants (zone, sport, catégorie, type, période)
+- Reset `page=1` automatique à chaque modification de la recherche
+- Input : icône loupe (lucide-react) + bouton X clear, `dir="auto"` pour RTL automatique
+- Debounce 350ms avant `router.push` (évite une requête par frappe)
+- Empty state localisé FR/AR/EN : `filters.noResultsFor` avec placeholder `{query}`
+- Bouton "Réinitialiser" vide aussi la recherche
+
+### Fichiers touchés (13)
+- `src/lib/queries/{evenements,activites,hebergements}.ts` : `q?: string` + `or(ilike(...))` × 4
+- `src/app/[locale]/{evenements,activites,hebergements}/page.tsx` : lecture `sp.q` + empty state
+- `src/components/filters/{Event,Activity,Stay}Filters.tsx` : input + debounce
+- `messages/{fr,ar,en}.json` : clé `filters.noResultsFor`
+
+### Vérifications
+- typecheck 0 erreur ✅
+- lint 0 erreur ✅
+- build 0 erreur ✅
+- Smoke test : `/evenements?q=trail` → 2 résultats ; `/hebergements?q=Alger` → 2 (match description) ; `/ar/evenements?q=trail` → 2 (RTL ok) ; `/en/activites?q=hike` → "No results for « hike »"
+- Commit : `07c8543`

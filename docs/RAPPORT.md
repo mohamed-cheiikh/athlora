@@ -2,7 +2,7 @@
 
 **Projet :** Plateforme trilingue FR/AR/EN — Tourisme sportif Algérie (Alger · Oran · Mostaganem)
 **Stack :** Next.js 16.4.6 · Neon Postgres · Drizzle ORM · next-intl v4 · Tailwind v4 · Framer Motion · Vercel AI Gateway
-**Dernière mise à jour :** 04/12/2026
+**Dernière mise à jour :** 04/12/2026 (soir — Phase 12)
 
 ---
 
@@ -23,6 +23,7 @@
 | **9** | Rebrand Athletic Velocity (v2 Pro, logo, FigCraft) | ✅ Complété | 100% |
 | **10** | Propositions publiques + locale EN + AI Gateway | ✅ Complété | 100% |
 | **11** | Admin Pro Refactor (dashboard + settings + polish) | ✅ Complété | 100% |
+| **12** | Recherche texte sur les 3 catalogues (`?q=…` + ILIKE) | ✅ Complété | 100% |
 | **Livraison** | Guide admin + Formation + Passation | ⏳ À faire | 0% |
 
 ---
@@ -192,6 +193,16 @@
 - Hero SVG : suppression overlays texte FR hardcodés
 - Catalogue activités : fix crash `MISSING_MESSAGE`
 - Script `db:clean-test` pour purger les données Playwright
+
+---
+
+## Phase 12 — Recherche texte sur les catalogues ✅
+
+- Input `?q=…` ajouté sur `/evenements`, `/activites`, `/hebergements` (pas sur l'accueil)
+- ILIKE sur 4 colonnes : titre FR/AR/EN + description FR (nom FR/AR/EN pour hébergements)
+- Combinable avec filtres existants, debounce 350ms, icône loupe + bouton clear
+- RTL automatique (`dir="auto"`), empty state localisé FR/AR/EN
+- Pagination server-side conservée
 
 ---
 
