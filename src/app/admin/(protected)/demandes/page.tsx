@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { getDemandesAdmin } from "@/lib/queries/admin/demandes";
 import { updateStatutAction } from "@/lib/actions/admin/demandes";
-import { Phone, Calendar, Users } from "lucide-react";
+import { Phone, Calendar, Users, Download } from "lucide-react";
 
 const STATUTS = [
   { value: "en_attente", label: "En attente", color: "bg-amber-100 text-amber-700" },
@@ -14,11 +14,24 @@ export default async function AdminDemandesPage({ searchParams }: { searchParams
   const sp = await searchParams;
   const { items, total } = await getDemandesAdmin(sp.statut, Number(sp.page ?? 1), 20);
 
+  const exportUrl = sp.statut
+    ? `/admin/api/export/demandes?statut=${encodeURIComponent(sp.statut)}`
+    : "/admin/api/export/demandes";
+
   return (
     <div className="p-6 md:p-8">
-      <div className="mb-6">
-        <h1 className="text-2xl font-extrabold text-[var(--color-on-surface)]">Demandes de réservation</h1>
-        <p className="text-sm text-[var(--color-on-surface-variant)]">{total} au total</p>
+      <div className="flex items-start justify-between gap-4 mb-6 flex-wrap">
+        <div>
+          <h1 className="text-2xl font-extrabold text-[var(--color-on-surface)]">Demandes de réservation</h1>
+          <p className="text-sm text-[var(--color-on-surface-variant)]">{total} au total</p>
+        </div>
+        <a
+          href={exportUrl}
+          download
+          className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-xl border border-[var(--color-outline-variant)] text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-container-low)] transition-colors"
+        >
+          <Download size={14} /> Exporter CSV
+        </a>
       </div>
 
       {/* Filter */}

@@ -14,6 +14,15 @@ export async function getMessagesAdmin(lu?: boolean, page = 1, perPage = 20) {
   return { items: rows, total: count };
 }
 
+export async function getMessagesForExport(lu?: boolean) {
+  const where = lu !== undefined ? eq(messagesContact.lu, lu) : undefined;
+  return db
+    .select()
+    .from(messagesContact)
+    .where(where)
+    .orderBy(desc(messagesContact.createdAt));
+}
+
 export async function markMessageLu(id: number) {
   const [row] = await db
     .update(messagesContact)

@@ -26,6 +26,15 @@ export async function getPropositionsAdmin(statut?: Statut, page = 1, perPage = 
   return { items: rows, total: count };
 }
 
+export async function getPropositionsForExport(statut?: Statut) {
+  const where = statut ? eq(propositions.statut, statut) : undefined;
+  return db
+    .select()
+    .from(propositions)
+    .where(where)
+    .orderBy(desc(propositions.createdAt));
+}
+
 export async function getPropositionById(id: number) {
   const [row] = await db.select().from(propositions).where(eq(propositions.id, id));
   return row ?? null;

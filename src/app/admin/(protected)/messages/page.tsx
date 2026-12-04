@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { getMessagesAdmin } from "@/lib/queries/admin/messages";
 import { markLuAction, markAllLuAction } from "@/lib/actions/admin/messages";
-import { MailOpen, Phone } from "lucide-react";
+import { MailOpen, Phone, Download } from "lucide-react";
 
 const SUJETS: Record<string, string> = {
   question_generale: "Question générale",
@@ -27,16 +27,25 @@ export default async function AdminMessagesPage({
           <h1 className="text-2xl font-extrabold text-[var(--color-on-surface)]">Messages de contact</h1>
           <p className="text-sm text-[var(--color-on-surface-variant)]">{total} au total</p>
         </div>
-        {nonLus > 0 && (
-          <form action={markAllLuAction}>
-            <button
-              type="submit"
-              className="text-xs font-bold px-4 py-2 rounded-xl border border-[var(--color-outline-variant)] text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-container-low)] transition-colors"
-            >
-              Tout marquer comme lu ({nonLus})
-            </button>
-          </form>
-        )}
+        <div className="flex items-center gap-2 flex-wrap">
+          <a
+            href={sp.lu ? `/admin/api/export/messages?lu=${encodeURIComponent(sp.lu)}` : "/admin/api/export/messages"}
+            download
+            className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-xl border border-[var(--color-outline-variant)] text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-container-low)] transition-colors"
+          >
+            <Download size={14} /> Exporter CSV
+          </a>
+          {nonLus > 0 && (
+            <form action={markAllLuAction}>
+              <button
+                type="submit"
+                className="text-xs font-bold px-4 py-2 rounded-xl border border-[var(--color-outline-variant)] text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-container-low)] transition-colors"
+              >
+                Tout marquer comme lu ({nonLus})
+              </button>
+            </form>
+          )}
+        </div>
       </div>
 
       {/* Filter */}

@@ -4,7 +4,7 @@ import {
   approvePropositionAction,
   rejectPropositionAction,
 } from "@/lib/actions/admin/propositions";
-import { Mail, Phone, Calendar, Trophy, Compass, Home, Check, X } from "lucide-react";
+import { Mail, Phone, Calendar, Trophy, Compass, Home, Check, X, Download } from "lucide-react";
 
 const STATUTS = [
   { value: "en_attente", label: "En attente", color: "bg-amber-100 text-amber-700 border-amber-200" },
@@ -31,9 +31,18 @@ export default async function AdminPropositionsPage({
 
   return (
     <div className="p-6 md:p-8">
-      <div className="mb-6">
-        <h1 className="text-2xl font-extrabold text-[var(--color-on-surface)]">Propositions publiques</h1>
-        <p className="text-sm text-[var(--color-on-surface-variant)]">{total} au total</p>
+      <div className="flex items-start justify-between gap-4 mb-6 flex-wrap">
+        <div>
+          <h1 className="text-2xl font-extrabold text-[var(--color-on-surface)]">Propositions publiques</h1>
+          <p className="text-sm text-[var(--color-on-surface-variant)]">{total} au total</p>
+        </div>
+        <a
+          href={sp.statut ? `/admin/api/export/propositions?statut=${encodeURIComponent(sp.statut)}` : "/admin/api/export/propositions"}
+          download
+          className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-xl border border-[var(--color-outline-variant)] text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-container-low)] transition-colors"
+        >
+          <Download size={14} /> Exporter CSV
+        </a>
       </div>
 
       {/* Filters */}

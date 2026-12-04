@@ -16,6 +16,17 @@ export async function getDemandesAdmin(statut?: string, page = 1, perPage = 20) 
   return { items: rows, total: count };
 }
 
+export async function getDemandesForExport(statut?: string) {
+  const where = statut
+    ? eq(demandesReservations.statut, statut as typeof demandesReservations.statut._.data)
+    : undefined;
+  return db
+    .select()
+    .from(demandesReservations)
+    .where(where)
+    .orderBy(desc(demandesReservations.createdAt));
+}
+
 export async function getDemandeById(id: number) {
   const [row] = await db.select().from(demandesReservations).where(eq(demandesReservations.id, id));
   return row ?? null;
