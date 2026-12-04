@@ -1,16 +1,17 @@
 import { db } from "@/db";
 import { evenements } from "@/db/schema";
-import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
+import { and, desc, eq, gte, ilike, lt, or, sql, type SQL } from "drizzle-orm";
 
 export type EventFilters = {
   zone?: string;
   sportType?: string;
   period?: "upcoming" | "past" | "all";
+  q?: string;
 };
 
 export async function getEvenementsPublies(filters: EventFilters = {}, page = 1, perPage = 9) {
   const now = new Date();
-  const conditions = [eq(evenements.publie, true)];
+  const conditions: SQL[] = [eq(evenements.publie, true)];
 
   if (filters.zone) conditions.push(eq(evenements.zone, filters.zone));
   if (filters.sportType) {
@@ -20,6 +21,18 @@ export async function getEvenementsPublies(filters: EventFilters = {}, page = 1,
   }
   if (filters.period === "upcoming") conditions.push(gte(evenements.dateDebut, now));
   if (filters.period === "past") conditions.push(lt(evenements.dateDebut, now));
+
+  const q = filters.q?.trim();
+  if (q) {
+    const needle = `%${q}%`;
+    const match = or(
+      ilike(evenements.titreFr, needle),
+      ilike(evenements.titreAr, needle),
+      ilike(evenements.titreEn, needle),
+      ilike(evenements.descriptionFr, needle),
+    );
+    if (match) conditions.push(match);
+  }
 
   const where = and(...conditions);
   const offset = (page - 1) * perPage;

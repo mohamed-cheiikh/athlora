@@ -4,7 +4,7 @@ import { EventCard } from "@/components/cards/EventCard";
 import { EventFilters as EventFiltersBar } from "@/components/filters/EventFilters";
 import { Suspense } from "react";
 
-type SearchParams = { zone?: string; sportType?: string; period?: string; page?: string };
+type SearchParams = { zone?: string; sportType?: string; period?: string; q?: string; page?: string };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -40,9 +40,11 @@ export default async function EvenementsPage({
     zone: sp.zone,
     sportType: sp.sportType,
     period: sp.period as EventFilters["period"],
+    q: sp.q,
   };
 
   const { items, total, totalPages } = await getEvenementsPublies(filters, page, 9);
+  const activeQuery = sp.q?.trim() ?? "";
 
   return (
     <div className="max-w-7xl mx-auto px-4 lg:px-[var(--spacing-margin)] py-12">
@@ -63,7 +65,9 @@ export default async function EvenementsPage({
       <div className="mt-8">
         {items.length === 0 ? (
           <div className="text-center py-24 text-[var(--color-on-surface-variant)]">
-            {t("events.noEvents")}
+            {activeQuery
+              ? t("filters.noResultsFor", { query: activeQuery })
+              : t("events.noEvents")}
           </div>
         ) : (
           <>

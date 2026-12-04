@@ -176,7 +176,8 @@
   "filters": {
     "search": "Rechercher…",
     "apply": "Appliquer",
-    "reset": "Réinitialiser"
+    "reset": "Réinitialiser",
+    "noResultsFor": "Aucun résultat pour « {query} »"
   },
   "enums": {
     "sportType": {

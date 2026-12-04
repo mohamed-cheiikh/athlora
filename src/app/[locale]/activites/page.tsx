@@ -4,7 +4,7 @@ import { ActivityCard } from "@/components/cards/ActivityCard";
 import { ActivityFilters as ActivityFiltersBar } from "@/components/filters/ActivityFilters";
 import { Suspense } from "react";
 
-type SearchParams = { zone?: string; categorie?: string; page?: string };
+type SearchParams = { zone?: string; categorie?: string; q?: string; page?: string };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -35,9 +35,11 @@ export default async function ActivitesPage({
   const filters: ActivityFilters = {
     zone: sp.zone,
     categorie: sp.categorie as ActivityFilters["categorie"],
+    q: sp.q,
   };
 
   const { items, total, totalPages } = await getActivitesPubliees(filters, page, 9);
+  const activeQuery = sp.q?.trim() ?? "";
 
   return (
     <div className="max-w-7xl mx-auto px-4 lg:px-[var(--spacing-margin)] py-12">
@@ -55,7 +57,9 @@ export default async function ActivitesPage({
       <div className="mt-8">
         {items.length === 0 ? (
           <div className="text-center py-24 text-[var(--color-on-surface-variant)]">
-            {t("activities.noActivities")}
+            {activeQuery
+              ? t("filters.noResultsFor", { query: activeQuery })
+              : t("activities.noActivities")}
           </div>
         ) : (
           <>

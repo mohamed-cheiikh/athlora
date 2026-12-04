@@ -176,7 +176,8 @@
   "filters": {
     "search": "البحث…",
     "apply": "تطبيق",
-    "reset": "إعادة تعيين"
+    "reset": "إعادة تعيين",
+    "noResultsFor": "لا توجد نتائج لـ « {query} »"
   },
   "enums": {
     "sportType": {

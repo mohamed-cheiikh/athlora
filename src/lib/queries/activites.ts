@@ -1,15 +1,16 @@
 import { db } from "@/db";
 import { activites } from "@/db/schema";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 
 export type ActivityFilters = {
   zone?: string;
   categorie?: "sport" | "tourisme";
   sousCategorie?: string;
+  q?: string;
 };
 
 export async function getActivitesPubliees(filters: ActivityFilters = {}, page = 1, perPage = 9) {
-  const conditions = [eq(activites.publie, true)];
+  const conditions: SQL[] = [eq(activites.publie, true)];
 
   if (filters.zone) conditions.push(eq(activites.zone, filters.zone));
   if (filters.categorie) {
@@ -18,6 +19,18 @@ export async function getActivitesPubliees(filters: ActivityFilters = {}, page =
     );
   }
   if (filters.sousCategorie) conditions.push(eq(activites.sousCategorie, filters.sousCategorie));
+
+  const q = filters.q?.trim();
+  if (q) {
+    const needle = `%${q}%`;
+    const match = or(
+      ilike(activites.titreFr, needle),
+      ilike(activites.titreAr, needle),
+      ilike(activites.titreEn, needle),
+      ilike(activites.descriptionFr, needle),
+    );
+    if (match) conditions.push(match);
+  }
 
   const where = and(...conditions);
   const offset = (page - 1) * perPage;

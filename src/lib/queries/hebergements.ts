@@ -1,20 +1,33 @@
 import { db } from "@/db";
 import { hebergements, hebergementsEvenements, hebergementsActivites } from "@/db/schema";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 
 export type StayFilters = {
   zone?: string;
   type?: string;
+  q?: string;
 };
 
 export async function getHebergementsPublies(filters: StayFilters = {}, page = 1, perPage = 9) {
-  const conditions = [eq(hebergements.publie, true)];
+  const conditions: SQL[] = [eq(hebergements.publie, true)];
 
   if (filters.zone) conditions.push(eq(hebergements.zone, filters.zone));
   if (filters.type) {
     conditions.push(
       eq(hebergements.type, filters.type as typeof hebergements.type._.data)
     );
+  }
+
+  const q = filters.q?.trim();
+  if (q) {
+    const needle = `%${q}%`;
+    const match = or(
+      ilike(hebergements.nomFr, needle),
+      ilike(hebergements.nomAr, needle),
+      ilike(hebergements.nomEn, needle),
+      ilike(hebergements.descriptionFr, needle),
+    );
+    if (match) conditions.push(match);
   }
 
   const where = and(...conditions);

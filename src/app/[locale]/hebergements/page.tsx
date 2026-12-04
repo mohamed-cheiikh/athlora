@@ -4,7 +4,7 @@ import { StayCard } from "@/components/cards/StayCard";
 import { StayFilters as StayFiltersBar } from "@/components/filters/StayFilters";
 import { Suspense } from "react";
 
-type SearchParams = { zone?: string; type?: string; page?: string };
+type SearchParams = { zone?: string; type?: string; q?: string; page?: string };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -32,9 +32,10 @@ export default async function HebergementsPage({
 
   const t = await getTranslations({ locale });
   const page = Number(sp.page ?? 1);
-  const filters: StayFilters = { zone: sp.zone, type: sp.type };
+  const filters: StayFilters = { zone: sp.zone, type: sp.type, q: sp.q };
 
   const { items, total, totalPages } = await getHebergementsPublies(filters, page, 9);
+  const activeQuery = sp.q?.trim() ?? "";
 
   return (
     <div className="max-w-7xl mx-auto px-4 lg:px-[var(--spacing-margin)] py-12">
@@ -52,7 +53,9 @@ export default async function HebergementsPage({
       <div className="mt-8">
         {items.length === 0 ? (
           <div className="text-center py-24 text-[var(--color-on-surface-variant)]">
-            {t("stays.noStays")}
+            {activeQuery
+              ? t("filters.noResultsFor", { query: activeQuery })
+              : t("stays.noStays")}
           </div>
         ) : (
           <>
