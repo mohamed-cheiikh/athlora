@@ -351,3 +351,168 @@ Référence rapide pour un développeur qui reprend le projet.
 
 ### Statut final
 Phases 0 → 15 toutes ✅ · Livraison ✅ · Site en production sur Vercel
+
+---
+
+## PHASE 16 — Sécurité hardening ✅ [05/12/2026 — Session 7]
+
+Audit sécurité pré-soutenance par `security-reviewer` + Playwright 10/10. Deux findings critiques + deux moyens corrigés le même jour.
+
+### CRITIQUE — SESSION_SECRET fallback (`cdcfff6`)
+- `src/lib/auth/session.ts` throw maintenant si `SESSION_SECRET` absent ou < 32 chars
+- Supprime le fallback `"dev-secret-change-in-production"` qui, en cas d'oubli de la var env en prod, aurait signé tous les JWT avec un secret public → forge de cookies admin possible
+- Vérif Vercel prod : `SESSION_SECRET` (44 chars, Secret) présent sur les 3 envs
+
+### CRITIQUE — imageUrlOpt sans whitelist (`cdcfff6`)
+- `src/lib/validation/forms.ts` : nouveau `isTrustedBlobUrl` qui exige hostname `*.public.blob.vercel-storage.com` + protocole `https:`
+- Empêche qu'une proposition publique embarque une URL image d'un domaine arbitraire, approuvée ensuite par l'admin → image endorsée Athlora depuis site tiers
+
+### MOYEN — uploadImageAction admin
+- Validation MIME (`image/jpeg|png|webp`), taille 5 MB, extension whitelist
+- Empêche un admin compromis d'uploader `.html` ou `.svg` malveillant sur le Blob public
+
+### MOYEN — safeHttpUrl pour siteWeb/mapsUrl
+- Nouveau helper `src/lib/safe-url.ts` : refuse `javascript:`, `data:`, `mailto:`
+- Appliqué sur `siteWeb` (hébergements) et `mapsUrl` (3 entités)
+- Protège les `<a href={…}>` publics contre une saisie admin accidentelle ou malveillante
+
+### Findings reportés en V2 (acceptables pour soutenance)
+- Rate-limit login en mémoire (bypass via x-forwarded-for forgé)
+- CSP header absent
+- JWT sans audience/issuer, sans révocation
+- Rolling session, MFA admin
+
+### Vérifications
+- typecheck ✅ · lint ✅ · Playwright 10/10 ✅ · build ✅
+- Prod smoke test 5/5 URLs 200 ✅
+
+---
+
+## PHASE 17 — Places disponibles sur Évènements & Activités ✅ [05/12/2026 — Session 7]
+
+### Migration BDD (`0003_fat_maginty.sql`)
+- Nouvelle colonne `places_max integer` sur `activites` (nullable)
+- Évènements : `placesMax` existait déjà
+- Appliquée sur Neon dev + Neon prod
+
+### Helper centralisé `src/lib/places.ts`
+- `attachPlaces(items, typeCible)` agrège les demandes `statut = 'confirme'` par `cibleId`, somme `nbPersonnes`
+- Retourne `WithPlaces<T>` avec `placesPrises`, `placesRestantes`, `complet`, `dernieresPlaces` (seuil < 5)
+- `attachPlacesOne()` variante single
+
+### UI public — composant `PlacesBadge`
+- 3 états visuels :
+  - 🟢 **Places restantes** : vert émeraude avec dot
+  - 🟠 **Dernières places !** : orange avec pulse + emoji flamme (< 5 places)
+  - 🔴 **Complet** : rouge rose avec dot
+- 3 tailles (sm/md/lg), i18n FR/AR/EN (6 nouvelles clés)
+- Affiché sur `EventCard`, `ActivityCard`, pages détail
+
+### Désactivation inscription si complet
+- `EventRegistrationForm` et `BookingActivityForm` remplacés par bannière "Complet" si plus de places
+- Message localisé `events.completMessage` / `activities.completMessage`
+
+### Champ "Places disponibles" dans `/proposer`
+- Form événement + activité : nouveau input `placesMax` (facultatif, int > 0, max 100000)
+- Schema Zod `placesMaxOpt`
+- Valeur stockée dans `data.placesMax` de la proposition
+
+### Bonus D — Widget dashboard "Évènements bientôt complets"
+- Query `getEvenementsBientotComplets()` filtre publié + à venir + `placesMax` défini + ratio ≥ 80%
+- Composant `BientotCompletsWidget` avec barre de progression par évènement
+- Lien direct vers édition admin, grid 2 colonnes
+- Masqué si vide
+
+### Vérifications
+- typecheck ✅ · build ✅ · Playwright 10/10 ✅
+- Prod smoke test : badges `places restantes` / `Dernières places` / `Complet` détectés ✅
+- Commit : `ee0c391`
+
+---
+
+## PHASE 18 — Refonte UI admin — 6 listes ✅ [05/12/2026 — Session 7]
+
+Refonte visuelle complète pour un design "pro" cohérent sur toutes les listes admin.
+
+### Composants partagés (3 nouveaux)
+- `AdminListHeader` : breadcrumb + titre + sous-titre + grille KPI + filter pills avec compteurs
+- `AdminEmptyState` : icône grande + ring + titre + description, 3 tones (emerald/slate/amber)
+- `StatusBadge` : pill avec dot coloré, option `pulse: true` pour "En attente"
+
+### Listes statut refaites (`e4712a7`) — propositions / demandes / messages
+- Cartes teintées selon statut (amber/emerald/rose) avec ring coloré
+- Avatar coloré (initiales) à côté du nom proposer/client
+- Dates relatives ("Hier", "Il y a 3 jours")
+- Boutons action hiérarchisés : Approuver = gradient émeraude cinétique, Refuser = outline rose
+- Empty states contextuels selon filtre actif ("Tu es à jour !")
+
+### Listes CRUD refaites (`fc52391`) — évènements / activités / hébergements
+- Abandon des tableaux → grid 3 colonnes de cards avec image hero 16:9
+- Badges type/catégorie en top-start, statut (Publié/Masqué) en top-end
+- Couleur par entité :
+  - Évènements → gradient orange `#FF5E00` → `#E65500`
+  - Activités → gradient bleu `#2563EB` → `#1D4ED8`
+  - Hébergements → gradient navy `#0A1B3A` → `#1E3A6F`
+- Opacité 80% sur cards masquées
+- Footer : bouton Modifier primaire + toggle publish + delete icon
+- Barre recherche avec icône loupe
+- Empty states avec icône Trophy/Compass/Building2
+
+### Nouvelles queries de comptage par statut
+- `getPropositionsCounts` / `getDemandesCounts` / `getMessagesCounts` (par statut)
+- `getEvenementsCounts` / `getActivitesCounts` / `getHebergementsCounts` (publié/masqué)
+
+### Tests E2E mis à jour
+- `tbody tr` → `article` (passage tableau → grid)
+- `bg-green-100` → `bg-emerald-100, bg-green-100` (nouveau design)
+- 10/10 verts ✅
+
+### Vérifications
+- typecheck ✅ · build ✅ · Playwright 10/10 ✅
+- Commits : `e4712a7` (statuts) + `fc52391` (CRUD)
+
+---
+
+## PROD — Déploiement & données réelles [05/12/2026]
+
+Phase opérationnelle : la BDD prod était vide, la plateforme n'avait aucun contenu à démontrer.
+
+### Rotation credentials Neon prod
+- Ancien password `neondb_owner` révoqué via Neon dashboard
+- Nouveau password généré + vérifié
+- `DATABASE_URL` + `DATABASE_URL_UNPOOLED` mises à jour sur Vercel (Secret, production)
+- Commit vide `06ed1a8` pour trigger redeploy prod
+
+### Création compte admin prod
+- Script `npm run admin:create` lancé avec URL prod inline
+- Compte : **Khadidja** (`khadidjazaraa2730@gmail.com`)
+
+### Seed prod
+- `.env.prod.temp` créé temporairement (supprimé après usage)
+- Seed exécuté : 6 évènements · 8 activités · 6 hébergements · 3 paramètres · 5 demandes · 3 messages
+- Vérif post-seed : counts BDD prod OK
+
+### Auto-deploy GitHub → Vercel
+- Précédemment : Vercel pas branché sur GitHub, il fallait `vercel --prod` à chaque fois
+- Installé GitHub App Vercel sur le repo `mohamed-cheiikh/athlora`
+- Testé par commit vide : build auto déclenché en 20s, Ready en 30s
+- **Désormais** : `git push origin master` déploie automatiquement
+
+### Smoke test prod complet (15 URLs)
+- `/`, `/fr`, `/ar`, `/en` · catalogues 3 types · recherche `?q=` · `/proposer` · `/contact` · `/admin/login` · `/robots.txt` · `/sitemap.xml`
+- Tous 200 ou 307 ✅
+- Features vérifiées en live : barre recherche, badges places, filtre période, champ places sur `/proposer`, trilingue FR/AR/EN
+
+---
+
+## État final [05/12/2026]
+
+| Zone | Statut |
+|------|--------|
+| **Code** | Phases 0 → 18 ✅ + Livraison ✅ |
+| **Prod** | https://athlora-livid.vercel.app · 15 URLs testées 200 ✅ |
+| **BDD prod** | 6 évé + 8 activités + 6 héb + 1 admin + 3 paramètres |
+| **Auto-deploy** | GitHub → Vercel branché, push = deploy |
+| **Sécurité** | 2 findings critiques + 2 moyens corrigés |
+| **Tests** | Playwright 10/10 ✅ · typecheck ✅ · build ✅ |
+| **Docs** | CLAUDE.md · PLAN.md · GUIDE-ADMIN.md · MEMO-TECHNIQUE.md · HANDOVER.md · LOG.md · RAPPORT.md |

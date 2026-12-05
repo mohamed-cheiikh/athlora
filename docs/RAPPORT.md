@@ -2,7 +2,7 @@
 
 **Projet :** Plateforme trilingue FR/AR/EN — Tourisme sportif Algérie (Alger · Oran · Mostaganem)
 **Stack :** Next.js 16.4.6 · Neon Postgres · Drizzle ORM · next-intl v4 · Tailwind v4 · Framer Motion · Vercel AI Gateway
-**Dernière mise à jour :** 04/12/2026 (soir — Livraison complète)
+**Dernière mise à jour :** 05/12/2026 (prod en live avec données réelles)
 
 ---
 
@@ -27,7 +27,11 @@
 | **13** | Export CSV admin (demandes · propositions · messages) | ✅ Complété | 100% |
 | **14** | Notifications dashboard (badges sidebar + bannière action requise) | ✅ Complété | 100% |
 | **15** | Galerie photos (max 4 par fiche + lightbox) | ✅ Complété | 100% |
+| **16** | Sécurité hardening (SESSION_SECRET, URL whitelist, MIME, safeHttpUrl) | ✅ Complété | 100% |
+| **17** | Places disponibles (migration BDD, badges 3 états, widget admin) | ✅ Complété | 100% |
+| **18** | Refonte UI admin — 6 listes (statuts + CRUD) | ✅ Complété | 100% |
 | **Livraison** | Guide admin + Mémo technique | ✅ Complété | 100% |
+| **Prod** | Déploiement + seed + admin + auto-deploy GitHub | ✅ Live | 100% |
 
 ---
 
@@ -248,6 +252,69 @@ Alternative in-app à l'email admin (abandonné faute de domaine vérifiable Res
   - Stack détaillée, arborescence commentée, variables env, procédure déploiement
   - Règles d'architecture (Next.js 16, Server/Client, i18n), services externes, évolutions V2
 - **`docs/HANDOVER.md`** reste pour la passation session Claude → session Claude
+
+---
+
+## Phase 16 — Sécurité hardening ✅
+
+Audit sécurité pré-soutenance par agent dédié. 2 findings critiques + 2 moyens corrigés le même jour.
+
+- `SESSION_SECRET` : throw si absent ou < 32 chars (plus de fallback public)
+- `imageUrlOpt` : whitelist hostname `*.public.blob.vercel-storage.com`
+- `uploadImageAction` admin : validation MIME + taille 5 MB + extension whitelist
+- `safeHttpUrl` helper : refuse `javascript:` / `data:` / `mailto:` sur `siteWeb` et `mapsUrl`
+
+Vérifs : SESSION_SECRET présent sur Vercel prod (44 chars, Secret, 3 envs) ✅
+Findings reportés en V2 (acceptables) : rate-limit login en BDD, CSP, JWT aud/iss, rolling session, MFA.
+
+---
+
+## Phase 17 — Places disponibles ✅
+
+Système complet de gestion des places sur évènements et activités.
+
+- **Migration BDD** : colonne `places_max integer` ajoutée sur `activites` (dev + prod)
+- **Helper centralisé** : `attachPlaces()` agrège `statut='confirme'` par cible, calcule `placesRestantes`
+- **Badges publics** : 3 états (restantes vert · dernières places orange + pulse · complet rouge) sur cartes et pages détail
+- **Form inscription désactivé** si `complet === true`, bannière de remplacement localisée
+- **Champ places dans `/proposer`** : évènement + activité, Zod `placesMaxOpt`
+- **Widget admin** "Évènements bientôt complets" (ratio ≥ 80%) sur dashboard
+
+---
+
+## Phase 18 — Refonte UI admin — 6 listes ✅
+
+Design "pro" cohérent sur toutes les listes admin, abandon des tableaux pour des grilles de cartes.
+
+### Composants partagés (3 nouveaux)
+- `AdminListHeader` : breadcrumb + titre + sous-titre + KPI grid + filter pills avec compteurs
+- `AdminEmptyState` : icône grande + ring + message contextuel, 3 tones
+- `StatusBadge` : pill avec dot coloré, option `pulse: true`
+
+### Listes statut (propositions / demandes / messages)
+- Cartes teintées selon statut (amber/emerald/rose) + ring
+- Avatar initiales, dates relatives ("Hier", "Il y a 3 jours")
+- Boutons action hiérarchisés (gradient émeraude cinétique sur Approuver)
+- Empty states contextuels selon filtre actif
+
+### Listes CRUD (évènements / activités / hébergements)
+- Grid 3 colonnes de cards, image hero 16:9, badges top-start/top-end
+- Couleur dédiée par entité :
+  - Évènements → gradient orange `#FF5E00` → `#E65500`
+  - Activités → gradient bleu `#2563EB` → `#1D4ED8`
+  - Hébergements → gradient navy `#0A1B3A` → `#1E3A6F`
+- Opacité 80% sur cards masquées
+- Footer : Modifier primaire + toggle publish + delete
+
+---
+
+## Prod — État live au 05/12/2026 ✅
+
+- **URL** : https://athlora-livid.vercel.app
+- **BDD prod** : 6 évènements · 8 activités · 6 hébergements · 1 compte admin (Khadidja) · 3 paramètres
+- **Rotation credentials Neon** : ancien password révoqué, nouveau sur Vercel (Secret, 3 envs)
+- **Auto-deploy branché** : GitHub App installée, `git push origin master` déploie automatiquement (build ~20-30s)
+- **Smoke test** : 15 URLs testées (homepage FR/AR/EN, 3 catalogues, recherche, `/proposer`, contact, admin, robots, sitemap) → toutes 200/307 ✅
 
 ---
 
