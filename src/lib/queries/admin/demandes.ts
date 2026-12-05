@@ -16,6 +16,25 @@ export async function getDemandesAdmin(statut?: string, page = 1, perPage = 20) 
   return { items: rows, total: count };
 }
 
+export async function getDemandesCounts() {
+  try {
+    const rows = await db
+      .select({ statut: demandesReservations.statut, count: sql<number>`cast(count(*) as int)` })
+      .from(demandesReservations)
+      .groupBy(demandesReservations.statut);
+    const by: Record<string, number> = { en_attente: 0, confirme: 0, annule: 0 };
+    let total = 0;
+    for (const r of rows) {
+      by[r.statut] = r.count;
+      total += r.count;
+    }
+    return { total, enAttente: by.en_attente, confirme: by.confirme, annule: by.annule };
+  } catch (err) {
+    console.error("getDemandesCounts failed:", err);
+    return { total: 0, enAttente: 0, confirme: 0, annule: 0 };
+  }
+}
+
 export async function getDemandesForExport(statut?: string) {
   const where = statut
     ? eq(demandesReservations.statut, statut as typeof demandesReservations.statut._.data)

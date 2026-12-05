@@ -79,7 +79,12 @@
       "Bash(vercel ls *)",
       "Bash(PLAYWRIGHT_BASE_URL=http://localhost:3000 npx playwright test --project=chromium --reporter=list)",
       "Bash(git rm *)",
-      "Bash(grep -n \"export function DashboardOverview\\\\|{ stats, recent\" src/components/admin/DashboardOverview.tsx)"
+      "Bash(grep -n \"export function DashboardOverview\\\\|{ stats, recent\" src/components/admin/DashboardOverview.tsx)",
+      "Bash(grep -E \"SENSITIVE|postgresql|^[A-Z_]+=\\\\\".{10,}\\\\\"\")",
+      "Bash(vercel --help)",
+      "Bash(DATABASE_URL_UNPOOLED=\"postgresql://neondb_owner:npg_WXumfMk6oh1E@ep-curly-meadow-bgzpcw2d-pooler.c-9.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require\" npx drizzle-kit migrate --config=drizzle.config.ts)",
+      "Bash(DATABASE_URL=\"postgresql://neondb_owner:npg_qDXLdWzhBf34@ep-curly-meadow-bgzpcw2d-pooler.c-9.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require\" npx tsx scripts/create-admin.ts \"Khadidja\" \"khadidjazaraa2730@gmail.com\" \"khadidja2700\")",
+      "Bash(grep -oE \"<h3[^>]*>[^<]{10,80}</h3>\")"
     ]
   }
 }

@@ -1,120 +1,176 @@
 import { requireAdmin } from "@/lib/auth/require-admin";
-import { getDemandesAdmin } from "@/lib/queries/admin/demandes";
+import { getDemandesAdmin, getDemandesCounts } from "@/lib/queries/admin/demandes";
 import { updateStatutAction } from "@/lib/actions/admin/demandes";
-import { Phone, Calendar, Users, Download } from "lucide-react";
+import {
+  Phone, Calendar, Users, Mail,
+  Inbox, Clock, CheckCircle2, XCircle,
+} from "lucide-react";
+import { AdminListHeader, type StatCard, type FilterPill } from "@/components/admin/AdminListHeader";
+import { AdminEmptyState } from "@/components/admin/AdminEmptyState";
+import { StatusBadge } from "@/components/admin/StatusBadge";
 
-const STATUTS = [
-  { value: "en_attente", label: "En attente", color: "bg-amber-100 text-amber-700" },
-  { value: "confirme",   label: "Confirmé",   color: "bg-green-100 text-green-700" },
-  { value: "annule",     label: "Annulé",     color: "bg-red-100 text-red-700" },
-];
+const STATUT_META = {
+  en_attente: { label: "En attente", tone: "amber"   as const, cardBg: "bg-amber-50/40",   cardBorder: "border-amber-200/80" },
+  confirme:   { label: "Confirmé",   tone: "emerald" as const, cardBg: "bg-emerald-50/30", cardBorder: "border-emerald-200/70" },
+  annule:     { label: "Annulé",     tone: "rose"    as const, cardBg: "bg-rose-50/30",    cardBorder: "border-rose-200/70" },
+};
 
-export default async function AdminDemandesPage({ searchParams }: { searchParams: Promise<{ statut?: string; page?: string }> }) {
+type Statut = keyof typeof STATUT_META;
+
+function initialsOf(name: string): string {
+  return name.trim().split(/\s+/).map((w) => w[0]?.toUpperCase() ?? "").join("").slice(0, 2) || "?";
+}
+
+function relativeDate(d: Date | string): string {
+  const now = Date.now();
+  const then = new Date(d).getTime();
+  const diffDays = Math.floor((now - then) / 86400000);
+  if (diffDays === 0) return "Aujourd'hui";
+  if (diffDays === 1) return "Hier";
+  if (diffDays < 7) return `Il y a ${diffDays} jours`;
+  return new Date(d).toLocaleDateString("fr-DZ", { day: "numeric", month: "short", year: "numeric" });
+}
+
+export default async function AdminDemandesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ statut?: Statut; page?: string }>;
+}) {
   await requireAdmin();
   const sp = await searchParams;
-  const { items, total } = await getDemandesAdmin(sp.statut, Number(sp.page ?? 1), 20);
+  const [{ items }, counts] = await Promise.all([
+    getDemandesAdmin(sp.statut, Number(sp.page ?? 1), 20),
+    getDemandesCounts(),
+  ]);
+
+  const stats: StatCard[] = [
+    { label: "Total",      value: counts.total,     tone: "slate",   icon: Inbox },
+    { label: "En attente", value: counts.enAttente, tone: "amber",   icon: Clock },
+    { label: "Confirmées", value: counts.confirme,  tone: "emerald", icon: CheckCircle2 },
+    { label: "Annulées",   value: counts.annule,    tone: "rose",    icon: XCircle },
+  ];
+
+  const filters: FilterPill[] = [
+    { value: "",           label: "Toutes",     count: counts.total },
+    { value: "en_attente", label: "En attente", count: counts.enAttente, tone: "amber"   },
+    { value: "confirme",   label: "Confirmées", count: counts.confirme,  tone: "emerald" },
+    { value: "annule",     label: "Annulées",   count: counts.annule,    tone: "rose"    },
+  ];
 
   const exportUrl = sp.statut
     ? `/admin/api/export/demandes?statut=${encodeURIComponent(sp.statut)}`
     : "/admin/api/export/demandes";
 
+  const emptyMessage = sp.statut === "en_attente"
+    ? { icon: CheckCircle2, title: "Tu es à jour !", description: "Aucune demande en attente de traitement.", tone: "emerald" as const }
+    : { icon: Inbox, title: "Aucune demande pour l'instant", description: "Les réservations apparaîtront ici dès qu'un visiteur soumet un formulaire.", tone: "slate" as const };
+
   return (
-    <div className="p-6 md:p-8">
-      <div className="flex items-start justify-between gap-4 mb-6 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-extrabold text-[var(--color-on-surface)]">Demandes de réservation</h1>
-          <p className="text-sm text-[var(--color-on-surface-variant)]">{total} au total</p>
-        </div>
-        <a
-          href={exportUrl}
-          download
-          className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-xl border border-[var(--color-outline-variant)] text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-container-low)] transition-colors"
-        >
-          <Download size={14} /> Exporter CSV
-        </a>
-      </div>
+    <div className="p-6 md:p-8 max-w-7xl mx-auto">
+      <AdminListHeader
+        title="Demandes de réservation"
+        subtitle="Évènements, activités et hébergements réservés par les visiteurs"
+        stats={stats}
+        filters={filters}
+        filterParam="statut"
+        activeFilter={sp.statut}
+        exportUrl={exportUrl}
+      />
 
-      {/* Filter */}
-      <div className="flex flex-wrap gap-2 mb-6">
-        {[{ value: "", label: "Toutes" }, ...STATUTS].map(({ value, label }) => (
-          <a
-            key={value}
-            href={value ? `?statut=${value}` : "?"}
-            className={`text-xs font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-full border transition-colors ${
-              sp.statut === value || (!sp.statut && !value)
-                ? "bg-[var(--color-primary)] text-white border-[var(--color-primary)]"
-                : `border-[var(--color-outline-variant)] text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-container-low)]`
-            }`}
-          >
-            {label}
-          </a>
-        ))}
-      </div>
+      {items.length === 0 ? (
+        <AdminEmptyState {...emptyMessage} />
+      ) : (
+        <div className="flex flex-col gap-3">
+          {items.map((d) => {
+            const statutMeta = STATUT_META[d.statut];
+            const typeLabel = d.typeCible === "evenement" ? "Évènement" : d.typeCible === "activite" ? "Activité" : "Hébergement";
 
-      <div className="flex flex-col gap-4">
-        {items.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-[var(--color-outline-variant)] p-10 text-center text-[var(--color-on-surface-variant)]">
-            Aucune demande
-          </div>
-        ) : items.map((d) => {
-          const statut = STATUTS.find((s) => s.value === d.statut);
-          return (
-            <div key={d.id} className="bg-white rounded-2xl border border-[var(--color-outline-variant)] p-5">
-              <div className="flex items-start justify-between gap-4 flex-wrap">
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-extrabold text-[var(--color-on-surface)]">{d.nomClient}</span>
-                    <span className={`text-[10px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-full ${statut?.color ?? "bg-gray-100 text-gray-600"}`}>
-                      {statut?.label ?? d.statut}
-                    </span>
-                    <span className="text-[10px] font-bold uppercase text-[var(--color-on-surface-variant)] px-2 py-0.5 rounded-full bg-[var(--color-surface-container-low)]">
-                      {d.typeCible}
-                    </span>
+            return (
+              <article
+                key={d.id}
+                className={`rounded-2xl border p-5 shadow-[0_2px_8px_-2px_rgba(10,27,58,0.04)] hover:shadow-[0_8px_20px_-6px_rgba(10,27,58,0.1)] transition-all duration-200 ${statutMeta.cardBg} ${statutMeta.cardBorder}`}
+              >
+                <div className="flex items-start gap-4 flex-wrap">
+                  {/* Avatar */}
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0A1B3A] to-[#1E3A6F] text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm">
+                    {initialsOf(d.nomClient)}
                   </div>
-                  <p className="text-sm text-[var(--color-on-surface-variant)] mt-0.5">{d.cibleTitre}</p>
-                  <div className="flex items-center gap-4 mt-2 text-sm">
-                    <a href={`tel:${d.telephone}`} className="flex items-center gap-1.5 text-[var(--color-secondary)] hover:underline font-semibold">
-                      <Phone size={13} /> <bdi dir="ltr">{d.telephone}</bdi>
-                    </a>
-                    {d.dateSouhaitee && (
-                      <span className="flex items-center gap-1 text-[var(--color-on-surface-variant)]">
-                        <Calendar size={13} />
-                        {new Date(d.dateSouhaitee).toLocaleDateString("fr-DZ")}
-                        {d.dateFin && ` → ${new Date(d.dateFin).toLocaleDateString("fr-DZ")}`}
+
+                  <div className="flex-1 min-w-0">
+                    {/* Header */}
+                    <div className="flex items-center gap-2 flex-wrap mb-1.5">
+                      <span className="font-extrabold text-[#0A1B3A]">{d.nomClient}</span>
+                      <StatusBadge tone={statutMeta.tone}>{statutMeta.label}</StatusBadge>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2.5 py-1 rounded-full bg-white border border-slate-200">
+                        {typeLabel}
                       </span>
-                    )}
-                    <span className="flex items-center gap-1 text-[var(--color-on-surface-variant)]">
-                      <Users size={13} /> {d.nbPersonnes} pers.
-                    </span>
-                  </div>
-                  {d.remarques && <p className="text-xs text-[var(--color-on-surface-variant)] mt-2 italic">{d.remarques}</p>}
-                </div>
+                    </div>
 
-                <div className="flex flex-col gap-2 text-xs">
-                  <p className="text-[var(--color-on-surface-variant)] text-end">{new Date(d.createdAt).toLocaleDateString("fr-DZ")}</p>
-                  <div className="flex gap-2">
-                    {STATUTS.map((s) => (
-                      <form key={s.value} action={updateStatutAction.bind(null, d.id, s.value as "en_attente" | "confirme" | "annule", undefined)}>
-                        <button
-                          type="submit"
-                          disabled={d.statut === s.value}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors ${
-                            d.statut === s.value
-                              ? `${s.color} opacity-70 cursor-default`
-                              : "border border-[var(--color-outline-variant)] text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-container-low)]"
-                          }`}
-                        >
-                          {s.label}
-                        </button>
-                      </form>
-                    ))}
+                    <p className="text-sm font-semibold text-slate-700 mb-2 line-clamp-1">{d.cibleTitre}</p>
+
+                    <div className="flex items-center gap-x-4 gap-y-1.5 flex-wrap text-xs text-slate-600">
+                      <a href={`tel:${d.telephone}`} className="inline-flex items-center gap-1.5 text-[#FF5E00] hover:underline font-semibold">
+                        <Phone size={12} /> <bdi dir="ltr">{d.telephone}</bdi>
+                      </a>
+                      {d.email && (
+                        <a href={`mailto:${d.email}`} className="inline-flex items-center gap-1.5 text-[#FF5E00] hover:underline font-semibold">
+                          <Mail size={12} /> <bdi dir="ltr">{d.email}</bdi>
+                        </a>
+                      )}
+                      {d.dateSouhaitee && (
+                        <span className="inline-flex items-center gap-1 font-semibold">
+                          <Calendar size={12} />
+                          <bdi dir="ltr">{new Date(d.dateSouhaitee).toLocaleDateString("fr-DZ")}</bdi>
+                          {d.dateFin && <> → <bdi dir="ltr">{new Date(d.dateFin).toLocaleDateString("fr-DZ")}</bdi></>}
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1 font-semibold">
+                        <Users size={12} /> {d.nbPersonnes} pers.
+                      </span>
+                    </div>
+
+                    {d.remarques && (
+                      <p className="text-xs text-slate-600 mt-2 italic bg-white/70 border border-slate-200 rounded-lg px-3 py-2">
+                        « {d.remarques} »
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col items-end gap-2 shrink-0">
+                    <span className="text-xs text-slate-500 font-semibold">{relativeDate(d.createdAt)}</span>
+                    <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                      {(["en_attente", "confirme", "annule"] as const).map((s) => {
+                        const m = STATUT_META[s];
+                        const isActive = d.statut === s;
+                        const activeCls = s === "en_attente"
+                          ? "bg-amber-100 text-amber-800 border-amber-300"
+                          : s === "confirme"
+                          ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+                          : "bg-rose-100 text-rose-800 border-rose-300";
+                        return (
+                          <form key={s} action={updateStatutAction.bind(null, d.id, s, undefined)}>
+                            <button
+                              type="submit"
+                              disabled={isActive}
+                              className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold uppercase tracking-wider border transition-all ${
+                                isActive
+                                  ? `${activeCls} cursor-default opacity-90`
+                                  : "bg-white border-slate-200 text-slate-500 hover:border-slate-300 hover:text-slate-900"
+                              }`}
+                            >
+                              {m.label}
+                            </button>
+                          </form>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

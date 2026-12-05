@@ -52,3 +52,22 @@ export async function countPendingPropositions(): Promise<number> {
     return 0;
   }
 }
+
+export async function getPropositionsCounts() {
+  try {
+    const rows = await db
+      .select({ statut: propositions.statut, count: sql<number>`cast(count(*) as int)` })
+      .from(propositions)
+      .groupBy(propositions.statut);
+    const by: Record<string, number> = { en_attente: 0, approuve: 0, refuse: 0 };
+    let total = 0;
+    for (const r of rows) {
+      by[r.statut] = r.count;
+      total += r.count;
+    }
+    return { total, enAttente: by.en_attente, approuve: by.approuve, refuse: by.refuse };
+  } catch (err) {
+    console.error("getPropositionsCounts failed:", err);
+    return { total: 0, enAttente: 0, approuve: 0, refuse: 0 };
+  }
+}

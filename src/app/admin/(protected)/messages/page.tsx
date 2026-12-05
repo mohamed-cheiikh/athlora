@@ -1,13 +1,32 @@
 import { requireAdmin } from "@/lib/auth/require-admin";
-import { getMessagesAdmin } from "@/lib/queries/admin/messages";
+import { getMessagesAdmin, getMessagesCounts } from "@/lib/queries/admin/messages";
 import { markLuAction, markAllLuAction } from "@/lib/actions/admin/messages";
-import { MailOpen, Phone, Download } from "lucide-react";
+import {
+  MailOpen, Mail, Phone, Inbox, MailCheck, CheckCircle2,
+} from "lucide-react";
+import { AdminListHeader, type StatCard, type FilterPill } from "@/components/admin/AdminListHeader";
+import { AdminEmptyState } from "@/components/admin/AdminEmptyState";
+import { StatusBadge } from "@/components/admin/StatusBadge";
 
 const SUJETS: Record<string, string> = {
   question_generale: "Question générale",
   partenariat:       "Partenariat",
   assistance:        "Assistance",
 };
+
+function initialsOf(name: string): string {
+  return name.trim().split(/\s+/).map((w) => w[0]?.toUpperCase() ?? "").join("").slice(0, 2) || "?";
+}
+
+function relativeDate(d: Date | string): string {
+  const now = Date.now();
+  const then = new Date(d).getTime();
+  const diffDays = Math.floor((now - then) / 86400000);
+  if (diffDays === 0) return "Aujourd'hui";
+  if (diffDays === 1) return "Hier";
+  if (diffDays < 7) return `Il y a ${diffDays} jours`;
+  return new Date(d).toLocaleDateString("fr-DZ", { day: "numeric", month: "short", year: "numeric" });
+}
 
 export default async function AdminMessagesPage({
   searchParams,
@@ -17,118 +36,126 @@ export default async function AdminMessagesPage({
   await requireAdmin();
   const sp = await searchParams;
   const luFilter = sp.lu === "true" ? true : sp.lu === "false" ? false : undefined;
-  const { items, total } = await getMessagesAdmin(luFilter, Number(sp.page ?? 1), 20);
-  const nonLus = items.filter((m) => !m.lu).length;
+  const [{ items }, counts] = await Promise.all([
+    getMessagesAdmin(luFilter, Number(sp.page ?? 1), 20),
+    getMessagesCounts(),
+  ]);
+
+  const stats: StatCard[] = [
+    { label: "Total",     value: counts.total,  tone: "slate",   icon: Inbox },
+    { label: "Non lus",   value: counts.nonLus, tone: "orange",  icon: Mail },
+    { label: "Lus",       value: counts.lus,    tone: "emerald", icon: MailCheck },
+  ];
+
+  const filters: FilterPill[] = [
+    { value: "",      label: "Tous",     count: counts.total },
+    { value: "false", label: "Non lus",  count: counts.nonLus, tone: "amber"   },
+    { value: "true",  label: "Lus",      count: counts.lus,    tone: "emerald" },
+  ];
+
+  const exportUrl = sp.lu ? `/admin/api/export/messages?lu=${encodeURIComponent(sp.lu)}` : "/admin/api/export/messages";
+
+  const rightActions = counts.nonLus > 0 ? (
+    <form action={markAllLuAction}>
+      <button
+        type="submit"
+        className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2.5 rounded-xl bg-[#0A1B3A] hover:bg-[#1E3A6F] text-white transition-colors shadow-sm"
+      >
+        <MailCheck size={14} /> Tout marquer lu ({counts.nonLus})
+      </button>
+    </form>
+  ) : null;
+
+  const emptyMessage = sp.lu === "false"
+    ? { icon: CheckCircle2, title: "Boîte à jour !", description: "Aucun message non lu. Bon travail.", tone: "emerald" as const }
+    : { icon: Inbox, title: "Aucun message pour l'instant", description: "Les messages envoyés via la page Contact apparaîtront ici.", tone: "slate" as const };
 
   return (
-    <div className="p-6 md:p-8">
-      <div className="flex items-start justify-between gap-4 mb-6 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-extrabold text-[var(--color-on-surface)]">Messages de contact</h1>
-          <p className="text-sm text-[var(--color-on-surface-variant)]">{total} au total</p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <a
-            href={sp.lu ? `/admin/api/export/messages?lu=${encodeURIComponent(sp.lu)}` : "/admin/api/export/messages"}
-            download
-            className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-xl border border-[var(--color-outline-variant)] text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-container-low)] transition-colors"
-          >
-            <Download size={14} /> Exporter CSV
-          </a>
-          {nonLus > 0 && (
-            <form action={markAllLuAction}>
-              <button
-                type="submit"
-                className="text-xs font-bold px-4 py-2 rounded-xl border border-[var(--color-outline-variant)] text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-container-low)] transition-colors"
+    <div className="p-6 md:p-8 max-w-7xl mx-auto">
+      <AdminListHeader
+        title="Messages de contact"
+        subtitle="Messages reçus via la page Contact du site public"
+        stats={stats}
+        filters={filters}
+        filterParam="lu"
+        activeFilter={sp.lu}
+        exportUrl={exportUrl}
+        rightActions={rightActions}
+      />
+
+      {items.length === 0 ? (
+        <AdminEmptyState {...emptyMessage} />
+      ) : (
+        <div className="flex flex-col gap-3">
+          {items.map((m) => {
+            const cardBg = m.lu ? "bg-white" : "bg-orange-50/40";
+            const cardBorder = m.lu ? "border-slate-200" : "border-orange-200/80";
+
+            return (
+              <article
+                key={m.id}
+                className={`relative rounded-2xl border p-5 shadow-[0_2px_8px_-2px_rgba(10,27,58,0.04)] hover:shadow-[0_8px_20px_-6px_rgba(10,27,58,0.1)] transition-all duration-200 ${cardBg} ${cardBorder}`}
               >
-                Tout marquer comme lu ({nonLus})
-              </button>
-            </form>
-          )}
-        </div>
-      </div>
+                {!m.lu && (
+                  <div className="absolute inset-y-0 start-0 w-1 rounded-s-2xl bg-[#FF5E00]" />
+                )}
 
-      {/* Filter */}
-      <div className="flex flex-wrap gap-2 mb-6">
-        {[
-          { value: "",      label: "Tous" },
-          { value: "false", label: "Non lus" },
-          { value: "true",  label: "Lus" },
-        ].map(({ value, label }) => (
-          <a
-            key={value}
-            href={value ? `?lu=${value}` : "?"}
-            className={`text-xs font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-full border transition-colors ${
-              sp.lu === value || (!sp.lu && !value)
-                ? "bg-[var(--color-primary)] text-white border-[var(--color-primary)]"
-                : "border-[var(--color-outline-variant)] text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-container-low)]"
-            }`}
-          >
-            {label}
-          </a>
-        ))}
-      </div>
+                <div className="flex items-start gap-4 flex-wrap ps-2">
+                  {/* Avatar */}
+                  <div className={`w-12 h-12 rounded-xl text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm ${
+                    m.lu ? "bg-gradient-to-br from-slate-500 to-slate-700" : "bg-gradient-to-br from-[#FF5E00] to-[#E65500]"
+                  }`}>
+                    {initialsOf(m.nom)}
+                  </div>
 
-      <div className="flex flex-col gap-4">
-        {items.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-[var(--color-outline-variant)] p-10 text-center text-[var(--color-on-surface-variant)]">
-            Aucun message
-          </div>
-        ) : (
-          items.map((m) => (
-            <div
-              key={m.id}
-              className={`bg-white rounded-2xl border p-5 ${m.lu ? "border-[var(--color-outline-variant)]" : "border-[var(--color-secondary)] ring-1 ring-[var(--color-secondary)]"}`}
-            >
-              <div className="flex items-start justify-between gap-4 flex-wrap">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <span className="font-extrabold text-[var(--color-on-surface)]">{m.nom}</span>
-                    {!m.lu && (
-                      <span className="text-[10px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[var(--color-secondary)] text-white">
-                        Nouveau
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap mb-1.5">
+                      <span className="font-extrabold text-[#0A1B3A]">{m.nom}</span>
+                      {!m.lu && <StatusBadge tone="amber">Nouveau</StatusBadge>}
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2.5 py-1 rounded-full bg-white border border-slate-200">
+                        {SUJETS[m.sujet] ?? m.sujet}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-x-4 gap-y-1 flex-wrap text-xs mb-3">
+                      <a href={`mailto:${m.email}`} className="inline-flex items-center gap-1.5 text-[#FF5E00] hover:underline font-semibold">
+                        <Mail size={12} /> <bdi dir="ltr">{m.email}</bdi>
+                      </a>
+                      {m.telephone && (
+                        <a href={`tel:${m.telephone}`} className="inline-flex items-center gap-1.5 text-[#FF5E00] hover:underline font-semibold">
+                          <Phone size={12} /> <bdi dir="ltr">{m.telephone}</bdi>
+                        </a>
+                      )}
+                    </div>
+
+                    <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-white/70 border border-slate-200 rounded-lg px-4 py-3">
+                      {m.message}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col items-end gap-2 shrink-0">
+                    <span className="text-xs text-slate-500 font-semibold">{relativeDate(m.createdAt)}</span>
+                    {!m.lu ? (
+                      <form action={markLuAction.bind(null, m.id)}>
+                        <button
+                          type="submit"
+                          className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-lg bg-white border-2 border-orange-200 text-orange-700 hover:bg-orange-50 hover:border-orange-300 transition-all"
+                        >
+                          <MailOpen size={12} /> Marquer lu
+                        </button>
+                      </form>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-600">
+                        <MailCheck size={12} /> Lu
                       </span>
                     )}
-                    <span className="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-[var(--color-surface-container-low)] text-[var(--color-on-surface-variant)]">
-                      {SUJETS[m.sujet] ?? m.sujet}
-                    </span>
                   </div>
-
-                  <div className="flex flex-wrap items-center gap-3 text-sm mb-3">
-                    <a href={`mailto:${m.email}`} className="text-[var(--color-secondary)] hover:underline font-semibold">
-                      {m.email}
-                    </a>
-                    {m.telephone && (
-                      <a href={`tel:${m.telephone}`} className="flex items-center gap-1 text-[var(--color-secondary)] hover:underline font-semibold">
-                        <Phone size={13} /> <bdi dir="ltr">{m.telephone}</bdi>
-                      </a>
-                    )}
-                  </div>
-
-                  <p className="text-sm text-[var(--color-on-surface)] whitespace-pre-line leading-relaxed">{m.message}</p>
                 </div>
-
-                <div className="flex flex-col items-end gap-2 shrink-0">
-                  <p className="text-xs text-[var(--color-on-surface-variant)]">
-                    {new Date(m.createdAt).toLocaleDateString("fr-DZ")}
-                  </p>
-                  {!m.lu && (
-                    <form action={markLuAction.bind(null, m.id)}>
-                      <button
-                        type="submit"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg border border-[var(--color-outline-variant)] text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-container-low)] transition-colors"
-                      >
-                        <MailOpen size={12} /> Marquer lu
-                      </button>
-                    </form>
-                  )}
-                  {m.lu && <MailOpen size={15} className="text-[var(--color-on-surface-variant)] opacity-40" />}
-                </div>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,24 +1,44 @@
 import { requireAdmin } from "@/lib/auth/require-admin";
-import { getPropositionsAdmin } from "@/lib/queries/admin/propositions";
+import { getPropositionsAdmin, getPropositionsCounts } from "@/lib/queries/admin/propositions";
 import {
   approvePropositionAction,
   rejectPropositionAction,
 } from "@/lib/actions/admin/propositions";
-import { Mail, Phone, Calendar, Trophy, Compass, Home, Check, X, Download } from "lucide-react";
+import {
+  Mail, Phone, Trophy, Compass, Home, Check, X,
+  Clock, CheckCircle2, XCircle, Inbox, Sparkles,
+} from "lucide-react";
+import { AdminListHeader, type StatCard, type FilterPill } from "@/components/admin/AdminListHeader";
+import { AdminEmptyState } from "@/components/admin/AdminEmptyState";
+import { StatusBadge } from "@/components/admin/StatusBadge";
 
-const STATUTS = [
-  { value: "en_attente", label: "En attente", color: "bg-amber-100 text-amber-700 border-amber-200" },
-  { value: "approuve", label: "Approuvées", color: "bg-green-100 text-green-700 border-green-200" },
-  { value: "refuse", label: "Refusées", color: "bg-red-100 text-red-700 border-red-200" },
-] as const;
+const STATUT_META = {
+  en_attente: { label: "En attente",   tone: "amber"   as const, cardBg: "bg-amber-50/40",   cardBorder: "border-amber-200/80" },
+  approuve:   { label: "Approuvée",    tone: "emerald" as const, cardBg: "bg-emerald-50/30", cardBorder: "border-emerald-200/70" },
+  refuse:     { label: "Refusée",      tone: "rose"    as const, cardBg: "bg-rose-50/30",    cardBorder: "border-rose-200/70" },
+};
 
 const TYPE_META = {
-  evenement: { label: "Évènement", color: "#FF5E00", Icon: Trophy },
-  activite: { label: "Activité", color: "#2563EB", Icon: Compass },
+  evenement:   { label: "Évènement",   color: "#FF5E00", Icon: Trophy },
+  activite:    { label: "Activité",    color: "#2563EB", Icon: Compass },
   hebergement: { label: "Hébergement", color: "#0A1B3A", Icon: Home },
 } as const;
 
-type Statut = typeof STATUTS[number]["value"];
+type Statut = keyof typeof STATUT_META;
+
+function initialsOf(name: string): string {
+  return name.trim().split(/\s+/).map((w) => w[0]?.toUpperCase() ?? "").join("").slice(0, 2) || "?";
+}
+
+function relativeDate(d: Date | string): string {
+  const now = Date.now();
+  const then = new Date(d).getTime();
+  const diffDays = Math.floor((now - then) / 86400000);
+  if (diffDays === 0) return "Aujourd'hui";
+  if (diffDays === 1) return "Hier";
+  if (diffDays < 7) return `Il y a ${diffDays} jours`;
+  return new Date(d).toLocaleDateString("fr-DZ", { day: "numeric", month: "short", year: "numeric" });
+}
 
 export default async function AdminPropositionsPage({
   searchParams,
@@ -27,53 +47,61 @@ export default async function AdminPropositionsPage({
 }) {
   await requireAdmin();
   const sp = await searchParams;
-  const { items, total } = await getPropositionsAdmin(sp.statut, Number(sp.page ?? 1), 20);
+  const [{ items }, counts] = await Promise.all([
+    getPropositionsAdmin(sp.statut, Number(sp.page ?? 1), 20),
+    getPropositionsCounts(),
+  ]);
+
+  const stats: StatCard[] = [
+    { label: "Total",      value: counts.total,     tone: "slate",   icon: Inbox },
+    { label: "En attente", value: counts.enAttente, tone: "amber",   icon: Clock },
+    { label: "Approuvées", value: counts.approuve,  tone: "emerald", icon: CheckCircle2 },
+    { label: "Refusées",   value: counts.refuse,    tone: "rose",    icon: XCircle },
+  ];
+
+  const filters: FilterPill[] = [
+    { value: "",           label: "Toutes",     count: counts.total },
+    { value: "en_attente", label: "En attente", count: counts.enAttente, tone: "amber"   },
+    { value: "approuve",   label: "Approuvées", count: counts.approuve,  tone: "emerald" },
+    { value: "refuse",     label: "Refusées",   count: counts.refuse,    tone: "rose"    },
+  ];
+
+  const exportUrl = sp.statut
+    ? `/admin/api/export/propositions?statut=${encodeURIComponent(sp.statut)}`
+    : "/admin/api/export/propositions";
+
+  const emptyMessage = sp.statut === "en_attente"
+    ? { icon: Sparkles, title: "Tu es à jour !", description: "Aucune proposition en attente de validation.", tone: "emerald" as const }
+    : sp.statut === "approuve"
+    ? { icon: CheckCircle2, title: "Aucune proposition approuvée", description: "Approuve une proposition pour la voir apparaître ici.", tone: "slate" as const }
+    : sp.statut === "refuse"
+    ? { icon: XCircle, title: "Aucune proposition refusée", description: "Bonne nouvelle, rien n'a été refusé pour le moment.", tone: "slate" as const }
+    : { icon: Sparkles, title: "Aucune proposition pour l'instant", description: "Les propositions soumises via /proposer apparaîtront ici.", tone: "slate" as const };
 
   return (
-    <div className="p-6 md:p-8">
-      <div className="flex items-start justify-between gap-4 mb-6 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-extrabold text-[var(--color-on-surface)]">Propositions publiques</h1>
-          <p className="text-sm text-[var(--color-on-surface-variant)]">{total} au total</p>
-        </div>
-        <a
-          href={sp.statut ? `/admin/api/export/propositions?statut=${encodeURIComponent(sp.statut)}` : "/admin/api/export/propositions"}
-          download
-          className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-xl border border-[var(--color-outline-variant)] text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-container-low)] transition-colors"
-        >
-          <Download size={14} /> Exporter CSV
-        </a>
-      </div>
-
-      {/* Filters */}
-      <div className="flex flex-wrap gap-2 mb-6">
-        {[{ value: "", label: "Toutes" }, ...STATUTS].map(({ value, label }) => {
-          const isOn = sp.statut === value || (!sp.statut && !value);
-          return (
-            <a
-              key={value}
-              href={value ? `?statut=${value}` : "?"}
-              className={`text-xs font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-full border transition-colors ${
-                isOn
-                  ? "bg-[var(--color-primary)] text-white border-[var(--color-primary)]"
-                  : "border-[var(--color-outline-variant)] text-[var(--color-on-surface-variant)] hover:bg-[var(--color-surface-container-low)]"
-              }`}
-            >
-              {label}
-            </a>
-          );
-        })}
-      </div>
+    <div className="p-6 md:p-8 max-w-7xl mx-auto">
+      <AdminListHeader
+        title="Propositions publiques"
+        subtitle="Contenus soumis par les utilisateurs via /proposer"
+        stats={stats}
+        filters={filters}
+        filterParam="statut"
+        activeFilter={sp.statut}
+        exportUrl={exportUrl}
+      />
 
       {items.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[var(--color-outline-variant)] p-10 text-center text-[var(--color-on-surface-variant)]">
-          Aucune proposition
-        </div>
+        <AdminEmptyState
+          icon={emptyMessage.icon}
+          title={emptyMessage.title}
+          description={emptyMessage.description}
+          tone={emptyMessage.tone}
+        />
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {items.map((p) => {
             const meta = TYPE_META[p.type];
-            const statutMeta = STATUTS.find((s) => s.value === p.statut);
+            const statutMeta = STATUT_META[p.statut];
             const data = p.data as Record<string, unknown>;
             const title =
               (typeof data.titre === "string" && data.titre) ||
@@ -87,102 +115,85 @@ export default async function AdminPropositionsPage({
             return (
               <article
                 key={p.id}
-                className="bg-white rounded-2xl border border-[var(--color-outline-variant)] p-5 md:p-6"
-                style={{ borderTopColor: meta.color, borderTopWidth: 4 }}
+                className={`relative rounded-2xl border p-5 md:p-6 shadow-[0_2px_8px_-2px_rgba(10,27,58,0.04)] hover:shadow-[0_8px_20px_-6px_rgba(10,27,58,0.1)] transition-all duration-200 ${statutMeta.cardBg} ${statutMeta.cardBorder}`}
               >
+                <div className="absolute inset-y-0 start-0 w-1 rounded-s-2xl" style={{ backgroundColor: meta.color }} />
+
                 {/* Header */}
-                <div className="flex items-start justify-between gap-4 flex-wrap mb-3">
-                  <div className="flex items-center gap-2.5 flex-wrap">
+                <div className="flex items-start justify-between gap-3 flex-wrap mb-3 ps-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span
                       className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.15em] px-2.5 py-1 rounded-full text-white"
                       style={{ backgroundColor: meta.color }}
                     >
-                      <meta.Icon size={11} />
-                      {meta.label}
+                      <meta.Icon size={11} /> {meta.label}
                     </span>
-                    <span
-                      className={`inline-flex items-center text-[10px] font-extrabold uppercase tracking-[0.15em] px-2.5 py-1 rounded-full border ${statutMeta?.color ?? ""}`}
-                    >
-                      {statutMeta?.label}
-                    </span>
+                    <StatusBadge tone={statutMeta.tone}>{statutMeta.label}</StatusBadge>
                     {zone && (
-                      <span className="inline-flex items-center text-[10px] font-bold uppercase text-[var(--color-on-surface-variant)] px-2.5 py-1 rounded-full bg-[var(--color-surface-container-low)]">
+                      <span className="inline-flex items-center text-[10px] font-bold uppercase text-slate-500 px-2.5 py-1 rounded-full bg-white border border-slate-200">
                         {zone}
                       </span>
                     )}
                   </div>
-                  <span className="text-xs text-[var(--color-on-surface-variant)] flex items-center gap-1">
-                    <Calendar size={12} />
-                    {new Date(p.createdAt).toLocaleDateString("fr-DZ", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </span>
+                  <span className="text-xs font-semibold text-slate-500">{relativeDate(p.createdAt)}</span>
                 </div>
 
-                {/* Titre + description */}
-                <h2 className="text-lg md:text-xl font-extrabold text-[var(--color-on-surface)] mb-1">
-                  {title}
-                </h2>
-                {lieu && (
-                  <p className="text-sm text-[var(--color-on-surface-variant)] mb-2">{lieu}</p>
-                )}
-                {descr && (
-                  <p className="text-sm text-[var(--color-on-surface-variant)] mb-4 whitespace-pre-line line-clamp-4">
-                    {descr}
-                  </p>
-                )}
+                <div className="ps-2">
+                  <h2 className="text-lg md:text-xl font-extrabold text-[#0A1B3A] leading-tight mb-1">
+                    {title}
+                  </h2>
+                  {lieu && <p className="text-sm text-slate-600 mb-3">📍 {lieu}</p>}
+                  {descr && (
+                    <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line line-clamp-3 mb-4">
+                      {descr}
+                    </p>
+                  )}
 
-                {/* Proposer */}
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs mb-4 border-t border-[var(--color-outline-variant)] pt-3">
-                  <span className="font-extrabold text-[var(--color-on-surface)]">
-                    {p.proposerNom}
-                  </span>
-                  <a
-                    href={`mailto:${p.proposerEmail}`}
-                    className="flex items-center gap-1.5 text-[var(--color-secondary)] hover:underline font-semibold"
-                  >
-                    <Mail size={12} />
-                    <bdi dir="ltr">{p.proposerEmail}</bdi>
-                  </a>
-                  <a
-                    href={`tel:${p.proposerTel}`}
-                    className="flex items-center gap-1.5 text-[var(--color-secondary)] hover:underline font-semibold"
-                  >
-                    <Phone size={12} />
-                    <bdi dir="ltr">{p.proposerTel}</bdi>
-                  </a>
-                </div>
-
-                {/* Motif de refus si refusé */}
-                {p.statut === "refuse" && p.motifRefus && (
-                  <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-4">
-                    <strong>Motif :</strong> {p.motifRefus}
-                  </p>
-                )}
-
-                {/* Actions */}
-                {canAct && (
-                  <div className="flex items-center gap-2 pt-3 border-t border-[var(--color-outline-variant)]">
-                    <form action={approvePropositionAction.bind(null, p.id)}>
-                      <button
-                        type="submit"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-green-600 hover:bg-green-700 text-white text-xs font-extrabold uppercase tracking-wider transition-colors"
-                      >
-                        <Check size={13} /> Approuver
-                      </button>
-                    </form>
-                    <form action={rejectPropositionAction.bind(null, p.id, undefined)}>
-                      <button
-                        type="submit"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-red-300 text-red-700 hover:bg-red-50 text-xs font-extrabold uppercase tracking-wider transition-colors"
-                      >
-                        <X size={13} /> Refuser
-                      </button>
-                    </form>
+                  {/* Proposer card */}
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-white/70 border border-slate-200/80 mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0A1B3A] to-[#1E3A6F] text-white font-extrabold text-sm flex items-center justify-center shrink-0">
+                      {initialsOf(p.proposerNom)}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-extrabold text-slate-900 truncate">{p.proposerNom}</p>
+                      <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs">
+                        <a href={`mailto:${p.proposerEmail}`} className="text-[#FF5E00] hover:underline font-semibold inline-flex items-center gap-1">
+                          <Mail size={10} /> <bdi dir="ltr">{p.proposerEmail}</bdi>
+                        </a>
+                        <a href={`tel:${p.proposerTel}`} className="text-[#FF5E00] hover:underline font-semibold inline-flex items-center gap-1">
+                          <Phone size={10} /> <bdi dir="ltr">{p.proposerTel}</bdi>
+                        </a>
+                      </div>
+                    </div>
                   </div>
-                )}
+
+                  {p.statut === "refuse" && p.motifRefus && (
+                    <p className="text-xs text-rose-700 bg-white border border-rose-200 rounded-lg px-3 py-2 mb-4">
+                      <strong>Motif du refus :</strong> {p.motifRefus}
+                    </p>
+                  )}
+
+                  {canAct && (
+                    <div className="flex items-center gap-2 pt-3 border-t border-white/80">
+                      <form action={approvePropositionAction.bind(null, p.id)} className="flex-1">
+                        <button
+                          type="submit"
+                          className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-gradient-to-br from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white text-xs font-extrabold uppercase tracking-wider shadow-[0_4px_12px_-2px_rgba(16,185,129,0.4)] transition-all"
+                        >
+                          <Check size={13} strokeWidth={3} /> Approuver
+                        </button>
+                      </form>
+                      <form action={rejectPropositionAction.bind(null, p.id, undefined)} className="flex-1">
+                        <button
+                          type="submit"
+                          className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full border-2 border-rose-200 bg-white hover:bg-rose-50 hover:border-rose-300 text-rose-700 text-xs font-extrabold uppercase tracking-wider transition-all"
+                        >
+                          <X size={13} strokeWidth={3} /> Refuser
+                        </button>
+                      </form>
+                    </div>
+                  )}
+                </div>
               </article>
             );
           })}
