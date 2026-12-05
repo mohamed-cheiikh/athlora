@@ -7,6 +7,7 @@ import {
   createEvenement, updateEvenement, deleteEvenement, togglePublishEvenement,
 } from "@/lib/queries/admin/evenements";
 import { uploadImageAction } from "./upload-image";
+import { safeHttpUrl } from "@/lib/safe-url";
 import type { EvenementInsert } from "@/db/schema";
 
 function slugify(str: string) {
@@ -54,7 +55,7 @@ function formToInsert(fd: FormData, imageUrl?: string | null): EvenementInsert {
     lieuAr:        fd.get("lieuAr")?.toString().trim() || null,
     latitude:      fd.get("latitude")?.toString() ? Number(fd.get("latitude")) : null,
     longitude:     fd.get("longitude")?.toString() ? Number(fd.get("longitude")) : null,
-    mapsUrl:       fd.get("mapsUrl")?.toString().trim() || null,
+    mapsUrl:       safeHttpUrl(fd.get("mapsUrl")?.toString()),
     image:         imageUrl ?? (fd.get("imageExistante")?.toString() || null),
     galerie:       parseGalerie(fd.get("galerie")?.toString()),
   };

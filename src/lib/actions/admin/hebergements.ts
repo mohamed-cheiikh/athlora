@@ -7,6 +7,7 @@ import {
   createHebergement, updateHebergement, deleteHebergement, togglePublishHebergement,
 } from "@/lib/queries/admin/hebergements";
 import { uploadImageAction } from "./upload-image";
+import { safeHttpUrl } from "@/lib/safe-url";
 import type { HebergementInsert } from "@/db/schema";
 
 const AMENITIES_KEYS = ["wifi", "parking", "piscine", "restaurant", "clim", "petit_dejeuner", "salle_sport", "spa"];
@@ -38,7 +39,7 @@ function formToInsert(fd: FormData, imageUrl?: string | null): HebergementInsert
     adresse:       fd.get("adresse")?.toString().trim() ?? "",
     telephone:     fd.get("telephone")?.toString().trim() || null,
     email:         fd.get("email")?.toString().trim() || null,
-    siteWeb:       fd.get("siteWeb")?.toString().trim() || null,
+    siteWeb:       safeHttpUrl(fd.get("siteWeb")?.toString()),
     tarifIndicatif: fd.get("tarifIndicatif")?.toString() ? Number(fd.get("tarifIndicatif")) : null,
     commodites,
     publie:        fd.get("publie") === "on",
@@ -47,7 +48,7 @@ function formToInsert(fd: FormData, imageUrl?: string | null): HebergementInsert
     lieuAr:        fd.get("lieuAr")?.toString().trim() || null,
     latitude:      fd.get("latitude")?.toString() ? Number(fd.get("latitude")) : null,
     longitude:     fd.get("longitude")?.toString() ? Number(fd.get("longitude")) : null,
-    mapsUrl:       fd.get("mapsUrl")?.toString().trim() || null,
+    mapsUrl:       safeHttpUrl(fd.get("mapsUrl")?.toString()),
     image:         imageUrl ?? (fd.get("imageExistante")?.toString() || null),
     galerie:       parseGalerie(fd.get("galerie")?.toString()),
   };

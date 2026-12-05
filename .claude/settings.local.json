@@ -75,7 +75,10 @@
       "Bash(grep -oE \"\\([0-9]+\\)[^<]*résultat|No results[^<]{0,60}\")",
       "Bash(vercel integration *)",
       "Bash(vercel link *)",
-      "Bash(powershell *)"
+      "Bash(powershell *)",
+      "Bash(vercel ls *)",
+      "Bash(PLAYWRIGHT_BASE_URL=http://localhost:3000 npx playwright test --project=chromium --reporter=list)",
+      "Bash(git rm *)"
     ]
   }
 }

@@ -82,7 +82,24 @@ const priceOpt = z.preprocess(
   (v) => (v === "" || v == null ? undefined : v),
   z.coerce.number().int().nonnegative().optional(),
 );
-const imageUrlOpt = z.string().url().optional().or(z.literal("")).transform((v) => v || undefined);
+const isTrustedBlobUrl = (v: string) => {
+  try {
+    const u = new URL(v);
+    if (u.protocol !== "https:") return false;
+    const h = u.hostname;
+    return h.endsWith(".public.blob.vercel-storage.com") || h === "public.blob.vercel-storage.com";
+  } catch {
+    return false;
+  }
+};
+
+const imageUrlOpt = z
+  .string()
+  .url()
+  .refine(isTrustedBlobUrl, "imageUrl must be a Vercel Blob URL")
+  .optional()
+  .or(z.literal(""))
+  .transform((v) => v || undefined);
 
 export const proposeEventSchema = z.object({
   type:                z.literal("evenement"),

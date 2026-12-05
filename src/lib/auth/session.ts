@@ -2,8 +2,15 @@ import { SignJWT, jwtVerify } from "jose";
 
 export const SESSION_COOKIE = "athlora_session";
 
-const getKey = () =>
-  new TextEncoder().encode(process.env.SESSION_SECRET ?? "dev-secret-change-in-production");
+function getKey() {
+  const secret = process.env.SESSION_SECRET;
+  if (!secret || secret.length < 32) {
+    throw new Error(
+      "SESSION_SECRET is required and must be at least 32 characters. Generate one with: openssl rand -base64 32"
+    );
+  }
+  return new TextEncoder().encode(secret);
+}
 
 export async function createSessionToken(payload: {
   sub: string;
