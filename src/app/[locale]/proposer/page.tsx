@@ -67,6 +67,8 @@ export default async function ProposerPage({
       zonePlaceholder: t("details.zonePlaceholder"),
       prix: t("details.prix"),
       prixOptional: t("details.prixOptional"),
+      placesMax: t("details.placesMax"),
+      placesMaxPlaceholder: t("details.placesMaxPlaceholder"),
       categorie: t("details.categorie"),
       categories: {
         sport: t("details.categories.sport"),

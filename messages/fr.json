@@ -67,7 +67,13 @@
     "published": "Publié",
     "unpublished": "Masqué",
     "missingAr": "AR manquant",
-    "back": "Retour"
+    "back": "Retour",
+    "placesRestantes": "{n} places restantes",
+    "placeRestante": "1 place restante",
+    "dernieresPlaces": "Dernières places !",
+    "complet": "Complet",
+    "placesIllimitees": "Inscriptions ouvertes",
+    "ended": "Terminé"
   },
   "events": {
     "title": "Événements sportifs",
@@ -89,7 +95,8 @@
     "nearbyStays": "Hébergements proches",
     "nearbyActivities": "Activités proches",
     "registerNow": "S'inscrire maintenant",
-    "noEvents": "Aucun événement pour le moment"
+    "noEvents": "Aucun événement pour le moment",
+    "completMessage": "Cet évènement a atteint sa capacité maximale. Les inscriptions sont fermées."
   },
   "activities": {
     "title": "Activités outdoor",
@@ -101,6 +108,7 @@
     "organizer": "Contact organisateur",
     "bookNow": "Réserver",
     "noActivities": "Aucune activité pour le moment",
+    "completMessage": "Cette activité a atteint sa capacité maximale. Les réservations sont fermées.",
     "subCategories": {
       "course": "Course",
       "randonnee": "Randonnée",
@@ -316,6 +324,8 @@
       "zonePlaceholder": "Ex. Oran",
       "prix": "Prix",
       "prixOptional": "(DA, optionnel)",
+      "placesMax": "Places disponibles",
+      "placesMaxPlaceholder": "Ex. 50",
       "categorie": "Catégorie",
       "categories": {
         "sport": "Sport",

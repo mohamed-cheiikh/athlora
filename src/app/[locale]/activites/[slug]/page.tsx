@@ -6,6 +6,7 @@ import { getHebergementsPourActivite } from "@/lib/queries/hebergements";
 import { StayCard } from "@/components/cards/StayCard";
 import { BookingActivityForm } from "@/components/forms/BookingActivityForm";
 import { Gallery } from "@/components/common/Gallery";
+import { PlacesBadge } from "@/components/common/PlacesBadge";
 import { MapPin, Clock, Package, ChevronLeft, ExternalLink, Phone, Mail } from "lucide-react";
 import { pickLocalized } from "@/lib/i18n/pick";
 
@@ -172,24 +173,48 @@ export default async function ActiviteDetailPage({ params }: { params: Promise<{
               <p className="text-2xl font-extrabold text-[var(--color-secondary)]">
                 {activity.prix ? `${activity.prix.toLocaleString()} DA` : t("common.free")}
               </p>
-              <a
-                href="#reservation"
-                className="mt-3 w-full inline-flex items-center justify-center px-4 py-3 rounded-xl bg-[var(--color-secondary)] text-white font-bold text-sm hover:opacity-90 transition-opacity"
-              >
-                {t("activities.bookNow")}
-              </a>
+              {activity.placesRestantes !== undefined && activity.placesRestantes !== null && (
+                <div className="mt-3">
+                  <PlacesBadge
+                    placesRestantes={activity.placesRestantes}
+                    complet={activity.complet ?? false}
+                    dernieresPlaces={activity.dernieresPlaces ?? false}
+                    size="md"
+                  />
+                </div>
+              )}
+              {!activity.complet && (
+                <a
+                  href="#reservation"
+                  className="mt-3 w-full inline-flex items-center justify-center px-4 py-3 rounded-xl bg-[var(--color-secondary)] text-white font-bold text-sm hover:opacity-90 transition-opacity"
+                >
+                  {t("activities.bookNow")}
+                </a>
+              )}
             </div>
           </div>
         </div>
       </div>
 
       {/* Booking form */}
-      <div className="mt-10 rounded-2xl border border-[var(--color-outline-variant)] bg-[var(--color-surface)] p-6">
+      <div id="reservation" className="mt-10 rounded-2xl border border-[var(--color-outline-variant)] bg-[var(--color-surface)] p-6">
         <h2 className="text-xl font-extrabold text-[var(--color-on-surface)] mb-6 flex items-center gap-3">
           <div className="w-1 h-6 rounded-full bg-[var(--color-secondary)]" />
           {t("activities.bookNow")}
         </h2>
-        <BookingActivityForm activityId={activity.id} activityTitle={activity.titreFr} />
+        {activity.complet ? (
+          <div className="flex flex-col items-center gap-3 py-6 text-center">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-rose-100 text-rose-700 border border-rose-200 text-sm font-extrabold uppercase tracking-wider">
+              <span className="w-2 h-2 rounded-full bg-rose-600" />
+              {t("common.complet")}
+            </div>
+            <p className="text-sm text-[var(--color-on-surface-variant)]">
+              {t("activities.completMessage")}
+            </p>
+          </div>
+        ) : (
+          <BookingActivityForm activityId={activity.id} activityTitle={activity.titreFr} />
+        )}
       </div>
 
       {/* Nearby stays */}

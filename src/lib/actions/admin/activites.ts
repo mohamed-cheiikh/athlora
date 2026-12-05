@@ -45,6 +45,7 @@ function formToInsert(fd: FormData, imageUrl?: string | null): ActiviteInsert {
     equipementFr:             fd.get("equipementFr")?.toString().trim() || null,
     equipementAr:             fd.get("equipementAr")?.toString().trim() || null,
     prix:                     fd.get("prix")?.toString() ? Number(fd.get("prix")) : null,
+    placesMax:                fd.get("placesMax")?.toString() ? Number(fd.get("placesMax")) : null,
     contactOrganisateurNom:   fd.get("contactOrganisateurNom")?.toString().trim() || null,
     contactOrganisateurTel:   fd.get("contactOrganisateurTel")?.toString().trim() || null,
     contactOrganisateurEmail: fd.get("contactOrganisateurEmail")?.toString().trim() || null,

@@ -6,6 +6,7 @@ import { getHebergementsPourEvenement } from "@/lib/queries/hebergements";
 import { StayCard } from "@/components/cards/StayCard";
 import { EventRegistrationForm } from "@/components/forms/EventRegistrationForm";
 import { Gallery } from "@/components/common/Gallery";
+import { PlacesBadge } from "@/components/common/PlacesBadge";
 import { Calendar, MapPin, Users, ChevronLeft, ExternalLink } from "lucide-react";
 import { pickLocalized } from "@/lib/i18n/pick";
 
@@ -201,9 +202,19 @@ export default async function EvenementDetailPage({ params }: { params: Promise<
             {event.placesMax && (
               <div className="flex items-start gap-3">
                 <Users size={18} className="shrink-0 text-[var(--color-secondary)] mt-0.5" />
-                <div>
+                <div className="flex-1">
                   <p className="text-xs font-extrabold uppercase tracking-wider text-[var(--color-on-surface-variant)]">{t("events.maxPlaces")}</p>
                   <p className="text-sm font-semibold text-[var(--color-on-surface)]">{event.placesMax} {t("common.places")}</p>
+                  {isUpcoming && event.placesRestantes !== undefined && event.placesRestantes !== null && (
+                    <div className="mt-2">
+                      <PlacesBadge
+                        placesRestantes={event.placesRestantes}
+                        complet={event.complet ?? false}
+                        dernieresPlaces={event.dernieresPlaces ?? false}
+                        size="md"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -225,7 +236,19 @@ export default async function EvenementDetailPage({ params }: { params: Promise<
             <div className="w-1 h-6 rounded-full bg-[var(--color-secondary)]" />
             {t("events.registerNow")}
           </h2>
-          <EventRegistrationForm eventId={event.id} eventTitle={event.titreFr} />
+          {event.complet ? (
+            <div className="flex flex-col items-center gap-3 py-6 text-center">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-rose-100 text-rose-700 border border-rose-200 text-sm font-extrabold uppercase tracking-wider">
+                <span className="w-2 h-2 rounded-full bg-rose-600" />
+                {t("common.complet")}
+              </div>
+              <p className="text-sm text-[var(--color-on-surface-variant)]">
+                {t("events.completMessage")}
+              </p>
+            </div>
+          ) : (
+            <EventRegistrationForm eventId={event.id} eventTitle={event.titreFr} />
+          )}
         </div>
       )}
 

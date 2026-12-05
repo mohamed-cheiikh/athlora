@@ -8,7 +8,7 @@ import {
   messagesContact,
   propositions,
 } from "@/db/schema";
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 
 export async function getDashboardStats() {
   const [
@@ -59,6 +59,47 @@ export async function getRecentMessages(limit = 4) {
 
 export async function getRecentPropositions(limit = 4) {
   return db.select().from(propositions).orderBy(desc(propositions.createdAt)).limit(limit);
+}
+
+export async function getEvenementsBientotComplets(limit = 5) {
+  try {
+    const rows = await db
+      .select({
+        id: evenements.id,
+        slug: evenements.slug,
+        titreFr: evenements.titreFr,
+        dateDebut: evenements.dateDebut,
+        placesMax: evenements.placesMax,
+        placesPrises: sql<number>`cast(coalesce(sum(case when ${demandesReservations.statut} = 'confirme' and ${demandesReservations.typeCible} = 'evenement' and ${demandesReservations.cibleId} = ${evenements.id} then ${demandesReservations.nbPersonnes} else 0 end), 0) as int)`,
+      })
+      .from(evenements)
+      .leftJoin(demandesReservations, eq(demandesReservations.cibleId, evenements.id))
+      .where(
+        and(
+          eq(evenements.publie, true),
+          sql`${evenements.placesMax} is not null`,
+          sql`${evenements.dateDebut} > now()`,
+        ),
+      )
+      .groupBy(evenements.id)
+      .orderBy(desc(evenements.dateDebut));
+
+    const withRatio = rows
+      .filter((r) => r.placesMax != null)
+      .map((r) => ({
+        ...r,
+        placesRestantes: Math.max(0, (r.placesMax ?? 0) - r.placesPrises),
+        ratio: r.placesPrises / (r.placesMax ?? 1),
+      }))
+      .filter((r) => r.ratio >= 0.8)
+      .sort((a, b) => b.ratio - a.ratio)
+      .slice(0, limit);
+
+    return withRatio;
+  } catch (err) {
+    console.error("getEvenementsBientotComplets failed:", err);
+    return [];
+  }
 }
 
 export async function getSidebarCounters() {

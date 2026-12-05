@@ -43,11 +43,23 @@ interface DashboardStats {
   totalPropositions: number;
 }
 
+interface BientotComplet {
+  id: number;
+  slug: string;
+  titreFr: string;
+  dateDebut: Date;
+  placesMax: number | null;
+  placesPrises: number;
+  placesRestantes: number;
+  ratio: number;
+}
+
 interface Props {
   stats: DashboardStats;
   recentRequests: DemandeReservation[];
   recentMessages: MessageContact[];
   recentPropositions: Proposition[];
+  bientotComplets?: BientotComplet[];
 }
 
 const containerVariants: Variants = {
@@ -106,7 +118,7 @@ const SUJET_LABELS: Record<string, string> = {
   assistance: "Assistance",
 };
 
-export function DashboardOverview({ stats, recentRequests, recentMessages, recentPropositions }: Props) {
+export function DashboardOverview({ stats, recentRequests, recentMessages, recentPropositions, bientotComplets = [] }: Props) {
   const [filterStatut, setFilterStatut] = useState<string>("all");
 
   const filteredRequests =
@@ -284,6 +296,8 @@ export function DashboardOverview({ stats, recentRequests, recentMessages, recen
         unreadMessages={stats.unreadMessages}
         pendingPropositions={stats.pendingPropositions}
       />
+
+      <BientotCompletsWidget items={bientotComplets} />
 
       {/* ── 2. KPI Metric Cards Grid (6 cartes) ───────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
@@ -820,6 +834,63 @@ function ActionRequiredBanner({
               <ChevronRight size={14} className="text-slate-400 group-hover:text-[#FF5E00] transition-colors" />
             </Link>
           ))}
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+function BientotCompletsWidget({ items }: { items: BientotComplet[] }) {
+  if (items.length === 0) return null;
+  return (
+    <motion.div
+      variants={itemVariants}
+      className="relative overflow-hidden rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-50 to-orange-50 p-5 md:p-6 shadow-sm"
+    >
+      <div className="relative z-10">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center">
+            <Trophy size={20} className="text-rose-700" />
+          </div>
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">
+              Évènements bientôt complets
+            </p>
+            <p className="text-sm font-bold text-rose-900">
+              {items.length} évènement{items.length > 1 ? "s" : ""} à ≥ 80 % de remplissage
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          {items.map((e) => {
+            const pct = Math.round(e.ratio * 100);
+            const isComplet = e.placesRestantes === 0;
+            return (
+              <Link
+                key={e.id}
+                href={`/admin/evenements/${e.id}/edit`}
+                className="group flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-rose-100 shadow-sm hover:border-rose-300 hover:shadow transition-all"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold text-slate-900 truncate">{e.titreFr}</p>
+                  <div className="mt-1.5 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${isComplet ? "bg-rose-500" : "bg-orange-500"}`}
+                      style={{ width: `${Math.min(100, pct)}%` }}
+                    />
+                  </div>
+                  <p className="mt-1 text-[11px] font-semibold text-slate-500">
+                    {e.placesPrises} / {e.placesMax} ·{" "}
+                    <span className={isComplet ? "text-rose-600 font-bold" : "text-orange-600"}>
+                      {isComplet ? "COMPLET" : `${pct}%`}
+                    </span>
+                  </p>
+                </div>
+                <ChevronRight size={16} className="text-slate-400 group-hover:text-rose-500 transition-colors shrink-0" />
+              </Link>
+            );
+          })}
         </div>
       </div>
     </motion.div>

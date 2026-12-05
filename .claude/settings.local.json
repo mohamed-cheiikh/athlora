@@ -78,7 +78,8 @@
       "Bash(powershell *)",
       "Bash(vercel ls *)",
       "Bash(PLAYWRIGHT_BASE_URL=http://localhost:3000 npx playwright test --project=chromium --reporter=list)",
-      "Bash(git rm *)"
+      "Bash(git rm *)",
+      "Bash(grep -n \"export function DashboardOverview\\\\|{ stats, recent\" src/components/admin/DashboardOverview.tsx)"
     ]
   }
 }

@@ -1,6 +1,7 @@
 import { db } from "@/db";
 import { evenements } from "@/db/schema";
 import { and, desc, eq, gte, ilike, lt, or, sql, type SQL } from "drizzle-orm";
+import { attachPlaces, attachPlacesOne } from "@/lib/places";
 
 export type EventFilters = {
   zone?: string;
@@ -42,18 +43,20 @@ export async function getEvenementsPublies(filters: EventFilters = {}, page = 1,
     db.select({ count: sql<number>`cast(count(*) as int)` }).from(evenements).where(where),
   ]);
 
-  return { items: rows, total: count, page, perPage, totalPages: Math.ceil(count / perPage) };
+  const items = await attachPlaces(rows, "evenement");
+  return { items, total: count, page, perPage, totalPages: Math.ceil(count / perPage) };
 }
 
 export async function getEvenementBySlug(slug: string) {
   const [row] = await db.select().from(evenements).where(
     and(eq(evenements.slug, slug), eq(evenements.publie, true))
   );
-  return row ?? null;
+  return attachPlacesOne(row ?? null, "evenement");
 }
 
 export async function getEvenementsALaUne(limit = 3) {
-  return db.select().from(evenements).where(
+  const rows = await db.select().from(evenements).where(
     and(eq(evenements.publie, true), eq(evenements.aLaUne, true))
   ).orderBy(desc(evenements.dateDebut)).limit(limit);
+  return attachPlaces(rows, "evenement");
 }

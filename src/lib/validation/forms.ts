@@ -101,6 +101,11 @@ const imageUrlOpt = z
   .or(z.literal(""))
   .transform((v) => v || undefined);
 
+const placesMaxOpt = z.preprocess(
+  (v) => (v === "" || v == null ? undefined : v),
+  z.coerce.number().int().positive().max(100000).optional(),
+);
+
 export const proposeEventSchema = z.object({
   type:                z.literal("evenement"),
   ...propositionBase,
@@ -112,6 +117,7 @@ export const proposeEventSchema = z.object({
   lieu,
   zone,
   prix:                priceOpt,
+  placesMax:           placesMaxOpt,
   imageUrl:            imageUrlOpt,
 });
 
@@ -126,6 +132,7 @@ export const proposeActivitySchema = z.object({
   lieu,
   zone,
   prix:                priceOpt,
+  placesMax:           placesMaxOpt,
   imageUrl:            imageUrlOpt,
 });
 

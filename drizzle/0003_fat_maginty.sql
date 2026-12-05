@@ -1,0 +1,1 @@
+ALTER TABLE "activites" ADD COLUMN "places_max" integer;

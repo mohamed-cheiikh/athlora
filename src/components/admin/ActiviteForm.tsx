@@ -44,6 +44,7 @@ export function ActiviteForm({ activite, action, submitLabel }: Props) {
           </div>
           <Field label="Sous-catégorie *" name="sousCategorie" required defaultValue={activite?.sousCategorie} />
           <Field label="Prix (DA)" name="prix" type="number" defaultValue={activite?.prix?.toString() ?? ""} />
+          <Field label="Places max (vide = illimité)" name="placesMax" type="number" defaultValue={activite?.placesMax?.toString() ?? ""} />
         </div>
         <div className="flex flex-wrap gap-4 mt-2">
           <Checkbox label="Publié" name="publie" defaultChecked={activite?.publie ?? false} />

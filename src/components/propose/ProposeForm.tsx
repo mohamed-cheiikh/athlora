@@ -51,6 +51,8 @@ export type ProposeFormLabels = {
     zonePlaceholder: string;
     prix: string;
     prixOptional: string;
+    placesMax: string;
+    placesMaxPlaceholder: string;
     categorie: string;
     categories: Record<string, string>;
     sousCategorie: string;
@@ -405,6 +407,16 @@ function EventFields({
           style={ringStyle(accent)}
         />
       </Field>
+      <Field label={`${labels.placesMax} ${labels.prixOptional}`}>
+        <input
+          type="number"
+          name="placesMax"
+          min={1}
+          placeholder={labels.placesMaxPlaceholder}
+          className={inputCls()}
+          style={ringStyle(accent)}
+        />
+      </Field>
       <Field label={labels.lieu} required full>
         <input
           type="text"
@@ -498,6 +510,16 @@ function ActivityFields({
           name="prix"
           min={0}
           placeholder="DA"
+          className={inputCls()}
+          style={ringStyle(accent)}
+        />
+      </Field>
+      <Field label={`${labels.placesMax} ${labels.prixOptional}`}>
+        <input
+          type="number"
+          name="placesMax"
+          min={1}
+          placeholder={labels.placesMaxPlaceholder}
           className={inputCls()}
           style={ringStyle(accent)}
         />

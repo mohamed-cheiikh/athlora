@@ -3,13 +3,20 @@ import { Link } from "@/i18n/navigation";
 import { MapPin, Clock, ArrowRight } from "lucide-react";
 import type { Activite } from "@/db/schema";
 import { pickLocalized } from "@/lib/i18n/pick";
+import { PlacesBadge } from "@/components/common/PlacesBadge";
+
+type ActivityWithPlaces = Activite & {
+  placesRestantes?: number | null;
+  complet?: boolean;
+  dernieresPlaces?: boolean;
+};
 
 const CATEGORY_GRADIENT: Record<string, string> = {
   sport:    "from-blue-600 to-indigo-800",
   tourisme: "from-teal-500 to-emerald-800",
 };
 
-export async function ActivityCard({ activity, locale }: { activity: Activite; locale: string }) {
+export async function ActivityCard({ activity, locale }: { activity: ActivityWithPlaces; locale: string }) {
   const t = await getTranslations({ locale });
   const isAr = locale === "ar";
   const titre = pickLocalized(locale, activity.titreFr, activity.titreAr, activity.titreEn);
@@ -66,6 +73,14 @@ export async function ActivityCard({ activity, locale }: { activity: Activite; l
             <Clock size={14} className="shrink-0 text-[var(--color-tertiary)]" />
             <span>{duree}</span>
           </div>
+        )}
+
+        {activity.placesRestantes !== undefined && activity.placesRestantes !== null && (
+          <PlacesBadge
+            placesRestantes={activity.placesRestantes}
+            complet={activity.complet ?? false}
+            dernieresPlaces={activity.dernieresPlaces ?? false}
+          />
         )}
 
         {/* Footer */}

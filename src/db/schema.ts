@@ -87,6 +87,7 @@ export const activites = pgTable("activites", {
   equipementFr:              text(),
   equipementAr:              text(),
   prix:                      integer(),
+  placesMax:                 integer(),
   contactOrganisateurNom:    varchar({ length: 120 }),
   contactOrganisateurTel:    varchar({ length: 30 }),
   contactOrganisateurEmail:  varchar({ length: 160 }),

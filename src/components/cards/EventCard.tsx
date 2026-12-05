@@ -3,6 +3,13 @@ import { Link } from "@/i18n/navigation";
 import { Calendar, MapPin, Award, ArrowRight } from "lucide-react";
 import type { Evenement } from "@/db/schema";
 import { pickLocalized } from "@/lib/i18n/pick";
+import { PlacesBadge } from "@/components/common/PlacesBadge";
+
+type EventWithPlaces = Evenement & {
+  placesRestantes?: number | null;
+  complet?: boolean;
+  dernieresPlaces?: boolean;
+};
 
 const SPORT_GRADIENT: Record<string, string> = {
   course:    "from-orange-500 to-red-700",
@@ -13,7 +20,7 @@ const SPORT_GRADIENT: Record<string, string> = {
   autre:     "from-slate-600 to-slate-800",
 };
 
-export async function EventCard({ event, locale }: { event: Evenement; locale: string }) {
+export async function EventCard({ event, locale }: { event: EventWithPlaces; locale: string }) {
   const t = await getTranslations({ locale });
   const isAr = locale === "ar";
   const titre = pickLocalized(locale, event.titreFr, event.titreAr, event.titreEn);
@@ -80,6 +87,14 @@ export async function EventCard({ event, locale }: { event: Evenement; locale: s
             </span>
           )}
         </div>
+
+        {isUpcoming && event.placesRestantes !== undefined && event.placesRestantes !== null && (
+          <PlacesBadge
+            placesRestantes={event.placesRestantes}
+            complet={event.complet ?? false}
+            dernieresPlaces={event.dernieresPlaces ?? false}
+          />
+        )}
 
         {/* Footer */}
         <div className="mt-auto pt-4 flex items-center justify-between border-t border-slate-100">

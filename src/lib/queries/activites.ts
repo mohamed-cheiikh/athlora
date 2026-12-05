@@ -1,6 +1,7 @@
 import { db } from "@/db";
 import { activites } from "@/db/schema";
 import { and, asc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { attachPlaces, attachPlacesOne } from "@/lib/places";
 
 export type ActivityFilters = {
   zone?: string;
@@ -40,24 +41,27 @@ export async function getActivitesPubliees(filters: ActivityFilters = {}, page =
     db.select({ count: sql<number>`cast(count(*) as int)` }).from(activites).where(where),
   ]);
 
-  return { items: rows, total: count, page, perPage, totalPages: Math.ceil(count / perPage) };
+  const items = await attachPlaces(rows, "activite");
+  return { items, total: count, page, perPage, totalPages: Math.ceil(count / perPage) };
 }
 
 export async function getActiviteBySlug(slug: string) {
   const [row] = await db.select().from(activites).where(
     and(eq(activites.slug, slug), eq(activites.publie, true))
   );
-  return row ?? null;
+  return attachPlacesOne(row ?? null, "activite");
 }
 
 export async function getActivitesSport(limit = 4) {
-  return db.select().from(activites).where(
+  const rows = await db.select().from(activites).where(
     and(eq(activites.publie, true), eq(activites.categoriePrincipale, "sport"))
   ).orderBy(asc(activites.titreFr)).limit(limit);
+  return attachPlaces(rows, "activite");
 }
 
 export async function getActivitesTourisme(limit = 4) {
-  return db.select().from(activites).where(
+  const rows = await db.select().from(activites).where(
     and(eq(activites.publie, true), eq(activites.categoriePrincipale, "tourisme"))
   ).orderBy(asc(activites.titreFr)).limit(limit);
+  return attachPlaces(rows, "activite");
 }
