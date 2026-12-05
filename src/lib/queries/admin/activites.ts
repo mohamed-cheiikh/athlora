@@ -16,6 +16,25 @@ export async function getActivitesAdmin(search = "", page = 1, perPage = 20) {
   return { items: rows, total: count };
 }
 
+export async function getActivitesCounts() {
+  try {
+    const rows = await db
+      .select({ publie: activites.publie, count: sql<number>`cast(count(*) as int)` })
+      .from(activites)
+      .groupBy(activites.publie);
+    let total = 0, publies = 0, masques = 0;
+    for (const r of rows) {
+      total += r.count;
+      if (r.publie) publies += r.count;
+      else masques += r.count;
+    }
+    return { total, publies, masques };
+  } catch (err) {
+    console.error("getActivitesCounts failed:", err);
+    return { total: 0, publies: 0, masques: 0 };
+  }
+}
+
 export async function getActiviteAdminById(id: number) {
   const [row] = await db.select().from(activites).where(eq(activites.id, id));
   return row ?? null;

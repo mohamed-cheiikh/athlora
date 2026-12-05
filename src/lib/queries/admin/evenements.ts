@@ -16,6 +16,25 @@ export async function getEvenementsAdmin(search = "", page = 1, perPage = 20) {
   return { items: rows, total: count };
 }
 
+export async function getEvenementsCounts() {
+  try {
+    const rows = await db
+      .select({ publie: evenements.publie, count: sql<number>`cast(count(*) as int)` })
+      .from(evenements)
+      .groupBy(evenements.publie);
+    let total = 0, publies = 0, masques = 0;
+    for (const r of rows) {
+      total += r.count;
+      if (r.publie) publies += r.count;
+      else masques += r.count;
+    }
+    return { total, publies, masques };
+  } catch (err) {
+    console.error("getEvenementsCounts failed:", err);
+    return { total: 0, publies: 0, masques: 0 };
+  }
+}
+
 export async function getEvenementAdminById(id: number) {
   const [row] = await db.select().from(evenements).where(eq(evenements.id, id));
   return row ?? null;

@@ -16,6 +16,25 @@ export async function getHebergementsAdmin(search = "", page = 1, perPage = 20) 
   return { items: rows, total: count };
 }
 
+export async function getHebergementsCounts() {
+  try {
+    const rows = await db
+      .select({ publie: hebergements.publie, count: sql<number>`cast(count(*) as int)` })
+      .from(hebergements)
+      .groupBy(hebergements.publie);
+    let total = 0, publies = 0, masques = 0;
+    for (const r of rows) {
+      total += r.count;
+      if (r.publie) publies += r.count;
+      else masques += r.count;
+    }
+    return { total, publies, masques };
+  } catch (err) {
+    console.error("getHebergementsCounts failed:", err);
+    return { total: 0, publies: 0, masques: 0 };
+  }
+}
+
 export async function getHebergementAdminById(id: number) {
   const [row] = await db.select().from(hebergements).where(eq(hebergements.id, id));
   return row ?? null;

@@ -199,7 +199,8 @@ test.describe("4 — Admin : login + changement de statut", () => {
     if (hasBtn) {
       await confirmerBtn.click({ force: true });
       await page.waitForTimeout(1500);
-      await expect(page.locator(".bg-green-100").first()).toBeVisible({ timeout: 5_000 });
+      // Nouveau design: statut confirmé = bg-emerald-100 (plus bg-green-100)
+      await expect(page.locator(".bg-emerald-100, .bg-green-100").first()).toBeVisible({ timeout: 5_000 });
     } else {
       test.info().annotations.push({ type: "info", description: "Toutes les demandes déjà confirmées" });
     }
@@ -212,11 +213,11 @@ test.describe("5 — Admin : pages CRUD accessibles et protégées", () => {
   test("liste, formulaire new et edit accessibles via session valide", async ({ page }) => {
     await adminLogin(page);
 
-    // Liste événements — h1 + au moins un événement du seed dans le tableau
+    // Liste événements — h1 + au moins une carte du seed
     await page.goto("/admin/evenements");
     await page.waitForLoadState("domcontentloaded");
-    await expect(page.locator("h1").first()).toContainText("Événements", { timeout: 8_000 });
-    await expect(page.locator("tbody tr").first()).toBeVisible({ timeout: 5_000 });
+    await expect(page.locator("h1").first()).toContainText("Évènements", { timeout: 8_000 });
+    await expect(page.locator("article").first()).toBeVisible({ timeout: 5_000 });
 
     // Formulaire création — tous les champs requis présents
     await page.goto("/admin/evenements/new");
