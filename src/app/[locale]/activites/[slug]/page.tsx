@@ -7,6 +7,8 @@ import { StayCard } from "@/components/cards/StayCard";
 import { BookingActivityForm } from "@/components/forms/BookingActivityForm";
 import { Gallery } from "@/components/common/Gallery";
 import { PlacesBadge } from "@/components/common/PlacesBadge";
+import { ShareButtons } from "@/components/common/ShareButtons";
+import { TagsList } from "@/components/common/TagsList";
 import { MapPin, Clock, Package, ChevronLeft, ExternalLink, Phone, Mail } from "lucide-react";
 import { pickLocalized } from "@/lib/i18n/pick";
 
@@ -57,6 +59,13 @@ export default async function ActiviteDetailPage({ params }: { params: Promise<{
 
   const nearbyStays = (await getHebergementsPourActivite(activity.id)).map((r) => r.hebergement);
 
+  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://athlora.com";
+  const pageUrl = locale === "ar"
+    ? `${base}/ar/activites/${activity.slug}`
+    : locale === "en"
+    ? `${base}/en/activites/${activity.slug}`
+    : `${base}/activites/${activity.slug}`;
+
   const catLabel = activity.categoriePrincipale === "sport" ? t("activities.sport") : t("activities.tourism");
   const sousCatKey = `activities.subCategories.${activity.sousCategorie}` as "activities.subCategories.course";
   const sousCatLabel = t.has(sousCatKey) ? t(sousCatKey) : activity.sousCategorie;
@@ -97,6 +106,13 @@ export default async function ActiviteDetailPage({ params }: { params: Promise<{
           <Gallery images={activity.galerie} title={titre} />
         </div>
       )}
+
+      <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
+        {activity.tags && activity.tags.length > 0 ? (
+          <TagsList tags={activity.tags} entity="activites" />
+        ) : <div />}
+        <ShareButtons url={pageUrl} title={titre} />
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main */}

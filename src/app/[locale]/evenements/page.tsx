@@ -4,7 +4,7 @@ import { EventCard } from "@/components/cards/EventCard";
 import { EventFilters as EventFiltersBar } from "@/components/filters/EventFilters";
 import { Suspense } from "react";
 
-type SearchParams = { zone?: string; sportType?: string; period?: string; q?: string; page?: string };
+type SearchParams = { zone?: string; sportType?: string; period?: string; q?: string; tag?: string; page?: string };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -41,6 +41,7 @@ export default async function EvenementsPage({
     sportType: sp.sportType,
     period: sp.period as EventFilters["period"],
     q: sp.q,
+    tag: sp.tag,
   };
 
   const { items, total, totalPages } = await getEvenementsPublies(filters, page, 9);

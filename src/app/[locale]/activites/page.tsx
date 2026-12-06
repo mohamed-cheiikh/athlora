@@ -4,7 +4,7 @@ import { ActivityCard } from "@/components/cards/ActivityCard";
 import { ActivityFilters as ActivityFiltersBar } from "@/components/filters/ActivityFilters";
 import { Suspense } from "react";
 
-type SearchParams = { zone?: string; categorie?: string; q?: string; page?: string };
+type SearchParams = { zone?: string; categorie?: string; q?: string; tag?: string; page?: string };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -36,6 +36,7 @@ export default async function ActivitesPage({
     zone: sp.zone,
     categorie: sp.categorie as ActivityFilters["categorie"],
     q: sp.q,
+    tag: sp.tag,
   };
 
   const { items, total, totalPages } = await getActivitesPubliees(filters, page, 9);

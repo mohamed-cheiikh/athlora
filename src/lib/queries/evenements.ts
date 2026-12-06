@@ -8,6 +8,7 @@ export type EventFilters = {
   sportType?: string;
   period?: "upcoming" | "past" | "all";
   q?: string;
+  tag?: string;
 };
 
 export async function getEvenementsPublies(filters: EventFilters = {}, page = 1, perPage = 9) {
@@ -22,6 +23,11 @@ export async function getEvenementsPublies(filters: EventFilters = {}, page = 1,
   }
   if (filters.period === "upcoming") conditions.push(gte(evenements.dateDebut, now));
   if (filters.period === "past") conditions.push(lt(evenements.dateDebut, now));
+
+  const tag = filters.tag?.trim();
+  if (tag) {
+    conditions.push(sql`${evenements.tags} @> ${JSON.stringify([tag])}::jsonb`);
+  }
 
   const q = filters.q?.trim();
   if (q) {

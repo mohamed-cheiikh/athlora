@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Evenement } from "@/db/schema";
 import { Loader2 } from "lucide-react";
 import { GalerieInput } from "./GalerieInput";
+import { TagsInput } from "./TagsInput";
 
 type Action = (prevState: unknown, formData: FormData) => Promise<unknown>;
 
@@ -130,6 +131,11 @@ export function EvenementForm({ event, action, submitLabel }: Props) {
       {/* Galerie */}
       <Section title="Galerie (facultatif, max 4)">
         <GalerieInput defaultValue={event?.galerie ?? []} />
+      </Section>
+
+      {/* Tags */}
+      <Section title="Tags (facultatif, max 10)">
+        <TagsInput defaultValue={event?.tags ?? []} />
       </Section>
 
       <div className="flex gap-3">

@@ -46,7 +46,12 @@
     "benefit2Title": "Sport & Nature",
     "benefit2Desc": "Activities for every level, from beginner to expert, designed to reconnect you with the outdoors.",
     "benefit3Title": "Guidance",
-    "benefit3Desc": "A team available to guide you at every step, from discovery to booking."
+    "benefit3Desc": "A team available to guide you at every step, from discovery to booking.",
+    "mapTitle": "Explore Algeria in motion",
+    "mapSubtitle": "Click a city to discover its events, activities and places to stay",
+    "mapEventsCount": "{n} events",
+    "mapActivitiesCount": "{n} activities",
+    "mapStaysCount": "{n} stays"
   },
   "common": {
     "free": "Free",
@@ -73,6 +78,16 @@
     "dernieresPlaces": "Last spots!",
     "complet": "Sold out",
     "placesIllimitees": "Registration open",
+    "share": "Share",
+    "shareOn": "Share on",
+    "shareWhatsapp": "WhatsApp",
+    "shareFacebook": "Facebook",
+    "shareTwitter": "X (Twitter)",
+    "shareCopy": "Copy link",
+    "shareCopied": "Link copied!",
+    "tags": "Tags",
+    "filterTag": "Filter by tag",
+    "allTags": "All tags",
     "ended": "Ended"
   },
   "events": {

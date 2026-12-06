@@ -4,7 +4,7 @@ import { StayCard } from "@/components/cards/StayCard";
 import { StayFilters as StayFiltersBar } from "@/components/filters/StayFilters";
 import { Suspense } from "react";
 
-type SearchParams = { zone?: string; type?: string; q?: string; page?: string };
+type SearchParams = { zone?: string; type?: string; q?: string; tag?: string; page?: string };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -32,7 +32,7 @@ export default async function HebergementsPage({
 
   const t = await getTranslations({ locale });
   const page = Number(sp.page ?? 1);
-  const filters: StayFilters = { zone: sp.zone, type: sp.type, q: sp.q };
+  const filters: StayFilters = { zone: sp.zone, type: sp.type, q: sp.q, tag: sp.tag };
 
   const { items, total, totalPages } = await getHebergementsPublies(filters, page, 9);
   const activeQuery = sp.q?.trim() ?? "";

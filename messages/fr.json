@@ -46,7 +46,12 @@
     "benefit2Title": "Sport & Nature",
     "benefit2Desc": "Des activités pour tous les niveaux, du débutant au confirmé, pensées pour reconnecter avec le terrain.",
     "benefit3Title": "Accompagnement",
-    "benefit3Desc": "Une équipe disponible pour vous guider à chaque étape, de la découverte à la réservation."
+    "benefit3Desc": "Une équipe disponible pour vous guider à chaque étape, de la découverte à la réservation.",
+    "mapTitle": "Explorez l'Algérie en mouvement",
+    "mapSubtitle": "Cliquez sur une ville pour découvrir ses évènements, activités et hébergements",
+    "mapEventsCount": "{n} évènements",
+    "mapActivitiesCount": "{n} activités",
+    "mapStaysCount": "{n} hébergements"
   },
   "common": {
     "free": "Gratuit",
@@ -73,7 +78,17 @@
     "dernieresPlaces": "Dernières places !",
     "complet": "Complet",
     "placesIllimitees": "Inscriptions ouvertes",
-    "ended": "Terminé"
+    "ended": "Terminé",
+    "share": "Partager",
+    "shareOn": "Partager sur",
+    "shareWhatsapp": "WhatsApp",
+    "shareFacebook": "Facebook",
+    "shareTwitter": "X (Twitter)",
+    "shareCopy": "Copier le lien",
+    "shareCopied": "Lien copié !",
+    "tags": "Tags",
+    "filterTag": "Filtrer par tag",
+    "allTags": "Tous les tags"
   },
   "events": {
     "title": "Événements sportifs",

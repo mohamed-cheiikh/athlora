@@ -2,6 +2,8 @@ import { setRequestLocale } from "next-intl/server";
 import { getTranslations } from "next-intl/server";
 import HeroFullscreen from "@/components/home/HeroFullscreen";
 import AboutSection from "@/components/home/AboutSection";
+import { CityMap } from "@/components/home/CityMap";
+import { getCountsByZone } from "@/lib/queries/zones-counts";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -23,6 +25,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   const t = await getTranslations({ locale });
   const isAr = locale === "ar";
+  const cityCounts = await getCountsByZone();
 
   return (
     <>
@@ -47,6 +50,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           },
         }}
       />
+      <CityMap isAr={isAr} locale={locale} cities={cityCounts} />
       <AboutSection locale={locale} />
     </>
   );

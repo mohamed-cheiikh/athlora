@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Hebergement } from "@/db/schema";
 import { Loader2 } from "lucide-react";
 import { GalerieInput } from "./GalerieInput";
+import { TagsInput } from "./TagsInput";
 
 type Action = (prevState: unknown, formData: FormData) => Promise<unknown>;
 
@@ -134,6 +135,11 @@ export function HebergementForm({ hebergement, action, submitLabel }: Props) {
       {/* Galerie */}
       <Section title="Galerie (facultatif, max 4)">
         <GalerieInput defaultValue={hebergement?.galerie ?? []} />
+      </Section>
+
+      {/* Tags */}
+      <Section title="Tags (facultatif, max 10)">
+        <TagsInput defaultValue={hebergement?.tags ?? []} />
       </Section>
 
       <div className="flex gap-3">

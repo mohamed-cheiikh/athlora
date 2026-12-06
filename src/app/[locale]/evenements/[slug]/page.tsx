@@ -7,6 +7,8 @@ import { StayCard } from "@/components/cards/StayCard";
 import { EventRegistrationForm } from "@/components/forms/EventRegistrationForm";
 import { Gallery } from "@/components/common/Gallery";
 import { PlacesBadge } from "@/components/common/PlacesBadge";
+import { ShareButtons } from "@/components/common/ShareButtons";
+import { TagsList } from "@/components/common/TagsList";
 import { Calendar, MapPin, Users, ChevronLeft, ExternalLink } from "lucide-react";
 import { pickLocalized } from "@/lib/i18n/pick";
 
@@ -139,6 +141,13 @@ export default async function EvenementDetailPage({ params }: { params: Promise<
           <Gallery images={event.galerie} title={titre} />
         </div>
       )}
+
+      <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
+        {event.tags && event.tags.length > 0 ? (
+          <TagsList tags={event.tags} entity="evenements" />
+        ) : <div />}
+        <ShareButtons url={pageUrl} title={titre} />
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main content */}

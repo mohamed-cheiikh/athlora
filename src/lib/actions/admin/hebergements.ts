@@ -26,6 +26,21 @@ function parseGalerie(raw: string | undefined): string[] {
   }
 }
 
+function parseTags(raw: string | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((t): t is string => typeof t === "string")
+      .map((t) => t.trim().toLowerCase().slice(0, 40))
+      .filter((t) => t.length > 0 && /^[a-z0-9_-]+$/.test(t))
+      .slice(0, 10);
+  } catch {
+    return [];
+  }
+}
+
 function formToInsert(fd: FormData, imageUrl?: string | null): HebergementInsert {
   const commodites = AMENITIES_KEYS.filter((k) => fd.get(k) === "on");
   return {
@@ -51,6 +66,7 @@ function formToInsert(fd: FormData, imageUrl?: string | null): HebergementInsert
     mapsUrl:       safeHttpUrl(fd.get("mapsUrl")?.toString()),
     image:         imageUrl ?? (fd.get("imageExistante")?.toString() || null),
     galerie:       parseGalerie(fd.get("galerie")?.toString()),
+    tags:          parseTags(fd.get("tags")?.toString()),
   };
 }
 

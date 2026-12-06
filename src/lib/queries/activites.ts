@@ -8,6 +8,7 @@ export type ActivityFilters = {
   categorie?: "sport" | "tourisme";
   sousCategorie?: string;
   q?: string;
+  tag?: string;
 };
 
 export async function getActivitesPubliees(filters: ActivityFilters = {}, page = 1, perPage = 9) {
@@ -20,6 +21,11 @@ export async function getActivitesPubliees(filters: ActivityFilters = {}, page =
     );
   }
   if (filters.sousCategorie) conditions.push(eq(activites.sousCategorie, filters.sousCategorie));
+
+  const tag = filters.tag?.trim();
+  if (tag) {
+    conditions.push(sql`${activites.tags} @> ${JSON.stringify([tag])}::jsonb`);
+  }
 
   const q = filters.q?.trim();
   if (q) {

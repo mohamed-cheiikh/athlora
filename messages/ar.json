@@ -46,7 +46,12 @@
     "benefit2Title": "رياضة وطبيعة",
     "benefit2Desc": "أنشطة لجميع المستويات، من المبتدئ إلى المحترف، صُمّمت لإعادة الاتصال بالأرض.",
     "benefit3Title": "مرافقة",
-    "benefit3Desc": "فريق متاح لإرشادك في كل خطوة، من الاكتشاف إلى الحجز."
+    "benefit3Desc": "فريق متاح لإرشادك في كل خطوة، من الاكتشاف إلى الحجز.",
+    "mapTitle": "استكشف الجزائر في حركة",
+    "mapSubtitle": "انقر على مدينة لاكتشاف فعالياتها وأنشطتها وأماكن إقامتها",
+    "mapEventsCount": "{n} فعاليات",
+    "mapActivitiesCount": "{n} أنشطة",
+    "mapStaysCount": "{n} إقامات"
   },
   "common": {
     "free": "مجاني",
@@ -73,7 +78,17 @@
     "dernieresPlaces": "آخر المقاعد!",
     "complet": "مكتمل",
     "placesIllimitees": "التسجيل مفتوح",
-    "ended": "منتهٍ"
+    "ended": "منتهٍ",
+    "share": "مشاركة",
+    "shareOn": "مشاركة على",
+    "shareWhatsapp": "واتساب",
+    "shareFacebook": "فيسبوك",
+    "shareTwitter": "إكس (تويتر)",
+    "shareCopy": "نسخ الرابط",
+    "shareCopied": "تم نسخ الرابط!",
+    "tags": "الوسوم",
+    "filterTag": "تصفية حسب الوسم",
+    "allTags": "كل الوسوم"
   },
   "events": {
     "title": "الفعاليات الرياضية",

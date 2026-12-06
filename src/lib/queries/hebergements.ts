@@ -6,6 +6,7 @@ export type StayFilters = {
   zone?: string;
   type?: string;
   q?: string;
+  tag?: string;
 };
 
 export async function getHebergementsPublies(filters: StayFilters = {}, page = 1, perPage = 9) {
@@ -16,6 +17,11 @@ export async function getHebergementsPublies(filters: StayFilters = {}, page = 1
     conditions.push(
       eq(hebergements.type, filters.type as typeof hebergements.type._.data)
     );
+  }
+
+  const tag = filters.tag?.trim();
+  if (tag) {
+    conditions.push(sql`${hebergements.tags} @> ${JSON.stringify([tag])}::jsonb`);
   }
 
   const q = filters.q?.trim();

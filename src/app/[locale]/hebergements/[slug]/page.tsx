@@ -4,6 +4,8 @@ import { Link } from "@/i18n/navigation";
 import { getHebergementBySlug } from "@/lib/queries/hebergements";
 import { BookingStayForm } from "@/components/forms/BookingStayForm";
 import { Gallery } from "@/components/common/Gallery";
+import { ShareButtons } from "@/components/common/ShareButtons";
+import { TagsList } from "@/components/common/TagsList";
 import { ChevronLeft, MapPin, Phone, Mail, Globe, ExternalLink, Wifi, Car, Waves, Utensils, Wind, Coffee, Dumbbell, Sparkles } from "lucide-react";
 import { pickLocalized } from "@/lib/i18n/pick";
 
@@ -120,6 +122,13 @@ export default async function HebergementDetailPage({ params }: { params: Promis
           <Gallery images={stay.galerie} title={nom} />
         </div>
       )}
+
+      <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
+        {stay.tags && stay.tags.length > 0 ? (
+          <TagsList tags={stay.tags} entity="hebergements" />
+        ) : <div />}
+        <ShareButtons url={pageUrl} title={nom} />
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main */}
