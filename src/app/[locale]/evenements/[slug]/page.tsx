@@ -7,10 +7,13 @@ import { StayCard } from "@/components/cards/StayCard";
 import { EventRegistrationForm } from "@/components/forms/EventRegistrationForm";
 import { Gallery } from "@/components/common/Gallery";
 import { PlacesBadge } from "@/components/common/PlacesBadge";
+import { RegistrationBadge } from "@/components/common/RegistrationBadge";
+import { SocialLinks } from "@/components/common/SocialLinks";
 import { ShareButtons } from "@/components/common/ShareButtons";
 import { TagsList } from "@/components/common/TagsList";
 import { Calendar, MapPin, Users, ChevronLeft, ExternalLink } from "lucide-react";
 import { pickLocalized } from "@/lib/i18n/pick";
+import { computeRegistrationStatus } from "@/lib/registration-status";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
@@ -56,6 +59,15 @@ export default async function EvenementDetailPage({ params }: { params: Promise<
   const lieu        = locale === "ar" && event.lieuAr        ? event.lieuAr        : event.lieuFr;
 
   const isUpcoming = new Date(event.dateDebut) > new Date();
+
+  const regStatus = computeRegistrationStatus({
+    dateInscriptionDebut: event.dateInscriptionDebut,
+    dateInscriptionFin: event.dateInscriptionFin,
+    placesMax: event.placesMax,
+    placesRestantes: event.placesRestantes,
+    dateDebut: event.dateDebut,
+  });
+  const isRegistrationOpen = regStatus.kind === "open" || regStatus.kind === "none";
 
   const dateDebut = new Intl.DateTimeFormat(locale === "ar" ? "ar-DZ" : "fr-DZ", {
     weekday: "long", day: "numeric", month: "long", year: "numeric",
@@ -121,11 +133,6 @@ export default async function EvenementDetailPage({ params }: { params: Promise<
             <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[var(--color-secondary)] text-white">
               {t(`enums.sportType.${event.sportType}` as "enums.sportType.course")}
             </span>
-            {event.aLaUne && (
-              <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-white/20 backdrop-blur-sm text-white border border-white/30">
-                {t("common.featured")}
-              </span>
-            )}
             <span className={`text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg ${
               isUpcoming ? "bg-green-600 text-white" : "bg-black/50 text-white/70"
             }`}>
@@ -133,6 +140,11 @@ export default async function EvenementDetailPage({ params }: { params: Promise<
             </span>
           </div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-white leading-tight">{titre}</h1>
+          {regStatus.kind !== "none" && (
+            <div className="mt-1">
+              <RegistrationBadge status={regStatus} locale={locale} size="md" />
+            </div>
+          )}
         </div>
       </div>
 
@@ -234,6 +246,17 @@ export default async function EvenementDetailPage({ params }: { params: Promise<
               </p>
               {/* scrolled to by the register button above */}
             </div>
+
+            {(event.siteWeb || event.instagram || event.tiktok || event.facebook) && (
+              <div className="border-t border-[var(--color-outline-variant)] pt-4">
+                <SocialLinks
+                  siteWeb={event.siteWeb}
+                  instagram={event.instagram}
+                  tiktok={event.tiktok}
+                  facebook={event.facebook}
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -245,19 +268,15 @@ export default async function EvenementDetailPage({ params }: { params: Promise<
             <div className="w-1 h-6 rounded-full bg-[var(--color-secondary)]" />
             {t("events.registerNow")}
           </h2>
-          {event.complet ? (
-            <div className="flex flex-col items-center gap-3 py-6 text-center">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-rose-100 text-rose-700 border border-rose-200 text-sm font-extrabold uppercase tracking-wider">
-                <span className="w-2 h-2 rounded-full bg-rose-600" />
-                {t("common.complet")}
-              </div>
-              <p className="text-sm text-[var(--color-on-surface-variant)]">
-                {t("events.completMessage")}
-              </p>
-            </div>
-          ) : (
+          {regStatus.kind === "full" || event.complet ? (
+            <ClosedState label={t("common.complet")} message={t("events.completMessage")} />
+          ) : regStatus.kind === "closedByDate" ? (
+            <ClosedState label={t("common.registrationClosed")} />
+          ) : regStatus.kind === "comingSoon" ? (
+            <ClosedState label={t("common.registrationComingSoon")} />
+          ) : isRegistrationOpen ? (
             <EventRegistrationForm eventId={event.id} eventTitle={event.titreFr} />
-          )}
+          ) : null}
         </div>
       )}
 
@@ -285,6 +304,20 @@ function Section({ title, children }: { title: string; children: React.ReactNode
     <div className="rounded-2xl border border-[var(--color-outline-variant)] bg-[var(--color-surface-container-low)] p-5">
       <h2 className="text-sm font-extrabold uppercase tracking-wider text-[var(--color-on-surface-variant)] mb-3">{title}</h2>
       {children}
+    </div>
+  );
+}
+
+function ClosedState({ label, message }: { label: string; message?: string }) {
+  return (
+    <div className="flex flex-col items-center gap-3 py-6 text-center">
+      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-rose-100 text-rose-700 border border-rose-200 text-sm font-extrabold uppercase tracking-wider">
+        <span className="w-2 h-2 rounded-full bg-rose-600" />
+        {label}
+      </div>
+      {message && (
+        <p className="text-sm text-[var(--color-on-surface-variant)]">{message}</p>
+      )}
     </div>
   );
 }

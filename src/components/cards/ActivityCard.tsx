@@ -4,6 +4,8 @@ import { MapPin, Clock, ArrowRight } from "lucide-react";
 import type { Activite } from "@/db/schema";
 import { pickLocalized } from "@/lib/i18n/pick";
 import { PlacesBadge } from "@/components/common/PlacesBadge";
+import { RegistrationBadge } from "@/components/common/RegistrationBadge";
+import { computeRegistrationStatus } from "@/lib/registration-status";
 
 type ActivityWithPlaces = Activite & {
   placesRestantes?: number | null;
@@ -75,13 +77,26 @@ export async function ActivityCard({ activity, locale }: { activity: ActivityWit
           </div>
         )}
 
-        {activity.placesRestantes !== undefined && activity.placesRestantes !== null && (
-          <PlacesBadge
-            placesRestantes={activity.placesRestantes}
-            complet={activity.complet ?? false}
-            dernieresPlaces={activity.dernieresPlaces ?? false}
-          />
-        )}
+        {(() => {
+          const regStatus = computeRegistrationStatus({
+            dateInscriptionDebut: activity.dateInscriptionDebut,
+            dateInscriptionFin: activity.dateInscriptionFin,
+            placesMax: activity.placesMax,
+            placesRestantes: activity.placesRestantes,
+          });
+          return (
+            <div className="flex flex-wrap items-center gap-2">
+              {regStatus.kind !== "none" && <RegistrationBadge status={regStatus} locale={locale} />}
+              {activity.placesRestantes !== undefined && activity.placesRestantes !== null && regStatus.kind !== "full" && (
+                <PlacesBadge
+                  placesRestantes={activity.placesRestantes}
+                  complet={activity.complet ?? false}
+                  dernieresPlaces={activity.dernieresPlaces ?? false}
+                />
+              )}
+            </div>
+          );
+        })()}
 
         {/* Footer */}
         <div className="mt-auto pt-4 flex items-center justify-between border-t border-slate-100">

@@ -96,6 +96,15 @@ export function HebergementForm({ hebergement, action, submitLabel }: Props) {
         </div>
       </Section>
 
+      {/* Réseaux sociaux */}
+      <Section title="Réseaux sociaux (facultatif)">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Field label="Instagram" name="instagram" type="url" defaultValue={hebergement?.instagram ?? ""} />
+          <Field label="TikTok" name="tiktok" type="url" defaultValue={hebergement?.tiktok ?? ""} />
+          <Field label="Facebook" name="facebook" type="url" defaultValue={hebergement?.facebook ?? ""} />
+        </div>
+      </Section>
+
       {/* Localisation */}
       <Section title="Localisation">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

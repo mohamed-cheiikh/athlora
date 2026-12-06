@@ -28,6 +28,12 @@ export function EvenementForm({ event, action, submitLabel }: Props) {
   const dateFin = event?.dateFin
     ? new Date(event.dateFin).toISOString().slice(0, 16)
     : "";
+  const dateInscriptionDebut = event?.dateInscriptionDebut
+    ? new Date(event.dateInscriptionDebut).toISOString().slice(0, 16)
+    : "";
+  const dateInscriptionFin = event?.dateInscriptionFin
+    ? new Date(event.dateInscriptionFin).toISOString().slice(0, 16)
+    : "";
 
   return (
     <form action={formAction} encType="multipart/form-data" className="flex flex-col gap-6">
@@ -90,8 +96,20 @@ export function EvenementForm({ event, action, submitLabel }: Props) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="Date de début *" name="dateDebut" type="datetime-local" required defaultValue={dateDebut} />
           <Field label="Date de fin" name="dateFin" type="datetime-local" defaultValue={dateFin} />
+          <Field label="Ouverture des inscriptions" name="dateInscriptionDebut" type="datetime-local" defaultValue={dateInscriptionDebut} />
+          <Field label="Clôture des inscriptions" name="dateInscriptionFin" type="datetime-local" defaultValue={dateInscriptionFin} />
           <Field label="Prix (DA)" name="prix" type="number" defaultValue={event?.prix?.toString() ?? ""} />
           <Field label="Places max" name="placesMax" type="number" defaultValue={event?.placesMax?.toString() ?? ""} />
+        </div>
+      </Section>
+
+      {/* Liens */}
+      <Section title="Liens (facultatif)">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Field label="Site web" name="siteWeb" type="url" defaultValue={event?.siteWeb ?? ""} />
+          <Field label="Instagram" name="instagram" type="url" defaultValue={event?.instagram ?? ""} />
+          <Field label="TikTok" name="tiktok" type="url" defaultValue={event?.tiktok ?? ""} />
+          <Field label="Facebook" name="facebook" type="url" defaultValue={event?.facebook ?? ""} />
         </div>
       </Section>
 

@@ -25,18 +25,20 @@ export async function bookStayAction(prevState: FormState, formData: FormData): 
   void _hp;
 
   const insert: DemandeReservationInsert = {
-    typeCible:    "hebergement",
-    cibleId:      data.cibleId,
-    cibleTitre:   data.cibleTitre,
-    nomClient:    data.nomClient,
-    telephone:    data.telephone,
-    email:        data.email || undefined,
+    typeCible:     "hebergement",
+    cibleId:       data.cibleId,
+    cibleTitre:    data.cibleTitre,
+    nomClient:     data.nomClient,
+    telephone:     data.telephone,
+    email:         data.email || undefined,
     dateSouhaitee: data.dateSouhaitee,
-    dateFin:      data.dateFin,
-    nbPersonnes:  data.nbPersonnes,
-    remarques:    data.remarques,
-    locale:       data.locale,
-    statut:       "en_attente",
+    dateFin:       data.dateFin,
+    dateNaissance: data.dateNaissance,
+    lieuNaissance: data.lieuNaissance,
+    nbPersonnes:   data.nbPersonnes,
+    remarques:     data.remarques,
+    locale:        data.locale,
+    statut:        "en_attente",
   };
 
   await db.insert(demandesReservations).values(insert);

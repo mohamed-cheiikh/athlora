@@ -7,10 +7,13 @@ import { StayCard } from "@/components/cards/StayCard";
 import { BookingActivityForm } from "@/components/forms/BookingActivityForm";
 import { Gallery } from "@/components/common/Gallery";
 import { PlacesBadge } from "@/components/common/PlacesBadge";
+import { RegistrationBadge } from "@/components/common/RegistrationBadge";
+import { SocialLinks } from "@/components/common/SocialLinks";
 import { ShareButtons } from "@/components/common/ShareButtons";
 import { TagsList } from "@/components/common/TagsList";
 import { MapPin, Clock, Package, ChevronLeft, ExternalLink, Phone, Mail } from "lucide-react";
 import { pickLocalized } from "@/lib/i18n/pick";
+import { computeRegistrationStatus } from "@/lib/registration-status";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
@@ -70,6 +73,14 @@ export default async function ActiviteDetailPage({ params }: { params: Promise<{
   const sousCatKey = `activities.subCategories.${activity.sousCategorie}` as "activities.subCategories.course";
   const sousCatLabel = t.has(sousCatKey) ? t(sousCatKey) : activity.sousCategorie;
 
+  const regStatus = computeRegistrationStatus({
+    dateInscriptionDebut: activity.dateInscriptionDebut,
+    dateInscriptionFin: activity.dateInscriptionFin,
+    placesMax: activity.placesMax,
+    placesRestantes: activity.placesRestantes,
+  });
+  const isBookingOpen = regStatus.kind === "open" || regStatus.kind === "none";
+
   return (
     <div className="max-w-4xl mx-auto px-4 lg:px-6 py-10">
       <Link
@@ -98,6 +109,11 @@ export default async function ActiviteDetailPage({ params }: { params: Promise<{
             </span>
           </div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-white leading-tight">{titre}</h1>
+          {regStatus.kind !== "none" && (
+            <div className="mt-1">
+              <RegistrationBadge status={regStatus} locale={locale} size="md" />
+            </div>
+          )}
         </div>
       </div>
 
@@ -189,7 +205,7 @@ export default async function ActiviteDetailPage({ params }: { params: Promise<{
               <p className="text-2xl font-extrabold text-[var(--color-secondary)]">
                 {activity.prix ? `${activity.prix.toLocaleString()} DA` : t("common.free")}
               </p>
-              {activity.placesRestantes !== undefined && activity.placesRestantes !== null && (
+              {activity.placesRestantes !== undefined && activity.placesRestantes !== null && regStatus.kind !== "full" && (
                 <div className="mt-3">
                   <PlacesBadge
                     placesRestantes={activity.placesRestantes}
@@ -199,7 +215,7 @@ export default async function ActiviteDetailPage({ params }: { params: Promise<{
                   />
                 </div>
               )}
-              {!activity.complet && (
+              {isBookingOpen && !activity.complet && (
                 <a
                   href="#reservation"
                   className="mt-3 w-full inline-flex items-center justify-center px-4 py-3 rounded-xl bg-[var(--color-secondary)] text-white font-bold text-sm hover:opacity-90 transition-opacity"
@@ -208,6 +224,17 @@ export default async function ActiviteDetailPage({ params }: { params: Promise<{
                 </a>
               )}
             </div>
+
+            {(activity.siteWeb || activity.instagram || activity.tiktok || activity.facebook) && (
+              <div className="border-t border-[var(--color-outline-variant)] pt-4">
+                <SocialLinks
+                  siteWeb={activity.siteWeb}
+                  instagram={activity.instagram}
+                  tiktok={activity.tiktok}
+                  facebook={activity.facebook}
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -218,19 +245,15 @@ export default async function ActiviteDetailPage({ params }: { params: Promise<{
           <div className="w-1 h-6 rounded-full bg-[var(--color-secondary)]" />
           {t("activities.bookNow")}
         </h2>
-        {activity.complet ? (
-          <div className="flex flex-col items-center gap-3 py-6 text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-rose-100 text-rose-700 border border-rose-200 text-sm font-extrabold uppercase tracking-wider">
-              <span className="w-2 h-2 rounded-full bg-rose-600" />
-              {t("common.complet")}
-            </div>
-            <p className="text-sm text-[var(--color-on-surface-variant)]">
-              {t("activities.completMessage")}
-            </p>
-          </div>
-        ) : (
+        {regStatus.kind === "full" || activity.complet ? (
+          <ClosedState label={t("common.complet")} message={t("activities.completMessage")} />
+        ) : regStatus.kind === "closedByDate" ? (
+          <ClosedState label={t("common.registrationClosed")} />
+        ) : regStatus.kind === "comingSoon" ? (
+          <ClosedState label={t("common.registrationComingSoon")} />
+        ) : isBookingOpen ? (
           <BookingActivityForm activityId={activity.id} activityTitle={activity.titreFr} />
-        )}
+        ) : null}
       </div>
 
       {/* Nearby stays */}
@@ -246,6 +269,20 @@ export default async function ActiviteDetailPage({ params }: { params: Promise<{
             ))}
           </div>
         </div>
+      )}
+    </div>
+  );
+}
+
+function ClosedState({ label, message }: { label: string; message?: string }) {
+  return (
+    <div className="flex flex-col items-center gap-3 py-6 text-center">
+      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-rose-100 text-rose-700 border border-rose-200 text-sm font-extrabold uppercase tracking-wider">
+        <span className="w-2 h-2 rounded-full bg-rose-600" />
+        {label}
+      </div>
+      {message && (
+        <p className="text-sm text-[var(--color-on-surface-variant)]">{message}</p>
       )}
     </div>
   );

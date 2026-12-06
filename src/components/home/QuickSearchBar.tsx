@@ -52,17 +52,17 @@ export function QuickSearchBar({ locale }: Props) {
         <Compass size={18} className="text-[var(--color-tertiary)] shrink-0" />
         <div className="flex flex-col min-w-0 flex-1">
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-            {isAr ? "النوع" : "Expérience"}
+            {isAr ? "النوع" : "Type"}
           </span>
           <select
             value={target}
             onChange={(e) => setTarget(e.target.value as "/evenements" | "/activites" | "/hebergements")}
             className="text-sm font-bold text-[var(--color-primary)] bg-transparent focus:outline-none cursor-pointer truncate"
-            aria-label={isAr ? "النوع" : "Expérience"}
+            aria-label={isAr ? "النوع" : "Type"}
           >
-            <option value="/evenements">{isAr ? "الفعاليات والمسابقات" : "Événements & Trails"}</option>
-            <option value="/activites">{isAr ? "الأنشطة الخارجية" : "Activités Outdoor"}</option>
-            <option value="/hebergements">{isAr ? "أماكن الإقامة" : "Hébergements Sportifs"}</option>
+            <option value="/evenements">{isAr ? "الفعاليات" : "Évènements"}</option>
+            <option value="/activites">{isAr ? "الأنشطة" : "Activités"}</option>
+            <option value="/hebergements">{isAr ? "أماكن الإقامة" : "Hébergements"}</option>
           </select>
         </div>
       </div>

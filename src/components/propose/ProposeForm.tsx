@@ -31,6 +31,15 @@ export type ProposeFormLabels = {
     nomPlaceholder: string;
     emailPlaceholder: string;
     telPlaceholder: string;
+    linksSection: string;
+    siteWeb: string;
+    siteWebPlaceholder: string;
+    instagram: string;
+    instagramPlaceholder: string;
+    tiktok: string;
+    tiktokPlaceholder: string;
+    facebook: string;
+    facebookPlaceholder: string;
   };
   details: {
     section: string;
@@ -45,6 +54,8 @@ export type ProposeFormLabels = {
     niveau: string;
     niveaux: Record<string, string>;
     dateDebut: string;
+    dateInscriptionDebut: string;
+    dateInscriptionFin: string;
     lieu: string;
     lieuPlaceholder: string;
     zone: string;
@@ -232,6 +243,53 @@ export default function ProposeForm({ locale, isAr, labels }: Props) {
               />
             </Field>
           </div>
+
+          {/* Liens (optionnel) */}
+          <div className="mt-6">
+            <SectionLabel color={accent}>{labels.proposer.linksSection}</SectionLabel>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+              <Field label={labels.proposer.siteWeb}>
+                <input
+                  type="url"
+                  name="siteWeb"
+                  placeholder={labels.proposer.siteWebPlaceholder}
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-sm focus:outline-none focus:ring-2"
+                  style={{ ["--tw-ring-color" as string]: accent }}
+                  dir="ltr"
+                />
+              </Field>
+              <Field label={labels.proposer.instagram}>
+                <input
+                  type="url"
+                  name="instagram"
+                  placeholder={labels.proposer.instagramPlaceholder}
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-sm focus:outline-none focus:ring-2"
+                  style={{ ["--tw-ring-color" as string]: accent }}
+                  dir="ltr"
+                />
+              </Field>
+              <Field label={labels.proposer.tiktok}>
+                <input
+                  type="url"
+                  name="tiktok"
+                  placeholder={labels.proposer.tiktokPlaceholder}
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-sm focus:outline-none focus:ring-2"
+                  style={{ ["--tw-ring-color" as string]: accent }}
+                  dir="ltr"
+                />
+              </Field>
+              <Field label={labels.proposer.facebook}>
+                <input
+                  type="url"
+                  name="facebook"
+                  placeholder={labels.proposer.facebookPlaceholder}
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-sm focus:outline-none focus:ring-2"
+                  style={{ ["--tw-ring-color" as string]: accent }}
+                  dir="ltr"
+                />
+              </Field>
+            </div>
+          </div>
         </section>
 
         {/* Section détails */}
@@ -397,6 +455,22 @@ function EventFields({
           style={ringStyle(accent)}
         />
       </Field>
+      <Field label={labels.dateInscriptionDebut}>
+        <input
+          type="date"
+          name="dateInscriptionDebut"
+          className={inputCls()}
+          style={ringStyle(accent)}
+        />
+      </Field>
+      <Field label={labels.dateInscriptionFin}>
+        <input
+          type="date"
+          name="dateInscriptionFin"
+          className={inputCls()}
+          style={ringStyle(accent)}
+        />
+      </Field>
       <Field label={`${labels.prix} ${labels.prixOptional}`}>
         <input
           type="number"
@@ -500,6 +574,22 @@ function ActivityFields({
           type="text"
           name="dureeTxt"
           placeholder={labels.dureePlaceholder}
+          className={inputCls()}
+          style={ringStyle(accent)}
+        />
+      </Field>
+      <Field label={labels.dateInscriptionDebut}>
+        <input
+          type="date"
+          name="dateInscriptionDebut"
+          className={inputCls()}
+          style={ringStyle(accent)}
+        />
+      </Field>
+      <Field label={labels.dateInscriptionFin}>
+        <input
+          type="date"
+          name="dateInscriptionFin"
           className={inputCls()}
           style={ringStyle(accent)}
         />

@@ -26,16 +26,18 @@ export async function registerEventAction(prevState: FormState, formData: FormDa
   void _hp;
 
   const insert: DemandeReservationInsert = {
-    typeCible:   "evenement",
-    cibleId:     data.cibleId,
-    cibleTitre:  data.cibleTitre,
-    nomClient:   data.nomClient,
-    telephone:   data.telephone,
-    email:       data.email || undefined,
-    nbPersonnes: data.nbPersonnes,
-    remarques:   data.remarques,
-    locale:      data.locale,
-    statut:      "en_attente",
+    typeCible:     "evenement",
+    cibleId:       data.cibleId,
+    cibleTitre:    data.cibleTitre,
+    nomClient:     data.nomClient,
+    telephone:     data.telephone,
+    email:         data.email || undefined,
+    dateNaissance: data.dateNaissance,
+    lieuNaissance: data.lieuNaissance,
+    nbPersonnes:   data.nbPersonnes,
+    remarques:     data.remarques,
+    locale:        data.locale,
+    statut:        "en_attente",
   };
 
   await db.insert(demandesReservations).values(insert);

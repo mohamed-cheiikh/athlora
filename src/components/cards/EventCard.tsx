@@ -4,6 +4,8 @@ import { Calendar, MapPin, Award, ArrowRight } from "lucide-react";
 import type { Evenement } from "@/db/schema";
 import { pickLocalized } from "@/lib/i18n/pick";
 import { PlacesBadge } from "@/components/common/PlacesBadge";
+import { RegistrationBadge } from "@/components/common/RegistrationBadge";
+import { computeRegistrationStatus } from "@/lib/registration-status";
 
 type EventWithPlaces = Evenement & {
   placesRestantes?: number | null;
@@ -31,6 +33,14 @@ export async function EventCard({ event, locale }: { event: EventWithPlaces; loc
   const dateStr = new Intl.DateTimeFormat(isAr ? "ar-DZ" : "fr-DZ", {
     day: "numeric", month: "short", year: "numeric",
   }).format(new Date(event.dateDebut));
+
+  const regStatus = computeRegistrationStatus({
+    dateInscriptionDebut: event.dateInscriptionDebut,
+    dateInscriptionFin: event.dateInscriptionFin,
+    placesMax: event.placesMax,
+    placesRestantes: event.placesRestantes,
+    dateDebut: event.dateDebut,
+  });
 
   return (
     <article className="group bg-white rounded-[22px] border border-slate-200/80 shadow-[0_2px_8px_-2px_rgba(10,27,58,0.05)] hover:shadow-[0_12px_24px_-6px_rgba(10,27,58,0.12)] hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden">
@@ -88,13 +98,16 @@ export async function EventCard({ event, locale }: { event: EventWithPlaces; loc
           )}
         </div>
 
-        {isUpcoming && event.placesRestantes !== undefined && event.placesRestantes !== null && (
-          <PlacesBadge
-            placesRestantes={event.placesRestantes}
-            complet={event.complet ?? false}
-            dernieresPlaces={event.dernieresPlaces ?? false}
-          />
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {regStatus.kind !== "none" && <RegistrationBadge status={regStatus} locale={locale} />}
+          {isUpcoming && event.placesRestantes !== undefined && event.placesRestantes !== null && regStatus.kind !== "full" && (
+            <PlacesBadge
+              placesRestantes={event.placesRestantes}
+              complet={event.complet ?? false}
+              dernieresPlaces={event.dernieresPlaces ?? false}
+            />
+          )}
+        </div>
 
         {/* Footer */}
         <div className="mt-auto pt-4 flex items-center justify-between border-t border-slate-100">

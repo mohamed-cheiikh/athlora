@@ -21,6 +21,13 @@ interface Props {
 export function ActiviteForm({ activite, action, submitLabel }: Props) {
   const [, formAction, isPending] = useActionState(action, null);
 
+  const dateInscriptionDebut = activite?.dateInscriptionDebut
+    ? new Date(activite.dateInscriptionDebut).toISOString().slice(0, 16)
+    : "";
+  const dateInscriptionFin = activite?.dateInscriptionFin
+    ? new Date(activite.dateInscriptionFin).toISOString().slice(0, 16)
+    : "";
+
   return (
     <form action={formAction} encType="multipart/form-data" className="flex flex-col gap-6">
       {activite?.image && <input type="hidden" name="imageExistante" value={activite.image} />}
@@ -73,12 +80,30 @@ export function ActiviteForm({ activite, action, submitLabel }: Props) {
         <Field label="Title EN" name="titreEn" defaultValue={activite?.titreEn ?? ""} />
       </Section>
 
+      {/* Dates inscription */}
+      <Section title="Dates d'inscription (facultatif)">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Field label="Ouverture des inscriptions" name="dateInscriptionDebut" type="datetime-local" defaultValue={dateInscriptionDebut} />
+          <Field label="Clôture des inscriptions" name="dateInscriptionFin" type="datetime-local" defaultValue={dateInscriptionFin} />
+        </div>
+      </Section>
+
       {/* Contact organisateur */}
       <Section title="Contact organisateur">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="Nom" name="contactOrganisateurNom" defaultValue={activite?.contactOrganisateurNom ?? ""} />
           <Field label="Téléphone" name="contactOrganisateurTel" defaultValue={activite?.contactOrganisateurTel ?? ""} />
           <Field label="Email" name="contactOrganisateurEmail" type="email" defaultValue={activite?.contactOrganisateurEmail ?? ""} />
+        </div>
+      </Section>
+
+      {/* Liens */}
+      <Section title="Liens (facultatif)">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Field label="Site web" name="siteWeb" type="url" defaultValue={activite?.siteWeb ?? ""} />
+          <Field label="Instagram" name="instagram" type="url" defaultValue={activite?.instagram ?? ""} />
+          <Field label="TikTok" name="tiktok" type="url" defaultValue={activite?.tiktok ?? ""} />
+          <Field label="Facebook" name="facebook" type="url" defaultValue={activite?.facebook ?? ""} />
         </div>
       </Section>
 

@@ -21,8 +21,8 @@ export function PlacesBadge({ placesRestantes, complet, dernieresPlaces, size = 
 
   if (complet) {
     return (
-      <span className={`${base} ${sizeClass} bg-rose-100 text-rose-700 border border-rose-200`}>
-        <span className="w-1.5 h-1.5 rounded-full bg-rose-600" />
+      <span className={`${base} ${sizeClass} bg-red-100 text-red-700 border border-red-300`}>
+        <span className="w-1.5 h-1.5 rounded-full bg-red-600" />
         {t("complet")}
       </span>
     );
@@ -45,8 +45,8 @@ export function PlacesBadge({ placesRestantes, complet, dernieresPlaces, size = 
       ? t("placeRestante")
       : t("placesRestantes", { n: placesRestantes });
   return (
-    <span className={`${base} ${sizeClass} bg-emerald-50 text-emerald-700 border border-emerald-200`}>
-      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+    <span className={`${base} ${sizeClass} bg-green-100 text-green-700 border border-green-300`}>
+      <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
       {label}
     </span>
   );

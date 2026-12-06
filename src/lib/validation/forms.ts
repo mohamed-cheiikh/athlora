@@ -4,44 +4,62 @@ const phone = z.string().min(9, "invalidPhone").max(20, "invalidPhone");
 const name  = z.string().min(2, "required").max(120, "required");
 const email = z.string().email("invalidEmail");
 const emailOpt = z.string().email("invalidEmail").or(z.literal("")).optional();
+const dateOpt = z.preprocess(
+  (v) => (v === "" || v == null ? undefined : v),
+  z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "invalidDate").optional(),
+);
+const strOpt = (max: number) => z.preprocess(
+  (v) => (v === "" || v == null ? undefined : v),
+  z.string().trim().max(max).optional(),
+);
+const nbPersonnesOpt = z.preprocess(
+  (v) => (v === "" || v == null ? undefined : v),
+  z.coerce.number().int().min(1, "minPeople").max(20, "maxPeople").optional(),
+);
 
 export const registerEventSchema = z.object({
-  cibleId:    z.coerce.number().int().positive(),
-  cibleTitre: z.string().max(200),
-  locale:     z.enum(["fr", "ar"]).default("fr"),
-  nomClient:  name,
-  telephone:  phone,
-  email:      emailOpt,
-  nbPersonnes: z.coerce.number().int().min(1, "minPeople").max(20, "maxPeople").default(1),
-  remarques:  z.string().max(500).optional(),
-  _hp:        z.literal(""),
+  cibleId:        z.coerce.number().int().positive(),
+  cibleTitre:     z.string().max(200),
+  locale:         z.enum(["fr", "ar"]).default("fr"),
+  nomClient:      name,
+  telephone:      phone,
+  email:          emailOpt,
+  dateNaissance:  dateOpt,
+  lieuNaissance:  strOpt(120),
+  nbPersonnes:    nbPersonnesOpt,
+  remarques:      z.string().max(500).optional(),
+  _hp:            z.literal(""),
 });
 
 export const bookActivitySchema = z.object({
-  cibleId:      z.coerce.number().int().positive(),
-  cibleTitre:   z.string().max(200),
-  locale:       z.enum(["fr", "ar"]).default("fr"),
-  nomClient:    name,
-  telephone:    phone,
-  email:        emailOpt,
-  dateSouhaitee: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "dateFuture"),
-  nbPersonnes:  z.coerce.number().int().min(1, "minPeople").max(20, "maxPeople").default(1),
-  remarques:    z.string().max(500).optional(),
-  _hp:          z.literal(""),
+  cibleId:        z.coerce.number().int().positive(),
+  cibleTitre:     z.string().max(200),
+  locale:         z.enum(["fr", "ar"]).default("fr"),
+  nomClient:      name,
+  telephone:      phone,
+  email:          emailOpt,
+  dateSouhaitee:  z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "dateFuture"),
+  dateNaissance:  dateOpt,
+  lieuNaissance:  strOpt(120),
+  nbPersonnes:    nbPersonnesOpt,
+  remarques:      z.string().max(500).optional(),
+  _hp:            z.literal(""),
 });
 
 export const bookStaySchema = z.object({
-  cibleId:       z.coerce.number().int().positive(),
-  cibleTitre:    z.string().max(200),
-  locale:        z.enum(["fr", "ar"]).default("fr"),
-  nomClient:     name,
-  telephone:     phone,
-  email:         emailOpt,
-  dateSouhaitee: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "dateFuture"),
-  dateFin:       z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "dateFuture"),
-  nbPersonnes:   z.coerce.number().int().min(1, "minPeople").max(20, "maxPeople").default(1),
-  remarques:     z.string().max(500).optional(),
-  _hp:           z.literal(""),
+  cibleId:         z.coerce.number().int().positive(),
+  cibleTitre:      z.string().max(200),
+  locale:          z.enum(["fr", "ar"]).default("fr"),
+  nomClient:       name,
+  telephone:       phone,
+  email:           emailOpt,
+  dateSouhaitee:   z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "dateFuture"),
+  dateFin:         z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "dateFuture"),
+  dateNaissance:   dateOpt,
+  lieuNaissance:   strOpt(120),
+  nbPersonnes:     nbPersonnesOpt,
+  remarques:       z.string().max(500).optional(),
+  _hp:             z.literal(""),
 }).refine((d) => d.dateSouhaitee < d.dateFin, { message: "dateOrder", path: ["dateFin"] });
 
 export const contactSchema = z.object({
@@ -66,11 +84,20 @@ const niveaux             = ["debutant", "intermediaire", "confirme", "expert"] 
 const activiteCategories  = ["sport", "tourisme"] as const;
 const hebergementTypes    = ["hotel", "auberge", "motel"] as const;
 
+const urlOpt = z.preprocess(
+  (v) => (v === "" || v == null ? undefined : v),
+  z.string().trim().url("invalidUrl").max(255).optional(),
+);
+
 const propositionBase = {
   proposerNom:   name,
   proposerEmail: email,
   proposerTel:   phone,
   locale:        z.enum(["fr", "ar"]).default("fr"),
+  siteWeb:       urlOpt,
+  instagram:     urlOpt,
+  tiktok:        urlOpt,
+  facebook:      urlOpt,
   _hp:           z.literal(""),
 };
 
@@ -107,33 +134,37 @@ const placesMaxOpt = z.preprocess(
 );
 
 export const proposeEventSchema = z.object({
-  type:                z.literal("evenement"),
+  type:                 z.literal("evenement"),
   ...propositionBase,
   titre,
-  description:         descrip,
-  sportType:           z.enum(sportTypes),
-  niveau:              z.enum(niveaux).optional().or(z.literal("")),
-  dateDebut:           z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "dateFuture"),
+  description:          descrip,
+  sportType:            z.enum(sportTypes),
+  niveau:               z.enum(niveaux).optional().or(z.literal("")),
+  dateDebut:            z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "dateFuture"),
+  dateInscriptionDebut: dateOpt,
+  dateInscriptionFin:   dateOpt,
   lieu,
   zone,
-  prix:                priceOpt,
-  placesMax:           placesMaxOpt,
-  imageUrl:            imageUrlOpt,
+  prix:                 priceOpt,
+  placesMax:            placesMaxOpt,
+  imageUrl:             imageUrlOpt,
 });
 
 export const proposeActivitySchema = z.object({
-  type:                z.literal("activite"),
+  type:                 z.literal("activite"),
   ...propositionBase,
   titre,
-  description:         descrip,
-  categoriePrincipale: z.enum(activiteCategories),
-  sousCategorie:       z.string().trim().min(2, "required").max(40),
-  dureeTxt:            z.string().trim().max(80).optional().or(z.literal("")),
+  description:          descrip,
+  categoriePrincipale:  z.enum(activiteCategories),
+  sousCategorie:        z.string().trim().min(2, "required").max(40),
+  dureeTxt:             z.string().trim().max(80).optional().or(z.literal("")),
+  dateInscriptionDebut: dateOpt,
+  dateInscriptionFin:   dateOpt,
   lieu,
   zone,
-  prix:                priceOpt,
-  placesMax:           placesMaxOpt,
-  imageUrl:            imageUrlOpt,
+  prix:                 priceOpt,
+  placesMax:            placesMaxOpt,
+  imageUrl:             imageUrlOpt,
 });
 
 export const proposeStaySchema = z.object({

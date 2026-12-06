@@ -5,6 +5,7 @@ import { getHebergementBySlug } from "@/lib/queries/hebergements";
 import { BookingStayForm } from "@/components/forms/BookingStayForm";
 import { Gallery } from "@/components/common/Gallery";
 import { ShareButtons } from "@/components/common/ShareButtons";
+import { SocialLinks } from "@/components/common/SocialLinks";
 import { TagsList } from "@/components/common/TagsList";
 import { ChevronLeft, MapPin, Phone, Mail, Globe, ExternalLink, Wifi, Car, Waves, Utensils, Wind, Coffee, Dumbbell, Sparkles } from "lucide-react";
 import { pickLocalized } from "@/lib/i18n/pick";
@@ -228,6 +229,16 @@ export default async function HebergementDetailPage({ params }: { params: Promis
                 {t("stays.bookNow")}
               </a>
             </div>
+
+            {(stay.instagram || stay.tiktok || stay.facebook) && (
+              <div className="border-t border-[var(--color-outline-variant)] pt-4">
+                <SocialLinks
+                  instagram={stay.instagram}
+                  tiktok={stay.tiktok}
+                  facebook={stay.facebook}
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>

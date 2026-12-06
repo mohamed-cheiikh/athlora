@@ -47,16 +47,20 @@ export function BookingStayForm({ stayId, stayName }: Props) {
         <Field label={t("forms.arrivalDate")} name="dateSouhaitee" type="date" required />
         <Field label={t("forms.departureDate")} name="dateFin" type="date" required />
       </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <Field label={t("forms.birthDate")} name="dateNaissance" type="date" />
+        <Field label={t("forms.birthPlace")} name="lieuNaissance" />
+      </div>
       <div>
         <label className="text-xs font-extrabold uppercase tracking-wider text-[var(--color-on-surface-variant)] block mb-1">
-          {t("forms.numberOfPeople")}
+          {t("forms.numberOfPeopleOptional")}
         </label>
         <input
           type="number"
           name="nbPersonnes"
           min={1}
           max={20}
-          defaultValue={1}
+          placeholder="1"
           className="w-24 px-3 py-2.5 rounded-xl border border-[var(--color-outline-variant)] bg-[var(--color-surface)] text-sm text-[var(--color-on-surface)] focus:outline-none focus:ring-2 focus:ring-[var(--color-secondary)]"
         />
       </div>

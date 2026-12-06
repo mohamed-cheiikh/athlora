@@ -15,6 +15,8 @@
     "admin:create": "tsx --env-file=.env.local scripts/create-admin.ts",
     "gen:hero": "tsx --env-file=.env.local scripts/generate-hero-images.ts",
     "db:clean-test": "tsx --env-file=.env.local scripts/clean-test-data.ts",
+    "pdf:client-ar": "tsx scripts/generate-pdf.ts",
+    "docs:startup": "python scripts/generate-docs.py",
     "test": "playwright test",
     "test:ui": "playwright test --ui"
   },

@@ -145,34 +145,34 @@ export function DashboardOverview({ stats, recentRequests, recentMessages, recen
 
   const kpiCards = [
     {
-      label: "Événements sportifs",
+      label: "Évènements",
       value: stats.totalEvents,
-      subtext: "Compétitions & trails",
+      subtext: "Compétitions & rendez-vous sportifs",
       icon: CalendarDays,
       href: "/admin/evenements",
       iconBg: "bg-blue-500/10 text-blue-600",
       borderAccent: "hover:border-blue-300",
-      tag: "Catalogue",
+      tag: "Évènements",
     },
     {
-      label: "Activités outdoor",
+      label: "Activités",
       value: stats.totalActivities,
       subtext: "Sport & tourisme",
       icon: Compass,
       href: "/admin/activites",
       iconBg: "bg-teal-500/10 text-teal-600",
       borderAccent: "hover:border-teal-300",
-      tag: "Outdoor",
+      tag: "Activités",
     },
     {
       label: "Hébergements",
       value: stats.totalStays,
-      subtext: "Hôtels & auberges",
+      subtext: "Hôtels, auberges & motels",
       icon: Building2,
       href: "/admin/hebergements",
       iconBg: "bg-amber-500/10 text-amber-600",
       borderAccent: "hover:border-amber-300",
-      tag: "Hospitalité",
+      tag: "Hébergements",
     },
     {
       label: "Demandes en attente",
@@ -356,7 +356,7 @@ export function DashboardOverview({ stats, recentRequests, recentMessages, recen
         })}
       </div>
 
-      {/* ── 3. Répartition catalogue + taux de confirmation ───────── */}
+      {/* ── 3. Répartition des contenus + taux de confirmation ───────── */}
       <motion.div
         variants={itemVariants}
         className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-[0_2px_8px_-2px_rgba(10,27,58,0.05)]"
@@ -365,10 +365,10 @@ export function DashboardOverview({ stats, recentRequests, recentMessages, recen
           <div>
             <h3 className="text-sm font-extrabold text-[#0A1B3A] flex items-center gap-2">
               <Activity size={17} className="text-[#FF5E00]" />
-              Répartition du catalogue et performance
+              Répartition des contenus et performance
             </h3>
             <p className="text-xs text-slate-500 font-medium">
-              {totalCatalog} offres actives sur Alger, Oran et Mostaganem, et taux de confirmation
+              {totalCatalog} contenus actifs (évènements, activités, hébergements) à travers l'Algérie, et taux de confirmation
               des demandes clients.
             </p>
           </div>
@@ -523,10 +523,12 @@ export function DashboardOverview({ stats, recentRequests, recentMessages, recen
                                 <Phone size={12} className="text-slate-400" />
                                 <bdi dir="ltr">{req.telephone}</bdi>
                               </span>
-                              <span className="flex items-center gap-1">
-                                <Users size={12} className="text-slate-400" />
-                                {req.nbPersonnes} personne{req.nbPersonnes > 1 ? "s" : ""}
-                              </span>
+                              {req.nbPersonnes != null && (
+                                <span className="flex items-center gap-1">
+                                  <Users size={12} className="text-slate-400" />
+                                  {req.nbPersonnes} personne{req.nbPersonnes > 1 ? "s" : ""}
+                                </span>
+                              )}
                               <span className="flex items-center gap-1">
                                 <CalendarDays size={12} className="text-slate-400" />
                                 {new Date(req.createdAt).toLocaleDateString("fr-DZ")}

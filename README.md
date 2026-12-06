@@ -18,9 +18,10 @@
 ## À propos
 
 **Athlora** est une plateforme qui rassemble en un seul endroit les évènements sportifs,
-les activités outdoor et les hébergements sélectionnés à travers l'Algérie.
-Le projet relie les organisateurs, guides et hébergeurs aux voyageurs
-qui cherchent plus qu'un simple itinéraire — une rencontre réelle avec le terrain.
+les activités & expériences et les hébergements sélectionnés à travers l'Algérie.
+Le projet réunit les personnes, les expériences et les lieux pour permettre à chacun
+de découvrir, d'explorer et de profiter pleinement de tout ce que le pays a à offrir —
+bien au-delà de l'ordinaire.
 
 **V1 — 3 villes** : Alger · Oran · Mostaganem.
 L'espace admin permet d'étendre à n'importe quelle ville ensuite.
