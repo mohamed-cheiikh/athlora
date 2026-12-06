@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import { MapPin, Trophy, Compass, Building2 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -11,8 +11,8 @@ interface CityData {
   labelFr: string;
   labelAr: string;
   labelEn: string;
-  x: number;
-  y: number;
+  lat: number;
+  lng: number;
   evenements: number;
   activites: number;
   hebergements: number;
@@ -29,26 +29,122 @@ interface Props {
   }>;
 }
 
-const CITY_META: Record<string, { labelFr: string; labelAr: string; labelEn: string; x: number; y: number }> = {
-  Alger:      { labelFr: "Alger",      labelAr: "الجزائر",  labelEn: "Algiers",    x: 460, y: 95  },
-  Oran:       { labelFr: "Oran",       labelAr: "وهران",    labelEn: "Oran",       x: 210, y: 130 },
-  Mostaganem: { labelFr: "Mostaganem", labelAr: "مستغانم",  labelEn: "Mostaganem", x: 290, y: 115 },
+const CITY_META: Record<string, { labelFr: string; labelAr: string; labelEn: string; lat: number; lng: number }> = {
+  Alger:      { labelFr: "Alger",      labelAr: "الجزائر",  labelEn: "Algiers",    lat: 36.7538, lng: 3.0588 },
+  Oran:       { labelFr: "Oran",       labelAr: "وهران",    labelEn: "Oran",       lat: 35.6971, lng: -0.6337 },
+  Mostaganem: { labelFr: "Mostaganem", labelAr: "مستغانم",  labelEn: "Mostaganem", lat: 35.9315, lng: 0.0892 },
 };
 
 export function CityMap({ isAr, locale, cities }: Props) {
   const t = useTranslations("home");
+  const mapRef = useRef<HTMLDivElement | null>(null);
+  const mapInstanceRef = useRef<unknown>(null);
   const [active, setActive] = useState<string | null>(null);
+  const [mapReady, setMapReady] = useState(false);
 
   const data: CityData[] = cities.map((c) => ({
     ...c,
     ...CITY_META[c.zone],
   }));
 
-  const activeCity = data.find((c) => c.zone === active);
-
   function pickLabel(c: CityData) {
     return locale === "ar" ? c.labelAr : locale === "en" ? c.labelEn : c.labelFr;
   }
+
+  // Build an orange pin as inline SVG
+  function pinHtml(count: number, pulse = true) {
+    return `
+      <div class="relative flex items-center justify-center" style="width:44px;height:52px;">
+        ${pulse ? '<div class="absolute inset-0 rounded-full bg-[#FF5E00] opacity-30 animate-ping" style="width:44px;height:44px;"></div>' : ''}
+        <svg viewBox="0 0 24 32" width="44" height="52" style="filter:drop-shadow(0 4px 10px rgba(255,94,0,0.4));position:relative;">
+          <path d="M12 0C5.4 0 0 5.4 0 12c0 9 12 20 12 20s12-11 12-20c0-6.6-5.4-12-12-12z" fill="#FF5E00" stroke="white" stroke-width="2"/>
+          <circle cx="12" cy="12" r="5" fill="white"/>
+          <text x="12" y="15" text-anchor="middle" font-size="8" font-weight="900" fill="#0A1B3A">${count}</text>
+        </svg>
+      </div>
+    `;
+  }
+
+  useEffect(() => {
+    if (!mapRef.current || mapInstanceRef.current) return;
+
+    let cancelled = false;
+    (async () => {
+      const L = (await import("leaflet")).default;
+      await import("leaflet/dist/leaflet.css");
+      if (cancelled || !mapRef.current) return;
+
+      // Center the map to show all 3 cities (approximate center + zoom)
+      const center: [number, number] = [36.25, 1.2];
+      const map = L.map(mapRef.current, {
+        center,
+        zoom: 7,
+        scrollWheelZoom: false,
+        zoomControl: true,
+        attributionControl: true,
+      });
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        maxZoom: 18,
+      }).addTo(map);
+
+      data.forEach((city) => {
+        const total = city.evenements + city.activites + city.hebergements;
+        const icon = L.divIcon({
+          html: pinHtml(total),
+          className: "athlora-pin",
+          iconSize: [44, 52],
+          iconAnchor: [22, 52],
+          popupAnchor: [0, -50],
+        });
+        const marker = L.marker([city.lat, city.lng], { icon }).addTo(map);
+
+        const popupHtml = `
+          <div style="min-width:220px;font-family:'Plus Jakarta Sans',sans-serif;">
+            <h3 style="font-size:16px;font-weight:800;color:#0A1B3A;margin:0 0 8px;display:flex;align-items:center;gap:6px;">
+              📍 ${pickLabel(city)}
+            </h3>
+            <p style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#64748b;margin:0 0 10px;">
+              ${total} opportunités
+            </p>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+              <a href="/${locale === 'fr' ? '' : locale + '/'}evenements?zone=${encodeURIComponent(city.zone)}" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;text-decoration:none;">
+                <span style="font-size:18px;font-weight:900;color:#0A1B3A;line-height:1;">${city.evenements}</span>
+                <span style="font-size:9px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#64748b;">Évé.</span>
+              </a>
+              <a href="/${locale === 'fr' ? '' : locale + '/'}activites?zone=${encodeURIComponent(city.zone)}" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;text-decoration:none;">
+                <span style="font-size:18px;font-weight:900;color:#0A1B3A;line-height:1;">${city.activites}</span>
+                <span style="font-size:9px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#64748b;">Act.</span>
+              </a>
+              <a href="/${locale === 'fr' ? '' : locale + '/'}hebergements?zone=${encodeURIComponent(city.zone)}" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;text-decoration:none;">
+                <span style="font-size:18px;font-weight:900;color:#0A1B3A;line-height:1;">${city.hebergements}</span>
+                <span style="font-size:9px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#64748b;">Héb.</span>
+              </a>
+            </div>
+          </div>
+        `;
+        marker.bindPopup(popupHtml);
+        marker.on("mouseover", () => setActive(city.zone));
+        marker.on("mouseout", () => setActive(null));
+        marker.on("click", () => marker.openPopup());
+      });
+
+      mapInstanceRef.current = map;
+      setMapReady(true);
+    })();
+
+    return () => {
+      cancelled = true;
+      if (mapInstanceRef.current) {
+        try {
+          (mapInstanceRef.current as { remove: () => void }).remove();
+        } catch { /* noop */ }
+        mapInstanceRef.current = null;
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <section className="relative py-16 md:py-24 bg-gradient-to-br from-[#F8F9FF] via-white to-[#EFF4FF] overflow-hidden" dir={isAr ? "rtl" : "ltr"}>
@@ -68,100 +164,23 @@ export function CityMap({ isAr, locale, cities }: Props) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-center">
-          {/* Map SVG */}
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-stretch">
+          {/* Real Leaflet map */}
           <div className="lg:col-span-3">
-            <div className="relative aspect-[4/3] bg-gradient-to-br from-[#0A1B3A] via-[#122C5C] to-[#1E3A6F] rounded-3xl shadow-[0_20px_60px_-20px_rgba(10,27,58,0.4)] overflow-hidden border border-slate-800">
-              {/* Decorative grid */}
-              <svg
-                viewBox="0 0 600 450"
-                className="absolute inset-0 w-full h-full"
-                preserveAspectRatio="xMidYMid meet"
-              >
-                <defs>
-                  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
-                  </pattern>
-                  <radialGradient id="pinGlow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stopColor="#FF5E00" stopOpacity="0.5" />
-                    <stop offset="100%" stopColor="#FF5E00" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-                <rect width="600" height="450" fill="url(#grid)" />
-
-                {/* Algeria outline — simplified north coast */}
-                <path
-                  d="M 50 80 Q 130 60 220 85 Q 290 95 360 100 Q 440 90 500 110 Q 560 125 580 170 L 580 340 Q 500 400 400 395 Q 300 385 200 400 Q 100 410 40 360 Z"
-                  fill="rgba(255,255,255,0.08)"
-                  stroke="rgba(255,94,0,0.4)"
-                  strokeWidth="2"
-                  strokeDasharray="4 6"
-                />
-
-                {/* Mediterranean sea label */}
-                <text x="300" y="45" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="11" fontWeight="700" letterSpacing="2">
-                  MER MÉDITERRANÉE
-                </text>
-
-                {/* Country label */}
-                <text x="300" y="250" textAnchor="middle" fill="rgba(255,255,255,0.08)" fontSize="80" fontWeight="900" letterSpacing="8">
-                  ALGÉRIE
-                </text>
-
-                {/* City pins */}
-                {data.map((city) => {
-                  const total = city.evenements + city.activites + city.hebergements;
-                  const isActive = active === city.zone;
-                  return (
-                    <g
-                      key={city.zone}
-                      onMouseEnter={() => setActive(city.zone)}
-                      onMouseLeave={() => setActive(null)}
-                      className="cursor-pointer"
-                    >
-                      {/* Glow ring */}
-                      {isActive && (
-                        <circle cx={city.x} cy={city.y} r="40" fill="url(#pinGlow)" />
-                      )}
-                      {/* Pulse rings */}
-                      <circle cx={city.x} cy={city.y} r="12" fill="#FF5E00" opacity="0.35">
-                        <animate attributeName="r" from="12" to="24" dur="2s" repeatCount="indefinite" />
-                        <animate attributeName="opacity" from="0.35" to="0" dur="2s" repeatCount="indefinite" />
-                      </circle>
-                      {/* Main pin */}
-                      <circle
-                        cx={city.x}
-                        cy={city.y}
-                        r={isActive ? 10 : 8}
-                        fill="#FF5E00"
-                        stroke="white"
-                        strokeWidth="2.5"
-                        style={{ transition: "r 0.2s" }}
-                      />
-                      {/* Label */}
-                      <text
-                        x={city.x}
-                        y={city.y - 18}
-                        textAnchor="middle"
-                        fill="white"
-                        fontSize={isActive ? "14" : "12"}
-                        fontWeight="800"
-                        style={{ transition: "font-size 0.2s" }}
-                      >
-                        {pickLabel(city)}
-                      </text>
-                      {/* Count badge */}
-                      <g transform={`translate(${city.x + 12}, ${city.y - 4})`}>
-                        <rect x="0" y="0" width="28" height="18" rx="9" fill="#FF5E00" />
-                        <text x="14" y="13" textAnchor="middle" fill="white" fontSize="11" fontWeight="800">
-                          {total}
-                        </text>
-                      </g>
-                    </g>
-                  );
-                })}
-              </svg>
+            <div
+              className="relative aspect-[4/3] rounded-3xl shadow-[0_20px_60px_-20px_rgba(10,27,58,0.4)] overflow-hidden border-4 border-white"
+              style={{ background: "#e5e7eb" }}
+            >
+              <div ref={mapRef} className="absolute inset-0 w-full h-full" dir="ltr" />
+              {!mapReady && (
+                <div className="absolute inset-0 flex items-center justify-center bg-slate-100 text-slate-500 text-sm font-semibold">
+                  Chargement de la carte…
+                </div>
+              )}
             </div>
+            <p className="text-[11px] text-slate-500 mt-2 text-center">
+              Carte © OpenStreetMap — données publiques
+            </p>
           </div>
 
           {/* Right panel with city details */}
@@ -237,20 +256,6 @@ export function CityMap({ isAr, locale, cities }: Props) {
           </div>
         </div>
       </div>
-
-      {/* Active city floating label */}
-      <AnimatePresence>
-        {activeCity && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 10 }}
-            className="fixed bottom-6 start-1/2 -translate-x-1/2 bg-[#0A1B3A] text-white px-5 py-3 rounded-full shadow-xl text-sm font-bold pointer-events-none z-50"
-          >
-            📍 {pickLabel(activeCity)} — cliquez pour explorer
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 }
