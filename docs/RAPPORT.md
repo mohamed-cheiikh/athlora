@@ -2,7 +2,7 @@
 
 **Projet :** Plateforme trilingue FR/AR/EN — Tourisme sportif Algérie (Alger · Oran · Mostaganem)
 **Stack :** Next.js 16.4.6 · Neon Postgres · Drizzle ORM · next-intl v4 · Tailwind v4 · Framer Motion · Vercel AI Gateway
-**Dernière mise à jour :** 05/12/2026 (prod en live avec données réelles)
+**Dernière mise à jour :** 06/12/2026 (prod en live avec données réelles + Phase 19)
 
 ---
 
@@ -30,7 +30,8 @@
 | **16** | Sécurité hardening (SESSION_SECRET, URL whitelist, MIME, safeHttpUrl) | ✅ Complété | 100% |
 | **17** | Places disponibles (migration BDD, badges 3 états, widget admin) | ✅ Complété | 100% |
 | **18** | Refonte UI admin — 6 listes (statuts + CRUD) | ✅ Complété | 100% |
-| **Livraison** | Guide admin + Mémo technique | ✅ Complété | 100% |
+| **19** | Partage social + Carte Leaflet 3 villes + Tags + README pro | ✅ Complété | 100% |
+| **Livraison** | Guide admin + Mémo technique + Guide client AR (PDF) | ✅ Complété | 100% |
 | **Prod** | Déploiement + seed + admin + auto-deploy GitHub | ✅ Live | 100% |
 
 ---
@@ -308,13 +309,40 @@ Design "pro" cohérent sur toutes les listes admin, abandon des tableaux pour de
 
 ---
 
-## Prod — État live au 05/12/2026 ✅
+## Phase 19 — Partage social + Carte interactive + Tags + README ✅
+
+### Feature B — Partage social
+- `ShareButtons` : WhatsApp, Facebook, X/Twitter, copie de lien (icônes SVG inline)
+- Intégré sur les 3 pages détail, i18n FR/AR/EN (7 clés)
+
+### Feature C — Carte interactive 3 villes
+- V1 SVG stylisée, V2 refaite avec **Leaflet 1.9.4 + tiles OpenStreetMap** (zéro clé API)
+- Pins personnalisés orange + compteur, animation pulse, popup au clic
+- Query `getCountsByZone` : compte évènements/activités/hébergements par ville
+- Dynamic import pour éviter SSR `window undefined`
+
+### Feature H — Tags
+- Migration `0004` : `tags jsonb` sur les 3 entités (dev + prod)
+- Composant admin `TagsInput` (slug validation, max 10 tags)
+- Composant public `TagsList` → pills cliquables filtrant le catalogue
+- Filtre URL `?tag=X` ajouté aux 3 queries (`sql @> jsonb`)
+
+### README refondu
+- Présentation pro, stack, features, structure — destiné GitHub + soutenance PFE
+
+---
+
+## Prod — État live au 07/12/2026 ✅
 
 - **URL** : https://athlora-livid.vercel.app
 - **BDD prod** : 6 évènements · 8 activités · 6 hébergements · 1 compte admin (Khadidja) · 3 paramètres
+- **Migrations appliquées** : 0000 → 0005 sur les deux branches Neon (dev + prod) ✅
 - **Rotation credentials Neon** : ancien password révoqué, nouveau sur Vercel (Secret, 3 envs)
 - **Auto-deploy branché** : GitHub App installée, `git push origin master` déploie automatiquement (build ~20-30s)
 - **Smoke test** : 15 URLs testées (homepage FR/AR/EN, 3 catalogues, recherche, `/proposer`, contact, admin, robots, sitemap) → toutes 200/307 ✅
+
+### Hotfix 07/12/2026 — migration 0005 oubliée sur prod
+Le commit `2098603` avait ajouté la migration 0005 (dates inscription, réseaux sociaux, DDN/lieu naissance) sans l'appliquer sur Neon prod. Résultat : 500 sur `/admin` et `/evenements` dès que les nouvelles colonnes étaient lues. Résolu en appliquant 0005 sur dev puis prod. Snapshot `drizzle/meta/0005_snapshot.json` committé (était untracked). Voir LOG.md pour le détail.
 
 ---
 

@@ -505,14 +505,106 @@ Phase opérationnelle : la BDD prod était vide, la plateforme n'avait aucun con
 
 ---
 
-## État final [05/12/2026]
+## PHASE 19 — Partage social + Carte interactive + Tags + README ✅ [05-06/12/2026 — Session 8]
+
+Trois features visuelles majeures + README professionnel pour la soutenance.
+
+### Feature B — Partage social (`fa977fa`)
+- Nouveau composant `src/components/common/ShareButtons.tsx`
+- 4 cibles : WhatsApp, Facebook, X/Twitter, copie de lien
+- Icônes SVG inline, animations hover, retour visuel sur copie (2s)
+- Intégré sur les 3 pages détail (`/evenements/[slug]`, `/activites/[slug]`, `/hebergements/[slug]`)
+- i18n FR/AR/EN avec 7 nouvelles clés (share.title, share.whatsapp, share.facebook, share.twitter, share.copyLink, share.copied, share.description)
+
+### Feature C — Carte interactive 3 villes (`fa977fa` → refonte Leaflet `4602da1`)
+- Nouveau composant `src/components/home/CityMap.tsx` entre Hero et About sur l'accueil
+- V1 : carte SVG stylisée Algérie avec 3 pins (Alger, Oran, Mostaganem)
+- **V2 (`4602da1`) : vraie carte Leaflet + tiles OpenStreetMap**
+  - Leaflet 1.9.4, zéro clé API, 100% gratuit
+  - Dynamic import pour éviter `window undefined` au SSR
+  - 3 pins personnalisés SVG inline (goutte orange + compteur)
+  - Animation pulse `ping` autour du pin
+  - Popup Leaflet au clic : 3 mini-cards cliquables (Évé/Act/Héb → catalogue filtré)
+  - Zoom désactivé au scroll (évite de bloquer la page)
+  - Attribution OSM visible
+- Panneau droit avec 3 cartes de ville + mini-cards par entité
+- Nouvelle query `getCountsByZone` dans `src/lib/queries/zones-counts.ts`
+  - Évènements à venir + activités publiées + hébergements publiés par zone
+- Framer Motion pour animations panneau droit
+
+### Feature H — Tags sur les 3 entités (`fa977fa`)
+- Migration `0004_short_darkhawk.sql` : colonnes `tags jsonb` sur `evenements`, `activites`, `hebergements`
+- Appliquée sur Neon dev + Neon prod ✅
+- `src/db/schema.ts` : `tags: jsonb().$type<string[]>().default([])` × 3
+- Nouveau composant admin `TagsInput.tsx` :
+  - Pills editable, validation slug (`a-z0-9_-`, max 10 tags, max 40 chars/tag)
+  - Enter / virgule pour ajouter, X pour retirer
+- Intégré dans les 3 forms admin à côté de Galerie
+- Helper `parseTags` dans les 3 actions admin (whitelist regex serveur)
+- Nouveau composant public `TagsList.tsx` : pills cliquables → filtre catalogue
+- Intégré sur les 3 pages détail à côté de ShareButtons
+- Filtre URL `?tag=X` ajouté aux 3 queries catalogue via `sql @> jsonb`
+- Pages catalogue lisent `sp.tag` et passent aux filtres
+
+### README refondu (`9cb72e6`)
+- Refonte complète `README.md` (266 lignes) : présentation projet, stack, features, structure, screenshots
+- Ton pro, destiné GitHub + soutenance PFE
+
+### Fichiers touchés (29 — hors README)
+- NEW : `src/components/common/ShareButtons.tsx`, `src/components/common/TagsList.tsx`
+- NEW : `src/components/home/CityMap.tsx`
+- NEW : `src/components/admin/TagsInput.tsx`
+- NEW : `src/lib/queries/zones-counts.ts`
+- NEW : `drizzle/0004_short_darkhawk.sql` + snapshot
+- MOD : `src/db/schema.ts` (3 colonnes tags)
+- MOD : les 3 forms admin (`Evenement|Activite|Hebergement Form.tsx`)
+- MOD : les 3 actions admin (`parseTags`)
+- MOD : les 3 queries catalogue (`?tag=`)
+- MOD : les 3 pages détail (ShareButtons + TagsList)
+- MOD : les 3 pages catalogue (lecture `sp.tag`)
+- MOD : `src/app/[locale]/page.tsx` (CityMap intégré)
+- MOD : `messages/{fr,ar,en}.json` (clés share.*)
+
+### Vérifications
+- typecheck 0 erreur ✅
+- lint 0 erreur, 16 warnings préexistants ✅
+- build 0 erreur ✅
+- Commits : `fa977fa` (B+C+H) · `4602da1` (Leaflet) · `9cb72e6` (README)
+
+---
+
+## HOTFIX — Migration 0005 appliquée sur prod [07/12/2026]
+
+### Symptôme
+Page `/admin` et `/evenements` en erreur 500 sur prod (digest `3983633765`). Message runtime Vercel : "This page couldn't load — A server error occurred."
+
+### Diagnostic
+Logs Vercel : `NeonDbError: column "date_naissance" does not exist` sur `demandes_reservations`, et `column "date_inscription_debut" does not exist` sur `evenements`.
+
+Le commit `2098603` a ajouté la migration `drizzle/0005_broad_turbo.sql` (colonnes dates inscription, réseaux sociaux, date/lieu naissance), mais la migration n'avait été appliquée sur aucune branche Neon avant le déploiement.
+
+### Résolution
+- `npm run db:migrate` sur Neon dev (via `.env.local`) → 0005 appliquée.
+- `DATABASE_URL_UNPOOLED=<direct prod URL> npx drizzle-kit migrate` sur Neon prod → 0005 appliquée.
+- Smoke test : `/admin` 307 ✅ · `/admin/login` 200 ✅ · `/evenements` 200 ✅ · `/fr`, `/fr/activites`, `/fr/hebergements` 200 ✅.
+- Logs runtime post-migration : plus aucune erreur BDD.
+
+### Fichiers
+- NEW : `drizzle/meta/0005_snapshot.json` (manquait au commit `2098603`, indispensable pour `db:generate` futur).
+
+### Leçon
+Toujours exécuter `npm run db:migrate` sur **les deux branches Neon** (dev puis prod) avant de pousser un commit contenant une migration.
+
+---
+
+## État final [07/12/2026]
 
 | Zone | Statut |
 |------|--------|
-| **Code** | Phases 0 → 18 ✅ + Livraison ✅ |
+| **Code** | Phases 0 → 19 ✅ + Livraison ✅ |
 | **Prod** | https://athlora-livid.vercel.app · 15 URLs testées 200 ✅ |
-| **BDD prod** | 6 évé + 8 activités + 6 héb + 1 admin + 3 paramètres |
+| **BDD prod** | 6 évé + 8 activités + 6 héb + 1 admin + 3 paramètres + migrations 0000→0005 appliquées |
 | **Auto-deploy** | GitHub → Vercel branché, push = deploy |
 | **Sécurité** | 2 findings critiques + 2 moyens corrigés |
 | **Tests** | Playwright 10/10 ✅ · typecheck ✅ · build ✅ |
-| **Docs** | CLAUDE.md · PLAN.md · GUIDE-ADMIN.md · MEMO-TECHNIQUE.md · HANDOVER.md · LOG.md · RAPPORT.md |
+| **Docs** | CLAUDE.md · PLAN.md · GUIDE-ADMIN.md · MEMO-TECHNIQUE.md · HANDOVER.md · LOG.md · RAPPORT.md · README.md · GUIDE-CLIENT-AR.pdf |
