@@ -81,7 +81,7 @@ export default async function AdminHebergementsPage({
               <div className="relative aspect-video bg-gradient-to-br from-amber-500 to-orange-700 overflow-hidden">
                 {h.image && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={h.image} alt={h.nomFr} className="w-full h-full object-cover" />
+                  <img src={h.image} alt={h.nomFr ?? ""} className="w-full h-full object-cover" />
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                 <div className="absolute top-3 start-3 flex flex-wrap gap-1.5">

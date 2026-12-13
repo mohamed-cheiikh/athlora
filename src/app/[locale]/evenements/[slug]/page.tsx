@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   if (!event) return { title: "Événement introuvable" };
   const t = await getTranslations({ locale, namespace: "seo" });
   const titre = pickLocalized(locale, event.titreFr, event.titreAr, event.titreEn);
-  const description = locale === "ar" && event.descriptionAr ? event.descriptionAr : event.descriptionFr;
+  const description = pickLocalized(locale, event.descriptionFr, event.descriptionAr);
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://athlora.com";
   const frUrl = `${base}/evenements/${slug}`;
   const arUrl = `${base}/ar/evenements/${slug}`;
@@ -275,7 +275,7 @@ export default async function EvenementDetailPage({ params }: { params: Promise<
           ) : regStatus.kind === "comingSoon" ? (
             <ClosedState label={t("common.registrationComingSoon")} />
           ) : isRegistrationOpen ? (
-            <EventRegistrationForm eventId={event.id} eventTitle={event.titreFr} />
+            <EventRegistrationForm eventId={event.id} eventTitle={titre} />
           ) : null}
         </div>
       )}

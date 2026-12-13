@@ -72,8 +72,8 @@ export function EvenementForm({ event, action, submitLabel }: Props) {
 
       {/* FR Content */}
       <Section title="Contenu (Français)">
-        <Field label="Titre FR *" name="titreFr" required defaultValue={event?.titreFr} />
-        <Textarea label="Description FR *" name="descriptionFr" rows={4} required defaultValue={event?.descriptionFr} />
+        <Field label="Titre FR *" name="titreFr" required defaultValue={event?.titreFr ?? ""} />
+        <Textarea label="Description FR *" name="descriptionFr" rows={4} required defaultValue={event?.descriptionFr ?? ""} />
         <Textarea label="Programme FR" name="programmeFr" rows={3} defaultValue={event?.programmeFr ?? ""} />
         <Textarea label="Conditions de participation FR" name="conditionsFr" rows={3} defaultValue={event?.conditionsFr ?? ""} />
       </Section>
@@ -125,7 +125,7 @@ export function EvenementForm({ event, action, submitLabel }: Props) {
               {ZONES.map((z) => <option key={z} value={z}>{z}</option>)}
             </select>
           </div>
-          <Field label="Lieu FR *" name="lieuFr" required defaultValue={event?.lieuFr} />
+          <Field label="Lieu FR *" name="lieuFr" required defaultValue={event?.lieuFr ?? ""} />
           <Field label="الموقع بالعربية" name="lieuAr" dir="rtl" defaultValue={event?.lieuAr ?? ""} />
           <Field label="Lien Google Maps" name="mapsUrl" defaultValue={event?.mapsUrl ?? ""} />
           <Field label="Latitude" name="latitude" type="number" defaultValue={event?.latitude?.toString() ?? ""} />

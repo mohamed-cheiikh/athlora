@@ -66,8 +66,8 @@ export function HebergementForm({ hebergement, action, submitLabel }: Props) {
 
       {/* FR Content */}
       <Section title="Contenu (Français)">
-        <Field label="Nom FR *" name="nomFr" required defaultValue={hebergement?.nomFr} />
-        <Textarea label="Description FR *" name="descriptionFr" rows={4} required defaultValue={hebergement?.descriptionFr} />
+        <Field label="Nom FR *" name="nomFr" required defaultValue={hebergement?.nomFr ?? ""} />
+        <Textarea label="Description FR *" name="descriptionFr" rows={4} required defaultValue={hebergement?.descriptionFr ?? ""} />
         <Field label="Adresse *" name="adresse" required defaultValue={hebergement?.adresse} />
       </Section>
 
@@ -120,7 +120,7 @@ export function HebergementForm({ hebergement, action, submitLabel }: Props) {
               {ZONES.map((z) => <option key={z} value={z}>{z}</option>)}
             </select>
           </div>
-          <Field label="Lieu FR *" name="lieuFr" required defaultValue={hebergement?.lieuFr} />
+          <Field label="Lieu FR *" name="lieuFr" required defaultValue={hebergement?.lieuFr ?? ""} />
           <Field label="الموقع بالعربية" name="lieuAr" dir="rtl" defaultValue={hebergement?.lieuAr ?? ""} />
           <Field label="Lien Google Maps" name="mapsUrl" defaultValue={hebergement?.mapsUrl ?? ""} />
           <Field label="Latitude" name="latitude" type="number" defaultValue={hebergement?.latitude?.toString() ?? ""} />

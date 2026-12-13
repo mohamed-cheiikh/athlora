@@ -46,7 +46,7 @@ interface DashboardStats {
 interface BientotComplet {
   id: number;
   slug: string;
-  titreFr: string;
+  titreFr: string | null;
   dateDebut: Date;
   placesMax: number | null;
   placesPrises: number;

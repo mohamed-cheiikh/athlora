@@ -96,7 +96,7 @@ export default async function AdminEvenementsPage({
               <div className="relative aspect-video bg-gradient-to-br from-[#0A1B3A] to-[#1E3A6F] overflow-hidden">
                 {ev.image && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={ev.image} alt={ev.titreFr} className="w-full h-full object-cover" />
+                  <img src={ev.image} alt={ev.titreFr ?? ""} className="w-full h-full object-cover" />
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                 <div className="absolute top-3 start-3 flex flex-wrap gap-1.5">

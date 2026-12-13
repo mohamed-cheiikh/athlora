@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const stay = await getHebergementBySlug(slug);
   if (!stay) return { title: "Hébergement introuvable" };
   const nom = pickLocalized(locale, stay.nomFr, stay.nomAr, stay.nomEn);
-  const description = locale === "ar" && stay.descriptionAr ? stay.descriptionAr : stay.descriptionFr;
+  const description = pickLocalized(locale, stay.descriptionFr, stay.descriptionAr);
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://athlora.com";
   const frUrl = `${base}/hebergements/${slug}`;
   const arUrl = `${base}/ar/hebergements/${slug}`;
@@ -64,7 +64,7 @@ export default async function HebergementDetailPage({ params }: { params: Promis
   if (!stay) notFound();
 
   const nom         = pickLocalized(locale, stay.nomFr, stay.nomAr, stay.nomEn);
-  const description = locale === "ar" && stay.descriptionAr ? stay.descriptionAr : stay.descriptionFr;
+  const description = pickLocalized(locale, stay.descriptionFr, stay.descriptionAr);
   const gradient = TYPE_GRADIENT[stay.type] ?? TYPE_GRADIENT.hotel;
 
   const mapsUrl = stay.mapsUrl
@@ -249,7 +249,7 @@ export default async function HebergementDetailPage({ params }: { params: Promis
           <div className="w-1 h-6 rounded-full bg-[var(--color-secondary)]" />
           {t("stays.bookNow")}
         </h2>
-        <BookingStayForm stayId={stay.id} stayName={stay.nomFr} />
+        <BookingStayForm stayId={stay.id} stayName={nom} />
       </div>
     </div>
     </>

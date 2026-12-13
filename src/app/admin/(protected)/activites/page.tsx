@@ -81,7 +81,7 @@ export default async function AdminActivitesPage({
               <div className="relative aspect-video bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] overflow-hidden">
                 {act.image && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={act.image} alt={act.titreFr} className="w-full h-full object-cover" />
+                  <img src={act.image} alt={act.titreFr ?? ""} className="w-full h-full object-cover" />
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                 <div className="absolute top-3 start-3 flex flex-wrap gap-1.5">

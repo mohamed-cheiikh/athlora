@@ -61,8 +61,8 @@ export function ActiviteForm({ activite, action, submitLabel }: Props) {
 
       {/* FR Content */}
       <Section title="Contenu (Français)">
-        <Field label="Titre FR *" name="titreFr" required defaultValue={activite?.titreFr} />
-        <Textarea label="Description FR *" name="descriptionFr" rows={4} required defaultValue={activite?.descriptionFr} />
+        <Field label="Titre FR *" name="titreFr" required defaultValue={activite?.titreFr ?? ""} />
+        <Textarea label="Description FR *" name="descriptionFr" rows={4} required defaultValue={activite?.descriptionFr ?? ""} />
         <Field label="Durée FR" name="dureeFr" defaultValue={activite?.dureeFr ?? ""} />
         <Textarea label="Équipement nécessaire FR" name="equipementFr" rows={2} defaultValue={activite?.equipementFr ?? ""} />
       </Section>
@@ -122,7 +122,7 @@ export function ActiviteForm({ activite, action, submitLabel }: Props) {
               {ZONES.map((z) => <option key={z} value={z}>{z}</option>)}
             </select>
           </div>
-          <Field label="Lieu FR *" name="lieuFr" required defaultValue={activite?.lieuFr} />
+          <Field label="Lieu FR *" name="lieuFr" required defaultValue={activite?.lieuFr ?? ""} />
           <Field label="الموقع بالعربية" name="lieuAr" dir="rtl" defaultValue={activite?.lieuAr ?? ""} />
           <Field label="Lien Google Maps" name="mapsUrl" defaultValue={activite?.mapsUrl ?? ""} />
           <Field label="Latitude" name="latitude" type="number" defaultValue={activite?.latitude?.toString() ?? ""} />

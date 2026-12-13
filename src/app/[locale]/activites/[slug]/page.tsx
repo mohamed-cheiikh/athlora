@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const activity = await getActiviteBySlug(slug);
   if (!activity) return { title: "Activité introuvable" };
   const titre = pickLocalized(locale, activity.titreFr, activity.titreAr, activity.titreEn);
-  const description = locale === "ar" && activity.descriptionAr ? activity.descriptionAr : activity.descriptionFr;
+  const description = pickLocalized(locale, activity.descriptionFr, activity.descriptionAr);
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://athlora.com";
   const frUrl = `${base}/activites/${slug}`;
   const arUrl = `${base}/ar/activites/${slug}`;
@@ -52,7 +52,7 @@ export default async function ActiviteDetailPage({ params }: { params: Promise<{
   if (!activity) notFound();
 
   const titre       = pickLocalized(locale, activity.titreFr, activity.titreAr, activity.titreEn);
-  const description = locale === "ar" && activity.descriptionAr ? activity.descriptionAr : activity.descriptionFr;
+  const description = pickLocalized(locale, activity.descriptionFr, activity.descriptionAr);
   const duree       = locale === "ar" && activity.dureeAr       ? activity.dureeAr       : (activity.dureeFr ?? null);
   const equipement  = locale === "ar" && activity.equipementAr  ? activity.equipementAr  : (activity.equipementFr ?? null);
   const lieu        = locale === "ar" && activity.lieuAr        ? activity.lieuAr        : activity.lieuFr;
@@ -252,7 +252,7 @@ export default async function ActiviteDetailPage({ params }: { params: Promise<{
         ) : regStatus.kind === "comingSoon" ? (
           <ClosedState label={t("common.registrationComingSoon")} />
         ) : isBookingOpen ? (
-          <BookingActivityForm activityId={activity.id} activityTitle={activity.titreFr} />
+          <BookingActivityForm activityId={activity.id} activityTitle={titre} />
         ) : null}
       </div>
 
