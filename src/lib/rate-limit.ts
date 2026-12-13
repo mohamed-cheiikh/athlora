@@ -3,7 +3,7 @@ import { rateLimits } from "@/db/schema";
 import { eq, sql } from "drizzle-orm";
 
 const WINDOW_MS  = 10 * 60 * 1000;
-const MAX_HITS   = 3;
+const MAX_HITS   = 20;
 
 export async function checkRateLimit(key: string): Promise<boolean> {
   const now = new Date();
