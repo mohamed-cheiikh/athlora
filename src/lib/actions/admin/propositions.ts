@@ -59,19 +59,27 @@ export async function approvePropositionAction(id: number): Promise<void> {
   const data = proposition.data as AnyRecord;
   const now = new Date();
   const adminId = Number(session.sub);
+  const locale = proposition.locale;
+  const isFr = locale === "fr";
+  const isAr = locale === "ar";
 
   const image = s(data, "imageUrl");
 
   if (proposition.type === "evenement") {
     const titre = s(data, "titre") ?? "evenement";
+    const description = s(data, "description") ?? "";
+    const lieu = s(data, "lieu") ?? "";
     const insert: EvenementInsert = {
       slug: `${slugify(titre)}-${Date.now()}`,
-      titreFr: titre,
-      descriptionFr: s(data, "description") ?? "",
+      titreFr: isFr ? titre : null,
+      titreAr: isAr ? titre : null,
+      descriptionFr: isFr ? description : null,
+      descriptionAr: isAr ? description : null,
       sportType: (s(data, "sportType") ?? "autre") as EvenementInsert["sportType"],
       niveau: (s(data, "niveau") ?? null) as EvenementInsert["niveau"],
       dateDebut: new Date(s(data, "dateDebut") ?? now.toISOString()),
-      lieuFr: s(data, "lieu") ?? "",
+      lieuFr: isFr ? lieu : null,
+      lieuAr: isAr ? lieu : null,
       zone: s(data, "zone") ?? "",
       prix: n(data, "prix"),
       image,
@@ -80,14 +88,21 @@ export async function approvePropositionAction(id: number): Promise<void> {
     await db.insert(evenements).values(insert);
   } else if (proposition.type === "activite") {
     const titre = s(data, "titre") ?? "activite";
+    const description = s(data, "description") ?? "";
+    const duree = s(data, "dureeTxt");
+    const lieu = s(data, "lieu") ?? "";
     const insert: ActiviteInsert = {
       slug: `${slugify(titre)}-${Date.now()}`,
-      titreFr: titre,
-      descriptionFr: s(data, "description") ?? "",
+      titreFr: isFr ? titre : null,
+      titreAr: isAr ? titre : null,
+      descriptionFr: isFr ? description : null,
+      descriptionAr: isAr ? description : null,
       categoriePrincipale: (s(data, "categoriePrincipale") ?? "sport") as ActiviteInsert["categoriePrincipale"],
       sousCategorie: s(data, "sousCategorie") ?? "autre",
-      dureeFr: s(data, "dureeTxt"),
-      lieuFr: s(data, "lieu") ?? "",
+      dureeFr: isFr ? duree : null,
+      dureeAr: isAr ? duree : null,
+      lieuFr: isFr ? lieu : null,
+      lieuAr: isAr ? lieu : null,
       zone: s(data, "zone") ?? "",
       prix: n(data, "prix"),
       image,
@@ -96,14 +111,19 @@ export async function approvePropositionAction(id: number): Promise<void> {
     await db.insert(activites).values(insert);
   } else if (proposition.type === "hebergement") {
     const nom = s(data, "nom") ?? "hebergement";
+    const description = s(data, "description") ?? "";
+    const adresse = s(data, "adresse") ?? "";
     const insert: HebergementInsert = {
       slug: `${slugify(nom)}-${Date.now()}`,
       type: (s(data, "typeHebergement") ?? "hotel") as HebergementInsert["type"],
-      nomFr: nom,
-      descriptionFr: s(data, "description") ?? "",
-      adresse: s(data, "adresse") ?? "",
+      nomFr: isFr ? nom : null,
+      nomAr: isAr ? nom : null,
+      descriptionFr: isFr ? description : null,
+      descriptionAr: isAr ? description : null,
+      adresse,
       zone: s(data, "zone") ?? "",
-      lieuFr: s(data, "adresse") ?? "",
+      lieuFr: isFr ? adresse : null,
+      lieuAr: isAr ? adresse : null,
       tarifIndicatif: n(data, "tarifIndicatif"),
       image,
       publie: false,
