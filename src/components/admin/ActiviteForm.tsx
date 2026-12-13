@@ -1,13 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import type { Activite } from "@/db/schema";
 import { Loader2 } from "lucide-react";
 import { GalerieInput } from "./GalerieInput";
 import { TagsInput } from "./TagsInput";
+import { ContentLocalePicker } from "./ContentLocalePicker";
 
 type Action = (prevState: unknown, formData: FormData) => Promise<unknown>;
+type ContentLocale = "fr" | "ar";
 
 const CATEGORIES = ["sport", "tourisme"] as const;
 const ZONES = ["Alger", "Oran", "Mostaganem"] as const;
@@ -16,10 +18,28 @@ interface Props {
   activite?: Activite;
   action: Action;
   submitLabel: string;
+  defaultContentLocale: ContentLocale;
 }
 
-export function ActiviteForm({ activite, action, submitLabel }: Props) {
+function resolveInitialLocale(a: Activite | undefined, fallback: ContentLocale): ContentLocale {
+  if (!a) return fallback;
+  if (a.titreAr && !a.titreFr) return "ar";
+  if (a.titreFr) return "fr";
+  return fallback;
+}
+
+export function ActiviteForm({ activite, action, submitLabel, defaultContentLocale }: Props) {
   const [, formAction, isPending] = useActionState(action, null);
+  const initial = resolveInitialLocale(activite, defaultContentLocale);
+  const [contentLocale, setContentLocale] = useState<ContentLocale>(initial);
+  const isAr = contentLocale === "ar";
+  const dir = isAr ? "rtl" : "ltr";
+
+  const titre = isAr ? (activite?.titreAr ?? "") : (activite?.titreFr ?? "");
+  const description = isAr ? (activite?.descriptionAr ?? "") : (activite?.descriptionFr ?? "");
+  const duree = isAr ? (activite?.dureeAr ?? "") : (activite?.dureeFr ?? "");
+  const equipement = isAr ? (activite?.equipementAr ?? "") : (activite?.equipementFr ?? "");
+  const lieu = isAr ? (activite?.lieuAr ?? "") : (activite?.lieuFr ?? "");
 
   const dateInscriptionDebut = activite?.dateInscriptionDebut
     ? new Date(activite.dateInscriptionDebut).toISOString().slice(0, 16)
@@ -59,25 +79,49 @@ export function ActiviteForm({ activite, action, submitLabel }: Props) {
         </div>
       </Section>
 
-      {/* FR Content */}
-      <Section title="Contenu (Français)">
-        <Field label="Titre FR *" name="titreFr" required defaultValue={activite?.titreFr ?? ""} />
-        <Textarea label="Description FR *" name="descriptionFr" rows={4} required defaultValue={activite?.descriptionFr ?? ""} />
-        <Field label="Durée FR" name="dureeFr" defaultValue={activite?.dureeFr ?? ""} />
-        <Textarea label="Équipement nécessaire FR" name="equipementFr" rows={2} defaultValue={activite?.equipementFr ?? ""} />
-      </Section>
-
-      {/* AR Content */}
-      <Section title="المحتوى (عربي)">
-        <Field label="العنوان بالعربية" name="titreAr" dir="rtl" defaultValue={activite?.titreAr ?? ""} />
-        <Textarea label="الوصف بالعربية" name="descriptionAr" rows={4} dir="rtl" defaultValue={activite?.descriptionAr ?? ""} />
-        <Field label="المدة بالعربية" name="dureeAr" dir="rtl" defaultValue={activite?.dureeAr ?? ""} />
-        <Textarea label="المعدات المطلوبة بالعربية" name="equipementAr" rows={2} dir="rtl" defaultValue={activite?.equipementAr ?? ""} />
-      </Section>
-
-      {/* EN Content */}
-      <Section title="English content">
-        <Field label="Title EN" name="titreEn" defaultValue={activite?.titreEn ?? ""} />
+      {/* Contenu monolingue */}
+      <Section title="Contenu">
+        <ContentLocalePicker
+          defaultValue={contentLocale}
+          label="Langue du contenu"
+          onChange={setContentLocale}
+        />
+        <Field
+          key={`titre-${contentLocale}`}
+          label="Titre *"
+          name="titre"
+          required
+          defaultValue={titre}
+          dir={dir}
+          contentField
+        />
+        <Textarea
+          key={`description-${contentLocale}`}
+          label="Description *"
+          name="description"
+          rows={4}
+          required
+          defaultValue={description}
+          dir={dir}
+          contentField
+        />
+        <Field
+          key={`duree-${contentLocale}`}
+          label="Durée"
+          name="duree"
+          defaultValue={duree}
+          dir={dir}
+          contentField
+        />
+        <Textarea
+          key={`equipement-${contentLocale}`}
+          label="Équipement nécessaire"
+          name="equipement"
+          rows={2}
+          defaultValue={equipement}
+          dir={dir}
+          contentField
+        />
       </Section>
 
       {/* Dates inscription */}
@@ -122,8 +166,15 @@ export function ActiviteForm({ activite, action, submitLabel }: Props) {
               {ZONES.map((z) => <option key={z} value={z}>{z}</option>)}
             </select>
           </div>
-          <Field label="Lieu FR *" name="lieuFr" required defaultValue={activite?.lieuFr ?? ""} />
-          <Field label="الموقع بالعربية" name="lieuAr" dir="rtl" defaultValue={activite?.lieuAr ?? ""} />
+          <Field
+            key={`lieu-${contentLocale}`}
+            label="Lieu *"
+            name="lieu"
+            required
+            defaultValue={lieu}
+            dir={dir}
+            contentField
+          />
           <Field label="Lien Google Maps" name="mapsUrl" defaultValue={activite?.mapsUrl ?? ""} />
           <Field label="Latitude" name="latitude" type="number" defaultValue={activite?.latitude?.toString() ?? ""} />
           <Field label="Longitude" name="longitude" type="number" defaultValue={activite?.longitude?.toString() ?? ""} />
@@ -133,6 +184,7 @@ export function ActiviteForm({ activite, action, submitLabel }: Props) {
       {/* Image */}
       <Section title="Image principale">
         {activite?.image && (
+          // eslint-disable-next-line @next/next/no-img-element
           <img src={activite.image} alt="Image actuelle" className="h-32 object-cover rounded-xl mb-3" />
         )}
         <input
@@ -185,9 +237,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function Field({
-  label, name, type = "text", required = false, defaultValue = "", dir,
+  label, name, type = "text", required = false, defaultValue = "", dir, contentField,
 }: {
-  label: string; name: string; type?: string; required?: boolean; defaultValue?: string; dir?: string;
+  label: string; name: string; type?: string; required?: boolean; defaultValue?: string; dir?: string; contentField?: boolean;
 }) {
   return (
     <div>
@@ -200,6 +252,7 @@ function Field({
         required={required}
         defaultValue={defaultValue}
         dir={dir}
+        data-content-field={contentField ? "1" : undefined}
         className="w-full px-4 py-2.5 rounded-xl border border-[var(--color-outline-variant)] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-secondary)]"
       />
     </div>
@@ -207,9 +260,9 @@ function Field({
 }
 
 function Textarea({
-  label, name, rows = 3, required = false, defaultValue = "", dir,
+  label, name, rows = 3, required = false, defaultValue = "", dir, contentField,
 }: {
-  label: string; name: string; rows?: number; required?: boolean; defaultValue?: string; dir?: string;
+  label: string; name: string; rows?: number; required?: boolean; defaultValue?: string; dir?: string; contentField?: boolean;
 }) {
   return (
     <div>
@@ -222,6 +275,7 @@ function Textarea({
         required={required}
         defaultValue={defaultValue}
         dir={dir}
+        data-content-field={contentField ? "1" : undefined}
         className="w-full px-4 py-2.5 rounded-xl border border-[var(--color-outline-variant)] bg-white text-sm resize-y focus:outline-none focus:ring-2 focus:ring-[var(--color-secondary)]"
       />
     </div>

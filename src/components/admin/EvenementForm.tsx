@@ -1,13 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import type { Evenement } from "@/db/schema";
 import { Loader2 } from "lucide-react";
 import { GalerieInput } from "./GalerieInput";
 import { TagsInput } from "./TagsInput";
+import { ContentLocalePicker } from "./ContentLocalePicker";
 
 type Action = (prevState: unknown, formData: FormData) => Promise<unknown>;
+type ContentLocale = "fr" | "ar";
 
 const SPORT_TYPES = ["course", "randonnee", "cyclisme", "natation", "trail", "autre"] as const;
 const NIVEAUX = ["debutant", "intermediaire", "confirme", "expert"] as const;
@@ -17,17 +19,32 @@ interface Props {
   event?: Evenement;
   action: Action;
   submitLabel: string;
+  defaultContentLocale: ContentLocale;
 }
 
-export function EvenementForm({ event, action, submitLabel }: Props) {
-  const [, formAction, isPending] = useActionState(action, null);
+function resolveInitialLocale(event: Evenement | undefined, fallback: ContentLocale): ContentLocale {
+  if (!event) return fallback;
+  if (event.titreAr && !event.titreFr) return "ar";
+  if (event.titreFr) return "fr";
+  return fallback;
+}
 
-  const dateDebut = event?.dateDebut
-    ? new Date(event.dateDebut).toISOString().slice(0, 16)
-    : "";
-  const dateFin = event?.dateFin
-    ? new Date(event.dateFin).toISOString().slice(0, 16)
-    : "";
+export function EvenementForm({ event, action, submitLabel, defaultContentLocale }: Props) {
+  const [, formAction, isPending] = useActionState(action, null);
+  const initial = resolveInitialLocale(event, defaultContentLocale);
+  const [contentLocale, setContentLocale] = useState<ContentLocale>(initial);
+
+  const isAr = contentLocale === "ar";
+  const dir = isAr ? "rtl" : "ltr";
+
+  const titre = isAr ? (event?.titreAr ?? "") : (event?.titreFr ?? "");
+  const description = isAr ? (event?.descriptionAr ?? "") : (event?.descriptionFr ?? "");
+  const programme = isAr ? (event?.programmeAr ?? "") : (event?.programmeFr ?? "");
+  const conditions = isAr ? (event?.conditionsAr ?? "") : (event?.conditionsFr ?? "");
+  const lieu = isAr ? (event?.lieuAr ?? "") : (event?.lieuFr ?? "");
+
+  const dateDebut = event?.dateDebut ? new Date(event.dateDebut).toISOString().slice(0, 16) : "";
+  const dateFin = event?.dateFin ? new Date(event.dateFin).toISOString().slice(0, 16) : "";
   const dateInscriptionDebut = event?.dateInscriptionDebut
     ? new Date(event.dateInscriptionDebut).toISOString().slice(0, 16)
     : "";
@@ -37,7 +54,6 @@ export function EvenementForm({ event, action, submitLabel }: Props) {
 
   return (
     <form action={formAction} encType="multipart/form-data" className="flex flex-col gap-6">
-      {/* Hidden existing image */}
       {event?.image && <input type="hidden" name="imageExistante" value={event.image} />}
 
       {/* Identification */}
@@ -70,25 +86,50 @@ export function EvenementForm({ event, action, submitLabel }: Props) {
         </div>
       </Section>
 
-      {/* FR Content */}
-      <Section title="Contenu (Français)">
-        <Field label="Titre FR *" name="titreFr" required defaultValue={event?.titreFr ?? ""} />
-        <Textarea label="Description FR *" name="descriptionFr" rows={4} required defaultValue={event?.descriptionFr ?? ""} />
-        <Textarea label="Programme FR" name="programmeFr" rows={3} defaultValue={event?.programmeFr ?? ""} />
-        <Textarea label="Conditions de participation FR" name="conditionsFr" rows={3} defaultValue={event?.conditionsFr ?? ""} />
-      </Section>
-
-      {/* AR Content */}
-      <Section title="المحتوى (عربي)">
-        <Field label="العنوان بالعربية" name="titreAr" dir="rtl" defaultValue={event?.titreAr ?? ""} />
-        <Textarea label="الوصف بالعربية" name="descriptionAr" rows={4} dir="rtl" defaultValue={event?.descriptionAr ?? ""} />
-        <Textarea label="البرنامج بالعربية" name="programmeAr" rows={3} dir="rtl" defaultValue={event?.programmeAr ?? ""} />
-        <Textarea label="شروط المشاركة بالعربية" name="conditionsAr" rows={3} dir="rtl" defaultValue={event?.conditionsAr ?? ""} />
-      </Section>
-
-      {/* EN Content */}
-      <Section title="English content">
-        <Field label="Title EN" name="titreEn" defaultValue={event?.titreEn ?? ""} />
+      {/* Contenu monolingue */}
+      <Section title="Contenu">
+        <ContentLocalePicker
+          defaultValue={contentLocale}
+          label="Langue du contenu"
+          onChange={setContentLocale}
+        />
+        <Field
+          key={`titre-${contentLocale}`}
+          label="Titre *"
+          name="titre"
+          required
+          defaultValue={titre}
+          dir={dir}
+          contentField
+        />
+        <Textarea
+          key={`description-${contentLocale}`}
+          label="Description *"
+          name="description"
+          rows={4}
+          required
+          defaultValue={description}
+          dir={dir}
+          contentField
+        />
+        <Textarea
+          key={`programme-${contentLocale}`}
+          label="Programme"
+          name="programme"
+          rows={3}
+          defaultValue={programme}
+          dir={dir}
+          contentField
+        />
+        <Textarea
+          key={`conditions-${contentLocale}`}
+          label="Conditions de participation"
+          name="conditions"
+          rows={3}
+          defaultValue={conditions}
+          dir={dir}
+          contentField
+        />
       </Section>
 
       {/* Dates & Places */}
@@ -125,8 +166,15 @@ export function EvenementForm({ event, action, submitLabel }: Props) {
               {ZONES.map((z) => <option key={z} value={z}>{z}</option>)}
             </select>
           </div>
-          <Field label="Lieu FR *" name="lieuFr" required defaultValue={event?.lieuFr ?? ""} />
-          <Field label="الموقع بالعربية" name="lieuAr" dir="rtl" defaultValue={event?.lieuAr ?? ""} />
+          <Field
+            key={`lieu-${contentLocale}`}
+            label="Lieu *"
+            name="lieu"
+            required
+            defaultValue={lieu}
+            dir={dir}
+            contentField
+          />
           <Field label="Lien Google Maps" name="mapsUrl" defaultValue={event?.mapsUrl ?? ""} />
           <Field label="Latitude" name="latitude" type="number" defaultValue={event?.latitude?.toString() ?? ""} />
           <Field label="Longitude" name="longitude" type="number" defaultValue={event?.longitude?.toString() ?? ""} />
@@ -136,6 +184,7 @@ export function EvenementForm({ event, action, submitLabel }: Props) {
       {/* Image */}
       <Section title="Image principale">
         {event?.image && (
+          // eslint-disable-next-line @next/next/no-img-element
           <img src={event.image} alt="Image actuelle" className="h-32 object-cover rounded-xl mb-3" />
         )}
         <input
@@ -184,8 +233,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Field({ label, name, type = "text", required = false, defaultValue = "", dir }: {
-  label: string; name: string; type?: string; required?: boolean; defaultValue?: string; dir?: string;
+function Field({ label, name, type = "text", required = false, defaultValue = "", dir, contentField }: {
+  label: string; name: string; type?: string; required?: boolean; defaultValue?: string; dir?: string; contentField?: boolean;
 }) {
   return (
     <div>
@@ -198,14 +247,15 @@ function Field({ label, name, type = "text", required = false, defaultValue = ""
         required={required}
         defaultValue={defaultValue}
         dir={dir}
+        data-content-field={contentField ? "1" : undefined}
         className="w-full px-4 py-2.5 rounded-xl border border-[var(--color-outline-variant)] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-secondary)]"
       />
     </div>
   );
 }
 
-function Textarea({ label, name, rows = 3, required = false, defaultValue = "", dir }: {
-  label: string; name: string; rows?: number; required?: boolean; defaultValue?: string; dir?: string;
+function Textarea({ label, name, rows = 3, required = false, defaultValue = "", dir, contentField }: {
+  label: string; name: string; rows?: number; required?: boolean; defaultValue?: string; dir?: string; contentField?: boolean;
 }) {
   return (
     <div>
@@ -218,6 +268,7 @@ function Textarea({ label, name, rows = 3, required = false, defaultValue = "", 
         required={required}
         defaultValue={defaultValue}
         dir={dir}
+        data-content-field={contentField ? "1" : undefined}
         className="w-full px-4 py-2.5 rounded-xl border border-[var(--color-outline-variant)] bg-white text-sm resize-y focus:outline-none focus:ring-2 focus:ring-[var(--color-secondary)]"
       />
     </div>

@@ -1,13 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import type { Hebergement } from "@/db/schema";
 import { Loader2 } from "lucide-react";
 import { GalerieInput } from "./GalerieInput";
 import { TagsInput } from "./TagsInput";
+import { ContentLocalePicker } from "./ContentLocalePicker";
 
 type Action = (prevState: unknown, formData: FormData) => Promise<unknown>;
+type ContentLocale = "fr" | "ar";
 
 const TYPES = ["hotel", "auberge", "motel"] as const;
 const ZONES = ["Alger", "Oran", "Mostaganem"] as const;
@@ -27,10 +29,26 @@ interface Props {
   hebergement?: Hebergement;
   action: Action;
   submitLabel: string;
+  defaultContentLocale: ContentLocale;
 }
 
-export function HebergementForm({ hebergement, action, submitLabel }: Props) {
+function resolveInitialLocale(h: Hebergement | undefined, fallback: ContentLocale): ContentLocale {
+  if (!h) return fallback;
+  if (h.nomAr && !h.nomFr) return "ar";
+  if (h.nomFr) return "fr";
+  return fallback;
+}
+
+export function HebergementForm({ hebergement, action, submitLabel, defaultContentLocale }: Props) {
   const [, formAction, isPending] = useActionState(action, null);
+  const initial = resolveInitialLocale(hebergement, defaultContentLocale);
+  const [contentLocale, setContentLocale] = useState<ContentLocale>(initial);
+  const isAr = contentLocale === "ar";
+  const dir = isAr ? "rtl" : "ltr";
+
+  const nom = isAr ? (hebergement?.nomAr ?? "") : (hebergement?.nomFr ?? "");
+  const description = isAr ? (hebergement?.descriptionAr ?? "") : (hebergement?.descriptionFr ?? "");
+  const lieu = isAr ? (hebergement?.lieuAr ?? "") : (hebergement?.lieuFr ?? "");
 
   return (
     <form action={formAction} encType="multipart/form-data" className="flex flex-col gap-6">
@@ -64,22 +82,33 @@ export function HebergementForm({ hebergement, action, submitLabel }: Props) {
         </div>
       </Section>
 
-      {/* FR Content */}
-      <Section title="Contenu (Français)">
-        <Field label="Nom FR *" name="nomFr" required defaultValue={hebergement?.nomFr ?? ""} />
-        <Textarea label="Description FR *" name="descriptionFr" rows={4} required defaultValue={hebergement?.descriptionFr ?? ""} />
+      {/* Contenu monolingue */}
+      <Section title="Contenu">
+        <ContentLocalePicker
+          defaultValue={contentLocale}
+          label="Langue du contenu"
+          onChange={setContentLocale}
+        />
+        <Field
+          key={`nom-${contentLocale}`}
+          label="Nom *"
+          name="nom"
+          required
+          defaultValue={nom}
+          dir={dir}
+          contentField
+        />
+        <Textarea
+          key={`description-${contentLocale}`}
+          label="Description *"
+          name="description"
+          rows={4}
+          required
+          defaultValue={description}
+          dir={dir}
+          contentField
+        />
         <Field label="Adresse *" name="adresse" required defaultValue={hebergement?.adresse} />
-      </Section>
-
-      {/* AR Content */}
-      <Section title="المحتوى (عربي)">
-        <Field label="الاسم بالعربية" name="nomAr" dir="rtl" defaultValue={hebergement?.nomAr ?? ""} />
-        <Textarea label="الوصف بالعربية" name="descriptionAr" rows={4} dir="rtl" defaultValue={hebergement?.descriptionAr ?? ""} />
-      </Section>
-
-      {/* EN Content */}
-      <Section title="English content">
-        <Field label="Name EN" name="nomEn" defaultValue={hebergement?.nomEn ?? ""} />
       </Section>
 
       {/* Commodités */}
@@ -120,8 +149,15 @@ export function HebergementForm({ hebergement, action, submitLabel }: Props) {
               {ZONES.map((z) => <option key={z} value={z}>{z}</option>)}
             </select>
           </div>
-          <Field label="Lieu FR *" name="lieuFr" required defaultValue={hebergement?.lieuFr ?? ""} />
-          <Field label="الموقع بالعربية" name="lieuAr" dir="rtl" defaultValue={hebergement?.lieuAr ?? ""} />
+          <Field
+            key={`lieu-${contentLocale}`}
+            label="Lieu *"
+            name="lieu"
+            required
+            defaultValue={lieu}
+            dir={dir}
+            contentField
+          />
           <Field label="Lien Google Maps" name="mapsUrl" defaultValue={hebergement?.mapsUrl ?? ""} />
           <Field label="Latitude" name="latitude" type="number" defaultValue={hebergement?.latitude?.toString() ?? ""} />
           <Field label="Longitude" name="longitude" type="number" defaultValue={hebergement?.longitude?.toString() ?? ""} />
@@ -131,6 +167,7 @@ export function HebergementForm({ hebergement, action, submitLabel }: Props) {
       {/* Image */}
       <Section title="Image principale">
         {hebergement?.image && (
+          // eslint-disable-next-line @next/next/no-img-element
           <img src={hebergement.image} alt="Image actuelle" className="h-32 object-cover rounded-xl mb-3" />
         )}
         <input
@@ -183,9 +220,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function Field({
-  label, name, type = "text", required = false, defaultValue = "", dir,
+  label, name, type = "text", required = false, defaultValue = "", dir, contentField,
 }: {
-  label: string; name: string; type?: string; required?: boolean; defaultValue?: string; dir?: string;
+  label: string; name: string; type?: string; required?: boolean; defaultValue?: string; dir?: string; contentField?: boolean;
 }) {
   return (
     <div>
@@ -198,6 +235,7 @@ function Field({
         required={required}
         defaultValue={defaultValue}
         dir={dir}
+        data-content-field={contentField ? "1" : undefined}
         className="w-full px-4 py-2.5 rounded-xl border border-[var(--color-outline-variant)] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-secondary)]"
       />
     </div>
@@ -205,9 +243,9 @@ function Field({
 }
 
 function Textarea({
-  label, name, rows = 3, required = false, defaultValue = "", dir,
+  label, name, rows = 3, required = false, defaultValue = "", dir, contentField,
 }: {
-  label: string; name: string; rows?: number; required?: boolean; defaultValue?: string; dir?: string;
+  label: string; name: string; rows?: number; required?: boolean; defaultValue?: string; dir?: string; contentField?: boolean;
 }) {
   return (
     <div>
@@ -220,6 +258,7 @@ function Textarea({
         required={required}
         defaultValue={defaultValue}
         dir={dir}
+        data-content-field={contentField ? "1" : undefined}
         className="w-full px-4 py-2.5 rounded-xl border border-[var(--color-outline-variant)] bg-white text-sm resize-y focus:outline-none focus:ring-2 focus:ring-[var(--color-secondary)]"
       />
     </div>
