@@ -4,6 +4,21 @@
 
 ---
 
+## PHASE 20 — Admin monolingue + i18n dashboard ✅ [13/12/2026]
+
+- Rate-limit anti-spam relevé de 3 à 20 requêtes / 10 min (plus de blocage après 6 propositions/réservations).
+- Migration DB `0006_solid_skaar.sql` : colonnes FR (`titreFr`, `descriptionFr`, `nomFr`, `lieuFr`) passées à nullable sur `evenements`, `activites`, `hebergements`. Données bilingues existantes intactes.
+- `pickLocalized` : fallback bidirectionnel (FR ↔ AR ↔ EN) + nouveau helper `resolveTextLocale` pour calculer la langue réelle du texte affiché.
+- Dashboard admin : cookie `admin_locale` (FR/AR/EN), `getAdminLocale()` serveur, `setAdminLocaleAction`, sélecteur `LocaleSwitcher` dans le sidebar. Layout admin wrappé en `<div lang dir>`.
+- Formulaires admin monolingues (Evenement / Activite / Hebergement) : plus de blocs FR+AR+EN, un seul set de champs (`titre`, `description`, `lieu`, `nom`, `duree`, `equipement`) + `<ContentLocalePicker>` FR/AR. Confirmation avant switch si saisie en cours.
+- Server actions correspondantes écrivent dans `_fr` ou `_ar` selon `contentLocale`. `titreEn`/`nomEn` passent à `null` systématiquement (EN n'est que UI).
+- Listes admin : nouveau badge `FR`/`AR` par ligne + titre avec `lang`/`dir` correct.
+- Pages publiques détail (évènements, activités, hébergements) : `lang`/`dir` corrects sur titre + description quand le contenu vient d'une langue différente de la locale demandée.
+- Fix d'un bug : `approvePropositionAction` écrivait toutes les propositions dans `_fr`. Il respecte désormais `proposition.locale`.
+- Commits : `12a1091`, `4ea85f3`, `108c629`, `db1c93a`, `7e6bd14`, `20240a4`, `674fecb`, `844eac3`.
+
+---
+
 ## PHASE 0 — Préparation ✅ [25/11/2026 — Session 1]
 
 - Environnement vérifié : Node.js v26.7.0, npm 11.6.2, git 2.51.2
