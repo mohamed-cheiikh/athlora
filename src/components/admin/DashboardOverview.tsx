@@ -368,7 +368,7 @@ export function DashboardOverview({ stats, recentRequests, recentMessages, recen
               Répartition des contenus et performance
             </h3>
             <p className="text-xs text-slate-500 font-medium">
-              {totalCatalog} contenus actifs (évènements, activités, hébergements) à travers l'Algérie, et taux de confirmation
+              {totalCatalog} contenus actifs (évènements, activités, hébergements) à travers l&apos;Algérie, et taux de confirmation
               des demandes clients.
             </p>
           </div>

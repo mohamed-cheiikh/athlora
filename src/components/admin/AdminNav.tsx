@@ -19,17 +19,28 @@ import {
   ExternalLink,
   ShieldCheck,
 } from "lucide-react";
+import type { AdminLocale } from "@/lib/admin/locale";
+import { LocaleSwitcher } from "./LocaleSwitcher";
 
-const NAV = [
-  { label: "Tableau de bord", href: "/admin", icon: LayoutDashboard, key: "home" as const },
-  { label: "Événements", href: "/admin/evenements", icon: CalendarDays, key: "ev" as const },
-  { label: "Activités", href: "/admin/activites", icon: Layers, key: "ac" as const },
-  { label: "Hébergements", href: "/admin/hebergements", icon: Building2, key: "he" as const },
-  { label: "Propositions", href: "/admin/propositions", icon: Sparkles, key: "propositions" as const },
-  { label: "Demandes", href: "/admin/demandes", icon: InboxIcon, key: "de" as const },
-  { label: "Messages", href: "/admin/messages", icon: MessageSquare, key: "ms" as const },
-  { label: "Paramètres", href: "/admin/settings", icon: Settings, key: "se" as const },
-] as const;
+type NavKey = "home" | "ev" | "ac" | "he" | "propositions" | "de" | "ms" | "se";
+
+export interface AdminNavLabels {
+  dashboard: string;
+  events: string;
+  activities: string;
+  stays: string;
+  propositions: string;
+  requests: string;
+  messages: string;
+  settings: string;
+  mainNav: string;
+  publicSite: string;
+  connected: string;
+  logout: string;
+  localeLabel: string;
+  openMenu: string;
+  closeMenu: string;
+}
 
 interface Props {
   email: string;
@@ -37,6 +48,8 @@ interface Props {
   pendingPropositions?: number;
   pendingDemandes?: number;
   unreadMessages?: number;
+  locale: AdminLocale;
+  labels: AdminNavLabels;
 }
 
 function NavItemLink({
@@ -49,7 +62,8 @@ function NavItemLink({
 }: {
   label: string;
   href: string;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  icon: React.ComponentType<any>;
   isActive: boolean;
   badge?: number;
   onNavigate?: () => void;
@@ -86,15 +100,28 @@ export function AdminNav({
   pendingPropositions = 0,
   pendingDemandes = 0,
   unreadMessages = 0,
+  locale,
+  labels,
 }: Props) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+
+  const NAV: { label: string; href: string; icon: typeof LayoutDashboard; key: NavKey }[] = [
+    { label: labels.dashboard,    href: "/admin",              icon: LayoutDashboard, key: "home" },
+    { label: labels.events,       href: "/admin/evenements",   icon: CalendarDays,    key: "ev" },
+    { label: labels.activities,   href: "/admin/activites",    icon: Layers,          key: "ac" },
+    { label: labels.stays,        href: "/admin/hebergements", icon: Building2,       key: "he" },
+    { label: labels.propositions, href: "/admin/propositions", icon: Sparkles,        key: "propositions" },
+    { label: labels.requests,     href: "/admin/demandes",     icon: InboxIcon,       key: "de" },
+    { label: labels.messages,     href: "/admin/messages",     icon: MessageSquare,   key: "ms" },
+    { label: labels.settings,     href: "/admin/settings",     icon: Settings,        key: "se" },
+  ];
 
   function isLinkActive(href: string) {
     return href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
   }
 
-  function badgeFor(key: typeof NAV[number]["key"]) {
+  function badgeFor(key: NavKey) {
     switch (key) {
       case "propositions": return pendingPropositions;
       case "de":           return pendingDemandes;
@@ -109,9 +136,12 @@ export function AdminNav({
       <aside className="hidden lg:flex w-64 shrink-0 bg-[#0A1B3A] border-e border-slate-800 flex-col shadow-xl z-20">
         <SidebarHeader />
         <nav className="flex-1 py-5 px-3 flex flex-col gap-1.5 overflow-y-auto">
+          <div className="px-3 pb-3">
+            <LocaleSwitcher current={locale} ariaLabel={labels.localeLabel} />
+          </div>
           <div className="px-3 pb-2">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
-              Navigation Principale
+              {labels.mainNav}
             </span>
           </div>
           {NAV.map((item) => (
@@ -134,13 +164,13 @@ export function AdminNav({
             >
               <span className="flex items-center gap-2">
                 <ExternalLink size={14} className="text-[#FF5E00]" />
-                Site public
+                {labels.publicSite}
               </span>
               <span className="text-[10px] text-slate-400">FR · AR · EN</span>
             </Link>
           </div>
         </nav>
-        <SidebarFooter email={email} logoutAction={logoutAction} />
+        <SidebarFooter email={email} logoutAction={logoutAction} connectedLabel={labels.connected} logoutLabel={labels.logout} />
       </aside>
 
       {/* ── Mobile top bar ────────────────────────────────────── */}
@@ -161,7 +191,7 @@ export function AdminNav({
         <button
           onClick={() => setOpen(true)}
           className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20 transition-colors"
-          aria-label="Menu"
+          aria-label={labels.openMenu}
         >
           <Menu size={20} />
         </button>
@@ -194,16 +224,19 @@ export function AdminNav({
               <button
                 onClick={() => setOpen(false)}
                 className="w-8 h-8 flex items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 transition-colors"
-                aria-label="Fermer"
+                aria-label={labels.closeMenu}
               >
                 <X size={18} />
               </button>
             </div>
 
             <nav className="flex-1 py-4 px-3 flex flex-col gap-1.5 overflow-y-auto">
+              <div className="px-3 pb-3">
+                <LocaleSwitcher current={locale} ariaLabel={labels.localeLabel} />
+              </div>
               <div className="px-3 pb-1">
                 <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
-                  Navigation
+                  {labels.mainNav}
                 </span>
               </div>
               {NAV.map((item) => (
@@ -228,13 +261,13 @@ export function AdminNav({
                 >
                   <span className="flex items-center gap-2">
                     <ExternalLink size={14} className="text-[#FF5E00]" />
-                    Site public Athlora
+                    {labels.publicSite}
                   </span>
                 </Link>
               </div>
             </nav>
 
-            <SidebarFooter email={email} logoutAction={logoutAction} />
+            <SidebarFooter email={email} logoutAction={logoutAction} connectedLabel={labels.connected} logoutLabel={labels.logout} />
           </aside>
         </div>
       )}
@@ -262,7 +295,17 @@ function SidebarHeader() {
   );
 }
 
-function SidebarFooter({ email, logoutAction }: { email: string; logoutAction: () => Promise<void> }) {
+function SidebarFooter({
+  email,
+  logoutAction,
+  connectedLabel,
+  logoutLabel,
+}: {
+  email: string;
+  logoutAction: () => Promise<void>;
+  connectedLabel: string;
+  logoutLabel: string;
+}) {
   const initial = email ? email[0].toUpperCase() : "A";
 
   return (
@@ -277,13 +320,13 @@ function SidebarFooter({ email, logoutAction }: { email: string; logoutAction: (
           </p>
           <div className="flex items-center gap-1.5 mt-0.5">
             <ShieldCheck size={11} className="text-emerald-400" />
-            <span className="text-[10px] text-slate-300 font-medium">Connecté</span>
+            <span className="text-[10px] text-slate-300 font-medium">{connectedLabel}</span>
           </div>
         </div>
         <form action={logoutAction}>
           <button
             type="submit"
-            title="Se déconnecter"
+            title={logoutLabel}
             className="w-8 h-8 rounded-xl bg-white/10 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-white/10 hover:border-rose-500/30 flex items-center justify-center transition-colors shrink-0"
           >
             <LogOut size={15} />
