@@ -43,14 +43,21 @@ function parseTags(raw: string | undefined): string[] {
 
 function formToInsert(fd: FormData, imageUrl?: string | null): HebergementInsert {
   const commodites = AMENITIES_KEYS.filter((k) => fd.get(k) === "on");
+  const locale: "fr" | "ar" = fd.get("contentLocale")?.toString() === "ar" ? "ar" : "fr";
+  const nom         = fd.get("nom")?.toString().trim() ?? "";
+  const description = fd.get("description")?.toString().trim() ?? "";
+  const lieu        = fd.get("lieu")?.toString().trim() ?? "";
+  const isFr = locale === "fr";
+  const isAr = locale === "ar";
+
   return {
-    slug:          fd.get("slug")?.toString().trim() || slugify(fd.get("nomFr")?.toString() ?? "hebergement") + "-" + Date.now(),
+    slug:          fd.get("slug")?.toString().trim() || slugify(nom || "hebergement") + "-" + Date.now(),
     type:          fd.get("type") as HebergementInsert["type"] ?? "hotel",
-    nomFr:         fd.get("nomFr")?.toString().trim() ?? "",
-    nomAr:         fd.get("nomAr")?.toString().trim() || null,
-    nomEn:         fd.get("nomEn")?.toString().trim() || null,
-    descriptionFr: fd.get("descriptionFr")?.toString().trim() ?? "",
-    descriptionAr: fd.get("descriptionAr")?.toString().trim() || null,
+    nomFr:         isFr ? (nom || null) : null,
+    nomAr:         isAr ? (nom || null) : null,
+    nomEn:         null,
+    descriptionFr: isFr ? (description || null) : null,
+    descriptionAr: isAr ? (description || null) : null,
     adresse:       fd.get("adresse")?.toString().trim() ?? "",
     telephone:     fd.get("telephone")?.toString().trim() || null,
     email:         fd.get("email")?.toString().trim() || null,
@@ -62,8 +69,8 @@ function formToInsert(fd: FormData, imageUrl?: string | null): HebergementInsert
     commodites,
     publie:        fd.get("publie") === "on",
     zone:          fd.get("zone")?.toString().trim() ?? "",
-    lieuFr:        fd.get("lieuFr")?.toString().trim() ?? "",
-    lieuAr:        fd.get("lieuAr")?.toString().trim() || null,
+    lieuFr:        isFr ? (lieu || null) : null,
+    lieuAr:        isAr ? (lieu || null) : null,
     latitude:      fd.get("latitude")?.toString() ? Number(fd.get("latitude")) : null,
     longitude:     fd.get("longitude")?.toString() ? Number(fd.get("longitude")) : null,
     mapsUrl:       safeHttpUrl(fd.get("mapsUrl")?.toString()),

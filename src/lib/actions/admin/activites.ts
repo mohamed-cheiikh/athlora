@@ -46,19 +46,28 @@ function parseTags(raw: string | undefined): string[] {
 }
 
 function formToInsert(fd: FormData, imageUrl?: string | null): ActiviteInsert {
+  const locale: "fr" | "ar" = fd.get("contentLocale")?.toString() === "ar" ? "ar" : "fr";
+  const titre       = fd.get("titre")?.toString().trim() ?? "";
+  const description = fd.get("description")?.toString().trim() ?? "";
+  const duree       = fd.get("duree")?.toString().trim() ?? "";
+  const equipement  = fd.get("equipement")?.toString().trim() ?? "";
+  const lieu        = fd.get("lieu")?.toString().trim() ?? "";
+  const isFr = locale === "fr";
+  const isAr = locale === "ar";
+
   return {
-    slug:                     fd.get("slug")?.toString().trim() || slugify(fd.get("titreFr")?.toString() ?? "activite") + "-" + Date.now(),
+    slug:                     fd.get("slug")?.toString().trim() || slugify(titre || "activite") + "-" + Date.now(),
     categoriePrincipale:      fd.get("categoriePrincipale") as ActiviteInsert["categoriePrincipale"] ?? "sport",
     sousCategorie:            fd.get("sousCategorie")?.toString().trim() ?? "autre",
-    titreFr:                  fd.get("titreFr")?.toString().trim() ?? "",
-    titreAr:                  fd.get("titreAr")?.toString().trim() || null,
-    titreEn:                  fd.get("titreEn")?.toString().trim() || null,
-    descriptionFr:            fd.get("descriptionFr")?.toString().trim() ?? "",
-    descriptionAr:            fd.get("descriptionAr")?.toString().trim() || null,
-    dureeFr:                  fd.get("dureeFr")?.toString().trim() || null,
-    dureeAr:                  fd.get("dureeAr")?.toString().trim() || null,
-    equipementFr:             fd.get("equipementFr")?.toString().trim() || null,
-    equipementAr:             fd.get("equipementAr")?.toString().trim() || null,
+    titreFr:                  isFr ? (titre || null) : null,
+    titreAr:                  isAr ? (titre || null) : null,
+    titreEn:                  null,
+    descriptionFr:            isFr ? (description || null) : null,
+    descriptionAr:            isAr ? (description || null) : null,
+    dureeFr:                  isFr ? (duree || null) : null,
+    dureeAr:                  isAr ? (duree || null) : null,
+    equipementFr:             isFr ? (equipement || null) : null,
+    equipementAr:             isAr ? (equipement || null) : null,
     prix:                     fd.get("prix")?.toString() ? Number(fd.get("prix")) : null,
     placesMax:                fd.get("placesMax")?.toString() ? Number(fd.get("placesMax")) : null,
     dateInscriptionDebut:     fd.get("dateInscriptionDebut")?.toString() ? new Date(fd.get("dateInscriptionDebut")!.toString()) : null,
@@ -72,8 +81,8 @@ function formToInsert(fd: FormData, imageUrl?: string | null): ActiviteInsert {
     facebook:                 safeHttpUrl(fd.get("facebook")?.toString()),
     publie:                   fd.get("publie") === "on",
     zone:                     fd.get("zone")?.toString().trim() ?? "",
-    lieuFr:                   fd.get("lieuFr")?.toString().trim() ?? "",
-    lieuAr:                   fd.get("lieuAr")?.toString().trim() || null,
+    lieuFr:                   isFr ? (lieu || null) : null,
+    lieuAr:                   isAr ? (lieu || null) : null,
     latitude:                 fd.get("latitude")?.toString() ? Number(fd.get("latitude")) : null,
     longitude:                fd.get("longitude")?.toString() ? Number(fd.get("longitude")) : null,
     mapsUrl:                  safeHttpUrl(fd.get("mapsUrl")?.toString()),

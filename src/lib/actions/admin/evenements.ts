@@ -46,17 +46,26 @@ function parseTags(raw: string | undefined): string[] {
 }
 
 function formToInsert(fd: FormData, imageUrl?: string | null): EvenementInsert {
+  const locale: "fr" | "ar" = fd.get("contentLocale")?.toString() === "ar" ? "ar" : "fr";
+  const titre       = fd.get("titre")?.toString().trim() ?? "";
+  const description = fd.get("description")?.toString().trim() ?? "";
+  const programme   = fd.get("programme")?.toString().trim() ?? "";
+  const conditions  = fd.get("conditions")?.toString().trim() ?? "";
+  const lieu        = fd.get("lieu")?.toString().trim() ?? "";
+  const isFr = locale === "fr";
+  const isAr = locale === "ar";
+
   return {
-    slug:          fd.get("slug")?.toString().trim() || slugify(fd.get("titreFr")?.toString() ?? "event") + "-" + Date.now(),
-    titreFr:       fd.get("titreFr")?.toString().trim() ?? "",
-    titreAr:       fd.get("titreAr")?.toString().trim() || null,
-    titreEn:       fd.get("titreEn")?.toString().trim() || null,
-    descriptionFr: fd.get("descriptionFr")?.toString().trim() ?? "",
-    descriptionAr: fd.get("descriptionAr")?.toString().trim() || null,
-    programmeFr:   fd.get("programmeFr")?.toString().trim() || null,
-    programmeAr:   fd.get("programmeAr")?.toString().trim() || null,
-    conditionsFr:  fd.get("conditionsFr")?.toString().trim() || null,
-    conditionsAr:  fd.get("conditionsAr")?.toString().trim() || null,
+    slug:          fd.get("slug")?.toString().trim() || slugify(titre || "event") + "-" + Date.now(),
+    titreFr:       isFr ? (titre || null) : null,
+    titreAr:       isAr ? (titre || null) : null,
+    titreEn:       null,
+    descriptionFr: isFr ? (description || null) : null,
+    descriptionAr: isAr ? (description || null) : null,
+    programmeFr:   isFr ? (programme || null) : null,
+    programmeAr:   isAr ? (programme || null) : null,
+    conditionsFr:  isFr ? (conditions || null) : null,
+    conditionsAr:  isAr ? (conditions || null) : null,
     sportType:     fd.get("sportType") as EvenementInsert["sportType"] ?? "autre",
     niveau:        (fd.get("niveau")?.toString() || null) as EvenementInsert["niveau"],
     dateDebut:             new Date(fd.get("dateDebut")?.toString() ?? ""),
@@ -72,8 +81,8 @@ function formToInsert(fd: FormData, imageUrl?: string | null): EvenementInsert {
     tiktok:                safeHttpUrl(fd.get("tiktok")?.toString()),
     facebook:              safeHttpUrl(fd.get("facebook")?.toString()),
     zone:          fd.get("zone")?.toString().trim() ?? "",
-    lieuFr:        fd.get("lieuFr")?.toString().trim() ?? "",
-    lieuAr:        fd.get("lieuAr")?.toString().trim() || null,
+    lieuFr:        isFr ? (lieu || null) : null,
+    lieuAr:        isAr ? (lieu || null) : null,
     latitude:      fd.get("latitude")?.toString() ? Number(fd.get("latitude")) : null,
     longitude:     fd.get("longitude")?.toString() ? Number(fd.get("longitude")) : null,
     mapsUrl:       safeHttpUrl(fd.get("mapsUrl")?.toString()),
