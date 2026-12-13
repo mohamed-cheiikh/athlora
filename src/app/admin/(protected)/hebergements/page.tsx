@@ -97,17 +97,24 @@ export default async function AdminHebergementsPage({
               </div>
 
               <div className="p-4 space-y-2">
-                <h3 className="text-base font-extrabold text-[#0A1B3A] leading-tight line-clamp-2">
-                  {h.nomFr}
-                </h3>
+                {(() => {
+                  const isAr = !h.nomFr && !!h.nomAr;
+                  const nom = h.nomFr || h.nomAr || h.nomEn || "—";
+                  return (
+                    <h3
+                      lang={isAr ? "ar" : "fr"}
+                      dir={isAr ? "rtl" : "ltr"}
+                      className="text-base font-extrabold text-[#0A1B3A] leading-tight line-clamp-2"
+                    >
+                      {nom}
+                    </h3>
+                  );
+                })()}
 
                 <div className="flex flex-wrap gap-1.5">
-                  {!h.nomAr && (
-                    <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-orange-50 text-orange-700 border border-orange-200">AR manquant</span>
-                  )}
-                  {!h.nomEn && (
-                    <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">EN manquant</span>
-                  )}
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                    {h.nomFr ? "FR" : h.nomAr ? "AR" : "—"}
+                  </span>
                 </div>
 
                 <div className="flex items-center gap-3 text-xs text-slate-600 flex-wrap">

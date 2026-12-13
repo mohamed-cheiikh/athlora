@@ -118,17 +118,24 @@ export default async function AdminEvenementsPage({
 
               {/* Body */}
               <div className="p-4 space-y-2">
-                <h3 className="text-base font-extrabold text-[#0A1B3A] leading-tight line-clamp-2">
-                  {ev.titreFr}
-                </h3>
+                {(() => {
+                  const isAr = !ev.titreFr && !!ev.titreAr;
+                  const titre = ev.titreFr || ev.titreAr || ev.titreEn || "—";
+                  return (
+                    <h3
+                      lang={isAr ? "ar" : "fr"}
+                      dir={isAr ? "rtl" : "ltr"}
+                      className="text-base font-extrabold text-[#0A1B3A] leading-tight line-clamp-2"
+                    >
+                      {titre}
+                    </h3>
+                  );
+                })()}
 
                 <div className="flex flex-wrap gap-1.5">
-                  {!ev.titreAr && (
-                    <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-orange-50 text-orange-700 border border-orange-200">AR manquant</span>
-                  )}
-                  {!ev.titreEn && (
-                    <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">EN manquant</span>
-                  )}
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                    {ev.titreFr ? "FR" : ev.titreAr ? "AR" : "—"}
+                  </span>
                 </div>
 
                 <div className="flex items-center gap-3 text-xs text-slate-600">

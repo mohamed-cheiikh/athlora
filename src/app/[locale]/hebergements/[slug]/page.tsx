@@ -8,7 +8,7 @@ import { ShareButtons } from "@/components/common/ShareButtons";
 import { SocialLinks } from "@/components/common/SocialLinks";
 import { TagsList } from "@/components/common/TagsList";
 import { ChevronLeft, MapPin, Phone, Mail, Globe, ExternalLink, Wifi, Car, Waves, Utensils, Wind, Coffee, Dumbbell, Sparkles } from "lucide-react";
-import { pickLocalized } from "@/lib/i18n/pick";
+import { pickLocalized, resolveTextLocale } from "@/lib/i18n/pick";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
@@ -65,6 +65,10 @@ export default async function HebergementDetailPage({ params }: { params: Promis
 
   const nom         = pickLocalized(locale, stay.nomFr, stay.nomAr, stay.nomEn);
   const description = pickLocalized(locale, stay.descriptionFr, stay.descriptionAr);
+  const nomLocale         = resolveTextLocale(locale, stay.nomFr, stay.nomAr, stay.nomEn);
+  const descriptionLocale = resolveTextLocale(locale, stay.descriptionFr, stay.descriptionAr);
+  const nomDir         = nomLocale === "ar" ? "rtl" : "ltr";
+  const descriptionDir = descriptionLocale === "ar" ? "rtl" : "ltr";
   const gradient = TYPE_GRADIENT[stay.type] ?? TYPE_GRADIENT.hotel;
 
   const mapsUrl = stay.mapsUrl
@@ -114,7 +118,7 @@ export default async function HebergementDetailPage({ params }: { params: Promis
           <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[var(--color-secondary)] text-white self-start">
             {t(`stays.${stay.type}` as "stays.hotel")}
           </span>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-white leading-tight">{nom}</h1>
+          <h1 lang={nomLocale} dir={nomDir} className="text-2xl md:text-3xl font-extrabold text-white leading-tight">{nom}</h1>
         </div>
       </div>
 
@@ -134,7 +138,7 @@ export default async function HebergementDetailPage({ params }: { params: Promis
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main */}
         <div className="lg:col-span-2 flex flex-col gap-6">
-          <p className="text-[var(--color-on-surface)] leading-relaxed whitespace-pre-line">{description}</p>
+          <p lang={descriptionLocale} dir={descriptionDir} className="text-[var(--color-on-surface)] leading-relaxed whitespace-pre-line">{description}</p>
 
           {/* Commodités */}
           {stay.commodites.length > 0 && (

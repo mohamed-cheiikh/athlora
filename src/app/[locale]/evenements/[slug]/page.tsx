@@ -12,7 +12,7 @@ import { SocialLinks } from "@/components/common/SocialLinks";
 import { ShareButtons } from "@/components/common/ShareButtons";
 import { TagsList } from "@/components/common/TagsList";
 import { Calendar, MapPin, Users, ChevronLeft, ExternalLink } from "lucide-react";
-import { pickLocalized } from "@/lib/i18n/pick";
+import { pickLocalized, resolveTextLocale } from "@/lib/i18n/pick";
 import { computeRegistrationStatus } from "@/lib/registration-status";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
@@ -53,10 +53,14 @@ export default async function EvenementDetailPage({ params }: { params: Promise<
   if (!event) notFound();
 
   const titre       = pickLocalized(locale, event.titreFr, event.titreAr, event.titreEn);
-  const description = locale === "ar" && event.descriptionAr ? event.descriptionAr : event.descriptionFr;
-  const programme   = locale === "ar" && event.programmeAr   ? event.programmeAr   : (event.programmeFr ?? null);
-  const conditions  = locale === "ar" && event.conditionsAr  ? event.conditionsAr  : (event.conditionsFr ?? null);
-  const lieu        = locale === "ar" && event.lieuAr        ? event.lieuAr        : event.lieuFr;
+  const description = pickLocalized(locale, event.descriptionFr, event.descriptionAr);
+  const programme   = pickLocalized(locale, event.programmeFr, event.programmeAr) || null;
+  const conditions  = pickLocalized(locale, event.conditionsFr, event.conditionsAr) || null;
+  const lieu        = pickLocalized(locale, event.lieuFr, event.lieuAr);
+  const titreLocale       = resolveTextLocale(locale, event.titreFr, event.titreAr, event.titreEn);
+  const descriptionLocale = resolveTextLocale(locale, event.descriptionFr, event.descriptionAr);
+  const titreDir       = titreLocale === "ar" ? "rtl" : "ltr";
+  const descriptionDir = descriptionLocale === "ar" ? "rtl" : "ltr";
 
   const isUpcoming = new Date(event.dateDebut) > new Date();
 
@@ -139,7 +143,7 @@ export default async function EvenementDetailPage({ params }: { params: Promise<
               {isUpcoming ? t("common.upcoming") : t("common.past")}
             </span>
           </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-white leading-tight">{titre}</h1>
+          <h1 lang={titreLocale} dir={titreDir} className="text-2xl md:text-3xl font-extrabold text-white leading-tight">{titre}</h1>
           {regStatus.kind !== "none" && (
             <div className="mt-1">
               <RegistrationBadge status={regStatus} locale={locale} size="md" />
@@ -164,7 +168,7 @@ export default async function EvenementDetailPage({ params }: { params: Promise<
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main content */}
         <div className="lg:col-span-2 flex flex-col gap-6">
-          <p className="text-[var(--color-on-surface)] leading-relaxed whitespace-pre-line">
+          <p lang={descriptionLocale} dir={descriptionDir} className="text-[var(--color-on-surface)] leading-relaxed whitespace-pre-line">
             {description}
           </p>
 

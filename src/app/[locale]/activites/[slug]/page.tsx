@@ -12,7 +12,7 @@ import { SocialLinks } from "@/components/common/SocialLinks";
 import { ShareButtons } from "@/components/common/ShareButtons";
 import { TagsList } from "@/components/common/TagsList";
 import { MapPin, Clock, Package, ChevronLeft, ExternalLink, Phone, Mail } from "lucide-react";
-import { pickLocalized } from "@/lib/i18n/pick";
+import { pickLocalized, resolveTextLocale } from "@/lib/i18n/pick";
 import { computeRegistrationStatus } from "@/lib/registration-status";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
@@ -53,9 +53,13 @@ export default async function ActiviteDetailPage({ params }: { params: Promise<{
 
   const titre       = pickLocalized(locale, activity.titreFr, activity.titreAr, activity.titreEn);
   const description = pickLocalized(locale, activity.descriptionFr, activity.descriptionAr);
-  const duree       = locale === "ar" && activity.dureeAr       ? activity.dureeAr       : (activity.dureeFr ?? null);
-  const equipement  = locale === "ar" && activity.equipementAr  ? activity.equipementAr  : (activity.equipementFr ?? null);
-  const lieu        = locale === "ar" && activity.lieuAr        ? activity.lieuAr        : activity.lieuFr;
+  const duree       = pickLocalized(locale, activity.dureeFr, activity.dureeAr) || null;
+  const equipement  = pickLocalized(locale, activity.equipementFr, activity.equipementAr) || null;
+  const lieu        = pickLocalized(locale, activity.lieuFr, activity.lieuAr);
+  const titreLocale       = resolveTextLocale(locale, activity.titreFr, activity.titreAr, activity.titreEn);
+  const descriptionLocale = resolveTextLocale(locale, activity.descriptionFr, activity.descriptionAr);
+  const titreDir       = titreLocale === "ar" ? "rtl" : "ltr";
+  const descriptionDir = descriptionLocale === "ar" ? "rtl" : "ltr";
 
   const mapsUrl = activity.mapsUrl
     ?? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lieu} ${activity.zone} Algérie`)}`;
@@ -108,7 +112,7 @@ export default async function ActiviteDetailPage({ params }: { params: Promise<{
               {sousCatLabel}
             </span>
           </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-white leading-tight">{titre}</h1>
+          <h1 lang={titreLocale} dir={titreDir} className="text-2xl md:text-3xl font-extrabold text-white leading-tight">{titre}</h1>
           {regStatus.kind !== "none" && (
             <div className="mt-1">
               <RegistrationBadge status={regStatus} locale={locale} size="md" />
@@ -133,7 +137,7 @@ export default async function ActiviteDetailPage({ params }: { params: Promise<{
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main */}
         <div className="lg:col-span-2 flex flex-col gap-6">
-          <p className="text-[var(--color-on-surface)] leading-relaxed whitespace-pre-line">{description}</p>
+          <p lang={descriptionLocale} dir={descriptionDir} className="text-[var(--color-on-surface)] leading-relaxed whitespace-pre-line">{description}</p>
 
           {equipement && (
             <div className="rounded-2xl border border-[var(--color-outline-variant)] bg-[var(--color-surface-container-low)] p-5">
