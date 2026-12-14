@@ -1,12 +1,14 @@
-import { requireAdmin } from "@/lib/auth/require-admin";
-import { revalidatePath } from "next/cache";
-import { db } from "@/db";
-import { hebergements, type HebergementInsert } from "@/db/schema";
+/**
+ * Ajoute 12 hébergements réels (4 par ville) aux données existantes.
+ * Idempotent : vérifie le slug avant d'insérer, skip si déjà présent.
+ * Peut tourner en prod (INSERT-only, pas de DELETE).
+ */
+import { db } from "../src/db";
+import { hebergements, type HebergementInsert } from "../src/db/schema";
 import { eq } from "drizzle-orm";
-import { notFound } from "next/navigation";
 
 const ENTRIES: HebergementInsert[] = [
-  // ALGER
+  // ─────────────────────── ALGER ───────────────────────
   {
     slug: "hotel-el-djazair-alger",
     type: "hotel",
@@ -111,7 +113,8 @@ const ENTRIES: HebergementInsert[] = [
     publie: true,
     tags: ["5-etoiles", "business", "centre-ville"],
   },
-  // ORAN
+
+  // ─────────────────────── ORAN ───────────────────────
   {
     slug: "royal-hotel-oran",
     type: "hotel",
@@ -216,7 +219,8 @@ const ENTRIES: HebergementInsert[] = [
     publie: true,
     tags: ["design", "vue-mer", "4-etoiles"],
   },
-  // MOSTAGANEM
+
+  // ─────────────────────── MOSTAGANEM ───────────────────────
   {
     slug: "hotel-es-salam-mostaganem",
     type: "hotel",
@@ -323,82 +327,28 @@ const ENTRIES: HebergementInsert[] = [
   },
 ];
 
-export const dynamic = "force-dynamic";
-
-async function authorize(searchParams: Promise<{ token?: string }>) {
-  const { token } = await searchParams;
-  const expected = process.env.SEED_TOKEN;
-  if (expected && token && token === expected) return;
-  await requireAdmin();
-}
-
-export default async function SeedHebergementsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ token?: string }>;
-}) {
-  try {
-    await authorize(searchParams);
-  } catch {
-    notFound();
-  }
-
-  const results: { slug: string; status: "added" | "skipped"; nom: string }[] = [];
+async function run() {
+  console.log(`🏨 Seed hébergements réels : ${ENTRIES.length} entrées`);
+  let added = 0;
+  let skipped = 0;
   for (const entry of ENTRIES) {
     const existing = await db
       .select({ id: hebergements.id })
       .from(hebergements)
       .where(eq(hebergements.slug, entry.slug));
     if (existing.length > 0) {
-      results.push({ slug: entry.slug, status: "skipped", nom: entry.nomFr ?? "" });
+      console.log(`⏭  skip  ${entry.slug} (déjà en BDD)`);
+      skipped++;
       continue;
     }
     await db.insert(hebergements).values(entry);
-    results.push({ slug: entry.slug, status: "added", nom: entry.nomFr ?? "" });
+    console.log(`✅ ajout  ${entry.slug} — ${entry.nomFr}`);
+    added++;
   }
-
-  revalidatePath("/", "layout");
-
-  const added = results.filter((r) => r.status === "added").length;
-  const skipped = results.filter((r) => r.status === "skipped").length;
-
-  return (
-    <div className="p-6 md:p-8 max-w-3xl">
-      <h1 className="text-2xl font-extrabold text-[#0A1B3A] mb-4">Seed hébergements réels</h1>
-      <p className="mb-6 text-sm text-slate-600">
-        {added} ajoutés · {skipped} déjà présents (ignorés).
-      </p>
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-xs font-extrabold uppercase tracking-wider text-slate-500">
-            <tr>
-              <th className="text-start px-4 py-2">Statut</th>
-              <th className="text-start px-4 py-2">Nom</th>
-              <th className="text-start px-4 py-2">Slug</th>
-            </tr>
-          </thead>
-          <tbody>
-            {results.map((r) => (
-              <tr key={r.slug} className="border-t border-slate-100">
-                <td className="px-4 py-2">
-                  <span
-                    className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
-                      r.status === "added" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"
-                    }`}
-                  >
-                    {r.status === "added" ? "ajouté" : "ignoré"}
-                  </span>
-                </td>
-                <td className="px-4 py-2 font-medium text-slate-800">{r.nom}</td>
-                <td className="px-4 py-2 text-slate-500 font-mono text-xs">{r.slug}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="mt-6 text-xs text-slate-500">
-        Visite <code>/hebergements</code> pour vérifier le résultat côté public. Cette page sera supprimée après usage.
-      </p>
-    </div>
-  );
+  console.log(`\n📊 Résumé : ${added} ajoutés, ${skipped} ignorés.`);
 }
+
+run().then(() => process.exit(0)).catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

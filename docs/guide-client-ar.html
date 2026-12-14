@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>دليل أثلورا — Athlora</title>
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 15mm 18mm 15mm;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Noto Naskh Arabic", "Amiri", "Arial", sans-serif;
+    color: #0A1B3A;
+    background: #ffffff;
+    line-height: 1.75;
+    font-size: 12pt;
+  }
+  .cover {
+    page-break-after: always;
+    text-align: center;
+    padding: 60mm 10mm 0 10mm;
+    background: linear-gradient(135deg, #0A1B3A 0%, #1E3A6F 100%);
+    color: #ffffff;
+    height: 260mm;
+  }
+  .cover .logo {
+    font-size: 48pt;
+    font-weight: 900;
+    letter-spacing: -2px;
+    margin-bottom: 8mm;
+  }
+  .cover .logo span { color: #FF5E00; }
+  .cover h1 {
+    font-size: 32pt;
+    font-weight: 800;
+    margin: 0 0 6mm 0;
+    line-height: 1.2;
+  }
+  .cover .subtitle {
+    font-size: 16pt;
+    font-weight: 400;
+    opacity: 0.95;
+    margin-bottom: 15mm;
+  }
+  .cover .badges {
+    display: inline-block;
+    padding: 6mm 12mm;
+    border: 2px solid rgba(255, 94, 0, 0.6);
+    border-radius: 100px;
+    background: rgba(255, 94, 0, 0.15);
+    font-weight: 700;
+    font-size: 13pt;
+  }
+  .cover .client {
+    margin-top: 30mm;
+    font-size: 14pt;
+    line-height: 1.8;
+  }
+  .cover .client strong { color: #FF5E00; }
+  .cover .footer {
+    position: absolute;
+    bottom: 20mm;
+    inset-inline: 0;
+    text-align: center;
+    font-size: 11pt;
+    opacity: 0.8;
+  }
+  h1, h2, h3, h4 {
+    color: #0A1B3A;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.3;
+  }
+  h1 {
+    font-size: 22pt;
+    border-bottom: 4px solid #FF5E00;
+    padding-bottom: 3mm;
+    margin: 0 0 8mm 0;
+  }
+  h2 {
+    font-size: 17pt;
+    margin: 10mm 0 4mm 0;
+    padding-inline-start: 4mm;
+    border-inline-start: 5px solid #FF5E00;
+  }
+  h3 {
+    font-size: 14pt;
+    color: #FF5E00;
+    margin: 6mm 0 3mm 0;
+  }
+  h4 {
+    font-size: 12pt;
+    margin: 4mm 0 2mm 0;
+    color: #1E3A6F;
+  }
+  p { margin: 0 0 3mm 0; }
+  ul, ol { margin: 0 0 4mm 0; padding-inline-start: 6mm; }
+  li { margin-bottom: 2mm; }
+  strong { color: #0A1B3A; font-weight: 700; }
+  .highlight { color: #FF5E00; font-weight: 700; }
+
+  .toc {
+    page-break-after: always;
+    padding: 10mm 5mm;
+  }
+  .toc h1 { text-align: center; border: none; }
+  .toc ol {
+    list-style: none;
+    padding: 0;
+    counter-reset: toc;
+  }
+  .toc li {
+    counter-increment: toc;
+    padding: 3mm 0;
+    border-bottom: 1px dashed #CBD5E1;
+    font-size: 13pt;
+    font-weight: 500;
+  }
+  .toc li::before {
+    content: counter(toc) ". ";
+    color: #FF5E00;
+    font-weight: 800;
+    margin-inline-end: 3mm;
+  }
+  .toc .sub {
+    font-size: 11pt;
+    color: #475569;
+    font-weight: 400;
+    margin-inline-start: 8mm;
+  }
+
+  .section { page-break-before: always; }
+  .section:first-of-type { page-break-before: auto; }
+
+  .card {
+    background: #F8F9FF;
+    border: 1px solid #E2E8F0;
+    border-inline-start: 5px solid #FF5E00;
+    border-radius: 8px;
+    padding: 5mm 6mm;
+    margin: 4mm 0;
+  }
+  .card.navy { border-inline-start-color: #0A1B3A; background: #EFF4FF; }
+  .card.blue { border-inline-start-color: #2563EB; }
+  .card.green { border-inline-start-color: #10B981; background: #ECFDF5; }
+  .card.amber { border-inline-start-color: #F59E0B; background: #FFFBEB; }
+
+  .step {
+    display: flex;
+    gap: 4mm;
+    margin: 3mm 0;
+    align-items: flex-start;
+  }
+  .step-num {
+    flex-shrink: 0;
+    width: 10mm;
+    height: 10mm;
+    background: linear-gradient(135deg, #FF5E00, #E65500);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13pt;
+  }
+  .step-body { flex: 1; padding-top: 1mm; }
+
+  .pill {
+    display: inline-block;
+    padding: 1mm 4mm;
+    border-radius: 100px;
+    background: #FF5E00;
+    color: white;
+    font-size: 10pt;
+    font-weight: 700;
+    margin-inline-end: 2mm;
+  }
+  .pill.navy { background: #0A1B3A; }
+  .pill.blue { background: #2563EB; }
+  .pill.green { background: #10B981; }
+  .pill.gray { background: #64748B; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4mm 0;
+    font-size: 11pt;
+  }
+  th, td {
+    text-align: start;
+    padding: 3mm 4mm;
+    border-bottom: 1px solid #E2E8F0;
+  }
+  th {
+    background: #0A1B3A;
+    color: white;
+    font-weight: 700;
+  }
+  tr:nth-child(even) td { background: #F8F9FF; }
+
+  .big-note {
+    background: linear-gradient(135deg, #FFF7ED, #FFEDD5);
+    border: 2px solid #FF5E00;
+    border-radius: 10px;
+    padding: 6mm 7mm;
+    margin: 5mm 0;
+  }
+  .big-note h4 { color: #FF5E00; margin-top: 0; }
+
+  code, .mono {
+    font-family: "Consolas", "Courier New", monospace;
+    background: #F1F5F9;
+    padding: 0.5mm 2mm;
+    border-radius: 3px;
+    font-size: 10pt;
+    color: #0A1B3A;
+    direction: ltr;
+    display: inline-block;
+  }
+
+  .url, .email {
+    font-family: "Consolas", "Courier New", monospace;
+    direction: ltr;
+    unicode-bidi: bidi-override;
+    color: #2563EB;
+    font-weight: 600;
+  }
+
+  .last-page {
+    page-break-before: always;
+    text-align: center;
+    padding: 50mm 5mm 0 5mm;
+  }
+  .last-page .thanks {
+    font-size: 24pt;
+    font-weight: 800;
+    color: #0A1B3A;
+    margin-bottom: 8mm;
+  }
+  .last-page .thanks span { color: #FF5E00; }
+  .last-page .sign {
+    margin-top: 20mm;
+    padding: 10mm;
+    background: #F8F9FF;
+    border-radius: 10px;
+    display: inline-block;
+    text-align: start;
+  }
+</style>
+</head>
+<body>
+
+<!-- ========= COVER ========= -->
+<section class="cover">
+  <div class="logo">Athl<span>•</span>ra</div>
+  <h1>منصة أَثلورا</h1>
+  <div class="subtitle">دليل العميل الكامل — السياحة الرياضية في الجزائر</div>
+  <div class="badges">الجزائر العاصمة · وهران · مستغانم</div>
+  <div class="client">
+    دليل مُعَدٌّ خصيصا للعميل<br/>
+    لشرح كل مزايا المنصة<br/>
+    بطريقة مبسطة وواضحة
+  </div>
+  <div class="footer">
+    نسخة ديسمبر 2026 — المرحلة الأولى المُسَلَّمة<br/>
+    athlora-livid.vercel.app
+  </div>
+</section>
+
+<!-- ========= TOC ========= -->
+<section class="toc">
+  <h1>فهرس الدليل</h1>
+  <ol>
+    <li>ما هي منصة أَثلورا؟ <div class="sub">نظرة عامة على المشروع والهدف منه</div></li>
+    <li>الموقع العام — ما يراه الزوار <div class="sub">الصفحة الرئيسية، الكتالوجات، صفحات التفاصيل</div></li>
+    <li>الدخول إلى لوحة الإدارة <div class="sub">خطوات الاتصال والأمان</div></li>
+    <li>لوحة المعلومات (Dashboard) <div class="sub">المؤشرات الستة وشريط التنبيهات</div></li>
+    <li>إدارة الفعاليات والأنشطة والإقامات <div class="sub">إضافة، تعديل، نشر، حذف</div></li>
+    <li>الحجوزات والمقترحات والرسائل <div class="sub">معالجة الطلبات الواردة</div></li>
+    <li>الإعدادات العامة <div class="sub">نص الاستقبال، معلومات الاتصال، الشبكات الاجتماعية</div></li>
+    <li>الميزات المتقدمة <div class="sub">الخريطة التفاعلية، المشاركة، الوسوم، تصدير CSV</div></li>
+    <li>نظام ثلاثي اللغات <div class="sub">الفرنسية، العربية، الإنجليزية</div></li>
+    <li>الأمان والحماية <div class="sub">ما تم تطبيقه لحماية بياناتك وبيانات زبائنك</div></li>
+    <li>الاستضافة والتحديثات <div class="sub">Vercel، Neon، النشر التلقائي</div></li>
+    <li>أسئلة شائعة ودعم فني <div class="sub">أرقام مهمة وكيفية طلب المساعدة</div></li>
+  </ol>
+</section>
+
+<!-- ========= 1. INTRO ========= -->
+<section class="section">
+  <h1>١. ما هي منصة أَثلورا؟</h1>
+
+  <p><strong>أَثلورا (Athlora)</strong> هي منصة إلكترونية شاملة مُخصَّصَة للسياحة الرياضية في الجزائر. تجمع في مكان واحد:</p>
+
+  <div class="card">
+    <h4>🏃 فعاليات رياضية</h4>
+    <p>سباقات، ماراثون، بطولات، فعاليات موسمية ينظمها الشركاء والمنظمون المحليون.</p>
+  </div>
+
+  <div class="card blue">
+    <h4>🎯 أنشطة متنوعة</h4>
+    <p>أنشطة رياضية (كروس فيت، تسلق، غطس...) وأنشطة سياحية (جولات، معالم، تجارب محلية).</p>
+  </div>
+
+  <div class="card navy">
+    <h4>🏨 إقامات مختارة</h4>
+    <p>فنادق، منازل ضيافة، شقق مفروشة قريبة من مواقع الفعاليات والأنشطة.</p>
+  </div>
+
+  <h2>الهدف من المنصة</h2>
+  <ul>
+    <li>تسهيل اكتشاف الفعاليات والأنشطة الرياضية في الجزائر على السائح والرياضي.</li>
+    <li>تمكين الزوار من حجز مكان في الفعاليات والأنشطة مباشرة عبر نماذج بسيطة.</li>
+    <li>توفير لوحة إدارة كاملة للعميل لإدارة كل المحتوى دون الحاجة إلى معرفة تقنية.</li>
+    <li>دعم اللغات الثلاث (الفرنسية، العربية، الإنجليزية) لاستهداف الجمهور المحلي والدولي.</li>
+  </ul>
+
+  <h2>التغطية الجغرافية في النسخة الأولى (V1)</h2>
+  <div class="big-note">
+    <h4>المرحلة الأولى تُغَطِّي ثلاث مدن</h4>
+    <p>تم اختيار <span class="highlight">الجزائر العاصمة</span>، <span class="highlight">وهران</span>، و<span class="highlight">مستغانم</span> كمدن انطلاق، لكن النظام جاهز تقنيا لاستقبال <strong>أي مدينة جزائرية إضافية</strong> يضيفها المسؤول عبر لوحة الإدارة.</p>
+  </div>
+
+  <h2>الحالة الحالية للمشروع</h2>
+  <table>
+    <tr><th>البند</th><th>الحالة</th></tr>
+    <tr><td>الموقع العام (للزوار)</td><td><span class="pill green">مُفَعَّل</span></td></tr>
+    <tr><td>لوحة الإدارة</td><td><span class="pill green">مُفَعَّلة</span></td></tr>
+    <tr><td>قاعدة البيانات</td><td><span class="pill green">نشطة (Neon)</span></td></tr>
+    <tr><td>الاستضافة</td><td><span class="pill green">مباشرة على Vercel</span></td></tr>
+    <tr><td>عنوان الموقع</td><td><span class="url">athlora-livid.vercel.app</span></td></tr>
+    <tr><td>النسخ الاحتياطي</td><td><span class="pill green">تلقائي</span></td></tr>
+  </table>
+</section>
+
+<!-- ========= 2. SITE PUBLIC ========= -->
+<section class="section">
+  <h1>٢. الموقع العام — ما يراه الزوار</h1>
+
+  <h2>الصفحة الرئيسية</h2>
+  <p>عند دخول الزائر إلى الموقع، يرى:</p>
+  <ul>
+    <li><strong>شريط علوي (Header)</strong> فيه الشعار وروابط الأقسام الرئيسية ومبدِّل اللغة (FR · AR · EN).</li>
+    <li><strong>قسم الاستقبال (Hero)</strong>: شعار ترحيب، صورة جذابة، وشريط بحث سريع.</li>
+    <li><strong>خريطة تفاعلية</strong> تعرض المدن الثلاث مع عدّاد لكل مدينة.</li>
+    <li><strong>فعاليات مميزة قادمة</strong>: أول 3 فعاليات بتاريخ المستقبل.</li>
+    <li><strong>أنشطة مميزة</strong>: مختارة من الكتالوج.</li>
+    <li><strong>إقامات مقترحة</strong>: مختارة من الكتالوج.</li>
+    <li><strong>قسم القيم</strong>: ما يميز المنصة.</li>
+    <li><strong>شريط سفلي (Footer)</strong>: معلومات الاتصال، الشبكات الاجتماعية، روابط سريعة.</li>
+  </ul>
+
+  <h2>كتالوج الفعاليات</h2>
+  <p>الزائر يستطيع:</p>
+  <ul>
+    <li>تصفح جميع الفعاليات المنشورة مرتبة حسب التاريخ.</li>
+    <li>التصفية حسب <strong>المدينة</strong>، <strong>نوع الرياضة</strong>، <strong>الفترة الزمنية</strong>.</li>
+    <li><strong>البحث النصي</strong>: كتابة كلمة في شريط البحث (مثلا "ماراثون") تُظهر فورا الفعاليات ذات الصلة.</li>
+    <li>الضغط على فعالية لعرض صفحة التفاصيل.</li>
+  </ul>
+
+  <h2>صفحة تفاصيل الفعالية</h2>
+  <p>تحتوي على:</p>
+  <ul>
+    <li>صورة رئيسية كبيرة + معرض صور إضافية (حتى 4 صور).</li>
+    <li>العنوان، التاريخ، المدينة، السعر، عدد الأماكن المتبقية.</li>
+    <li>وصف تفصيلي بلغة الزائر.</li>
+    <li>زر <strong>«أحجز مكاني»</strong> يفتح نموذج التسجيل.</li>
+    <li>زر <strong>مشاركة</strong> (WhatsApp، Facebook، X، نسخ الرابط).</li>
+    <li>وسوم (tags) للتصنيف السريع.</li>
+    <li>رابط إلى Google Maps لموقع الفعالية.</li>
+    <li>قسم «إقامات قريبة» لاقتراح أماكن مبيت.</li>
+  </ul>
+
+  <div class="card green">
+    <h4>🟢 شارة الأماكن المتبقية</h4>
+    <p>كل فعالية ونشاط يظهر عليه مؤشر لوني:</p>
+    <ul style="margin-top: 2mm;">
+      <li><span class="pill green">أماكن متاحة</span> — عدد الأماكن المتبقية كافٍ</li>
+      <li><span class="pill" style="background:#F59E0B">آخر الأماكن</span> — تبقى أقل من 5 أماكن (مع نبضة)</li>
+      <li><span class="pill" style="background:#E11D48">مكتمل</span> — لا توجد أماكن، النموذج يُقْفَل تلقائيا</li>
+    </ul>
+  </div>
+
+  <h2>كتالوج الأنشطة والإقامات</h2>
+  <p>نفس النمط: قوائم قابلة للتصفية والبحث، وصفحات تفاصيل بنفس البنية.</p>
+
+  <h2>صفحة «اقترح علينا» (/proposer)</h2>
+  <div class="card amber">
+    <p>هذه صفحة مميزة يستطيع أي زائر من خلالها اقتراح <strong>فعالية</strong> أو <strong>نشاط</strong> أو <strong>إقامة</strong> جديدة. الاقتراح يصل إلى لوحة الإدارة في قسم <strong>المقترحات</strong>، فيراجعه المسؤول ويقرر الموافقة أو الرفض.</p>
+  </div>
+
+  <h2>صفحة اتصال بنا</h2>
+  <p>نموذج تواصل بسيط يصل إلى قسم <strong>الرسائل</strong> في لوحة الإدارة.</p>
+</section>
+
+<!-- ========= 3. LOGIN ========= -->
+<section class="section">
+  <h1>٣. الدخول إلى لوحة الإدارة</h1>
+
+  <h2>الرابط</h2>
+  <div class="big-note">
+    <h4>عنوان لوحة الإدارة</h4>
+    <p class="url" style="font-size: 14pt;">athlora-livid.vercel.app/admin/login</p>
+    <p style="margin-top: 3mm;">احفظ هذا الرابط في المفضلة. لن يظهر في أي مكان على الموقع العام.</p>
+  </div>
+
+  <h2>خطوات الاتصال</h2>
+  <div class="step">
+    <div class="step-num">١</div>
+    <div class="step-body">افتح الرابط أعلاه في المتصفح (Chrome، Firefox، Safari، Edge).</div>
+  </div>
+  <div class="step">
+    <div class="step-num">٢</div>
+    <div class="step-body">أدخل البريد الإلكتروني للمسؤول (الذي تم تسجيله من قِبَل المطوّر).</div>
+  </div>
+  <div class="step">
+    <div class="step-num">٣</div>
+    <div class="step-body">أدخل كلمة السر الخاصة بك.</div>
+  </div>
+  <div class="step">
+    <div class="step-num">٤</div>
+    <div class="step-body">اضغط «تسجيل الدخول». سيتم توجيهك مباشرة إلى لوحة المعلومات.</div>
+  </div>
+
+  <h2>الأمان في تسجيل الدخول</h2>
+  <ul>
+    <li>كلمات السر <strong>مُشَفَّرَة</strong> في قاعدة البيانات (bcrypt).</li>
+    <li>الجلسة محفوظة في <strong>كوكي آمن (httpOnly)</strong> — لا يستطيع أي موقع آخر الوصول إليها.</li>
+    <li>حماية ضد <strong>محاولات التخمين</strong>: بعد عدة محاولات فاشلة، يتم إبطاء الاستجابة.</li>
+    <li>عدم كشف وجود/عدم وجود البريد: نفس الرسالة في جميع الأخطاء.</li>
+  </ul>
+
+  <div class="card amber">
+    <h4>⚠️ نصيحة مهمة</h4>
+    <p>لا تشارك كلمة السر مع أي شخص. في حال نسيتها، تواصل مع المطوّر لإعادة تعيينها.</p>
+  </div>
+</section>
+
+<!-- ========= 4. DASHBOARD ========= -->
+<section class="section">
+  <h1>٤. لوحة المعلومات (Dashboard)</h1>
+
+  <p>أول ما تراه بعد تسجيل الدخول: لوحة شاملة تعطيك نظرة عامة عن كل شيء.</p>
+
+  <h2>المؤشرات الستة (KPI)</h2>
+  <table>
+    <tr><th>المؤشر</th><th>ماذا يعني؟</th></tr>
+    <tr><td>الفعاليات</td><td>إجمالي الفعاليات في النظام (منشورة + مخفية)</td></tr>
+    <tr><td>الأنشطة</td><td>إجمالي الأنشطة</td></tr>
+    <tr><td>الإقامات</td><td>إجمالي الإقامات</td></tr>
+    <tr><td>الحجوزات</td><td>إجمالي طلبات الحجز (كل الحالات)</td></tr>
+    <tr><td>الرسائل</td><td>إجمالي رسائل الاتصال</td></tr>
+    <tr><td>المقترحات</td><td>المقترحات المعلّقة في انتظار المراجعة</td></tr>
+  </table>
+
+  <h2>شريط «إجراء مطلوب»</h2>
+  <div class="card amber">
+    <p>يظهر هذا الشريط البرتقالي <strong>فقط إذا كان هناك ما يجب التعامل معه</strong>:</p>
+    <ul>
+      <li>حجوزات في انتظار الرد (<strong>en_attente</strong>)</li>
+      <li>مقترحات جديدة لم تُراجَع</li>
+      <li>رسائل غير مقروءة</li>
+    </ul>
+    <p>كل حالة بها رابط مباشر إلى الصفحة المعنية.</p>
+  </div>
+
+  <h2>المنطقة اليمنى</h2>
+  <ul>
+    <li><strong>آخر الحجوزات</strong>: جدول صغير بآخر 5 حجوزات.</li>
+    <li><strong>آخر المقترحات</strong>: آخر 5 مقترحات معلّقة.</li>
+    <li><strong>فعاليات على وشك الاكتمال</strong>: فعاليات بنسبة ملء ≥ 80% (مع شريط تقدم).</li>
+  </ul>
+
+  <h2>الشريط الجانبي (Sidebar)</h2>
+  <p>يحتوي على كل الأقسام. <strong>الشارات البرتقالية</strong> بجانب أسماء الأقسام تُبَلِّغُك فورا بوجود عناصر تحتاج إلى اهتمام:</p>
+  <ul>
+    <li>الحجوزات → عدد الحجوزات في الانتظار</li>
+    <li>المقترحات → عدد المقترحات المعلّقة</li>
+    <li>الرسائل → عدد الرسائل غير المقروءة</li>
+  </ul>
+</section>
+
+<!-- ========= 5. CRUD ========= -->
+<section class="section">
+  <h1>٥. إدارة المحتوى (الفعاليات / الأنشطة / الإقامات)</h1>
+
+  <p>كل الأنواع الثلاثة تعمل بنفس الطريقة. الفرق فقط في الحقول الخاصة بكل نوع.</p>
+
+  <h2>قائمة العناصر</h2>
+  <p>في الصفحة الرئيسية لكل قسم، ترى:</p>
+  <ul>
+    <li><strong>بطاقات ملوّنة</strong> بصورة رئيسية (3 أعمدة على الشاشة الكبيرة):
+      <ul>
+        <li>برتقالي للفعاليات</li>
+        <li>أزرق للأنشطة</li>
+        <li>كحلي للإقامات</li>
+      </ul>
+    </li>
+    <li><strong>شريط بحث</strong> للعثور بسرعة.</li>
+    <li>فلتر بين <strong>«منشور»</strong> و <strong>«مخفي»</strong>.</li>
+    <li>زر برتقالي كبير <strong>«إضافة»</strong> في الأعلى.</li>
+  </ul>
+
+  <h2>إضافة عنصر جديد</h2>
+  <div class="step">
+    <div class="step-num">١</div>
+    <div class="step-body">اضغط زر «إضافة» (أعلى الصفحة يمينا).</div>
+  </div>
+  <div class="step">
+    <div class="step-num">٢</div>
+    <div class="step-body">املأ الحقول المطلوبة:
+      <ul style="margin-top: 2mm;">
+        <li><strong>العنوان بالفرنسية (إجباري)</strong></li>
+        <li><strong>العنوان بالعربية (مُوصى به)</strong></li>
+        <li>العنوان بالإنجليزية (اختياري — إذا لم يُمْلأ، يظهر مكانه الفرنسية)</li>
+        <li>الوصف بالفرنسية (إجباري)</li>
+        <li>الوصف بالعربية (مُوصى به)</li>
+        <li>المدينة، الرياضة/الفئة، التاريخ، السعر...</li>
+      </ul>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">٣</div>
+    <div class="step-body"><strong>الصورة الرئيسية</strong>: اضغط «اختر صورة» ثم ارفع ملفا بامتداد JPG/PNG/WEBP (الحد الأقصى 5 ميغا).</div>
+  </div>
+  <div class="step">
+    <div class="step-num">٤</div>
+    <div class="step-body"><strong>المعرض (اختياري)</strong>: أضف حتى 4 صور إضافية ستظهر للزائر في منبثق (lightbox).</div>
+  </div>
+  <div class="step">
+    <div class="step-num">٥</div>
+    <div class="step-body"><strong>الوسوم (Tags)</strong>: أضف كلمات مفتاحية بسيطة (اكتب الكلمة ثم Enter). مثل: <code>trail</code>، <code>family</code>، <code>sunset</code>. تساعد الزوار على التصفية.</div>
+  </div>
+  <div class="step">
+    <div class="step-num">٦</div>
+    <div class="step-body">اختر الحالة: <strong>«منشور»</strong> ليظهر فورا للزوار، أو <strong>«مخفي»</strong> للاحتفاظ به كمسودة.</div>
+  </div>
+  <div class="step">
+    <div class="step-num">٧</div>
+    <div class="step-body">اضغط <strong>«حفظ»</strong>. سترى رسالة تأكيد، وستُعاد إلى القائمة.</div>
+  </div>
+
+  <h2>تعديل / حذف / تغيير حالة النشر</h2>
+  <p>كل بطاقة في القائمة تحتوي على ثلاثة أزرار في الأسفل:</p>
+  <ul>
+    <li><span class="pill">تعديل</span> — تفتح نفس النموذج مع البيانات الحالية</li>
+    <li>زر مُبَدِّل النشر/الإخفاء (👁️)</li>
+    <li>زر الحذف (🗑️) — يطلب تأكيدا قبل التنفيذ</li>
+  </ul>
+
+  <div class="big-note">
+    <h4>🔑 معلومة ذهبية: الأماكن المتبقية</h4>
+    <p>عند إنشاء فعالية أو نشاط، املأ حقل <strong>«عدد الأماكن المتاحة»</strong>. سيحسب النظام تلقائيا كم حجزا مُؤَكَّدا، ويعرض الرقم المتبقي للزوار، ويُقْفِل النموذج تلقائيا عند اكتمال العدد.</p>
+  </div>
+</section>
+
+<!-- ========= 6. REQUESTS ========= -->
+<section class="section">
+  <h1>٦. الحجوزات والمقترحات والرسائل</h1>
+
+  <h2>الحجوزات</h2>
+  <p>كلما ملأ زائر نموذج حجز، يصل الطلب هنا بحالة <strong>«في الانتظار»</strong>.</p>
+
+  <h3>معلومات كل حجز</h3>
+  <ul>
+    <li>اسم العميل، الهاتف، البريد الإلكتروني (إن وُجد)</li>
+    <li>الفعالية/النشاط/الإقامة المحجوزة</li>
+    <li>عدد الأشخاص، التاريخ (للإقامات: تاريخا الوصول والمغادرة)</li>
+    <li>ملاحظة اختيارية كتبها الزائر</li>
+    <li>تاريخ وصول الطلب</li>
+  </ul>
+
+  <h3>ما يمكنك فعله</h3>
+  <ul>
+    <li><span class="pill green">تأكيد</span> — الحجز مُؤَكَّد (يُحْسَب في الأماكن المأخوذة)</li>
+    <li><span class="pill" style="background:#F59E0B">معلّق</span> — الحالة الافتراضية</li>
+    <li><span class="pill" style="background:#E11D48">رفض</span> — رفض الحجز</li>
+    <li>تواصل مع العميل عبر <strong>الهاتف</strong> أو <strong>البريد</strong> للتأكيد النهائي قبل الضغط على «تأكيد».</li>
+  </ul>
+
+  <h3>فلترة وتصدير</h3>
+  <p>يمكن التصفية حسب الحالة (معلّق / مؤكَّد / مرفوض). زر <strong>«تصدير CSV»</strong> يحفظ الحجوزات في ملف Excel لإدارة محاسبية خارجية.</p>
+
+  <h2>المقترحات</h2>
+  <p>عندما يملأ زائر نموذج «اقترح علينا»، يصل اقتراحه هنا.</p>
+  <div class="step">
+    <div class="step-num">١</div>
+    <div class="step-body">افتح المقترح، اقرأ البيانات، تحقق من المعلومات.</div>
+  </div>
+  <div class="step">
+    <div class="step-num">٢</div>
+    <div class="step-body">إذا كان مناسبا: اضغط <strong>«قبول»</strong>. يُنْسَخ المحتوى تلقائيا إلى الكتالوج المناسب (فعاليات/أنشطة/إقامات) بحالة «مخفي» ليمكنك تحسينه قبل النشر.</div>
+  </div>
+  <div class="step">
+    <div class="step-num">٣</div>
+    <div class="step-body">إذا كان غير مناسب: اضغط <strong>«رفض»</strong>. سيختفي من القائمة النشطة.</div>
+  </div>
+
+  <h2>الرسائل</h2>
+  <p>كل رسالة من نموذج «اتصل بنا» تصل هنا.</p>
+  <ul>
+    <li>تظهر الرسائل غير المقروءة بشارة <strong>«جديد»</strong>.</li>
+    <li>زر <strong>«تحديد كمقروء»</strong> لكل رسالة.</li>
+    <li>زر <strong>«تحديد الكل كمقروء»</strong> في أعلى الصفحة.</li>
+    <li>زر <strong>«تصدير CSV»</strong> لاستخراج كل الرسائل إلى ملف Excel.</li>
+  </ul>
+</section>
+
+<!-- ========= 7. SETTINGS ========= -->
+<section class="section">
+  <h1>٧. الإعدادات العامة</h1>
+
+  <p>صفحة الإعدادات (<code>/admin/settings</code>) تحتوي على ثلاثة أقسام:</p>
+
+  <h2>قسم «الاستقبال»</h2>
+  <p>تخصيص نصوص الصفحة الرئيسية:</p>
+  <ul>
+    <li><strong>العنوان بالفرنسية والعربية والإنجليزية</strong></li>
+    <li><strong>العنوان الفرعي بالثلاث لغات</strong></li>
+    <li><strong>معاينة مباشرة</strong> على اليمين (FR + AR) قبل الحفظ</li>
+  </ul>
+
+  <h2>قسم «الاتصال»</h2>
+  <ul>
+    <li>الهاتف الرئيسي (مثل <span class="mono">+213 555 00 00 00</span>)</li>
+    <li>رقم WhatsApp</li>
+    <li>البريد الإلكتروني</li>
+    <li>العنوان الفيزيائي</li>
+    <li>رابط الموقع على Google Maps</li>
+  </ul>
+  <div class="card blue">
+    <h4>💡 حيلة مفيدة</h4>
+    <p>في حقل Google Maps، <strong>الصق رابط Google Maps كاملا</strong> (مثل <span class="mono">https://maps.app.goo.gl/XYZ</span>). النظام يستخرج <strong>الإحداثيات تلقائيا</strong> (خط الطول والعرض) ويولّد زر «معاينة» للتحقق.</p>
+  </div>
+
+  <h2>قسم «الشبكات الاجتماعية»</h2>
+  <p>4 حقول للروابط:</p>
+  <ul>
+    <li>Facebook</li>
+    <li>Instagram</li>
+    <li>TikTok</li>
+    <li>YouTube</li>
+  </ul>
+  <p>الأيقونات تظهر تلقائيا في Footer الموقع العام عند ملء الحقل.</p>
+</section>
+
+<!-- ========= 8. ADVANCED FEATURES ========= -->
+<section class="section">
+  <h1>٨. الميزات المتقدمة</h1>
+
+  <h2>الخريطة التفاعلية في الصفحة الرئيسية</h2>
+  <div class="card">
+    <p>خريطة حقيقية مبنية على <strong>OpenStreetMap</strong> (مجانية، مفتوحة المصدر، <strong>بدون أي مفتاح API</strong>):</p>
+    <ul>
+      <li>3 نقاط برتقالية على المدن الثلاث</li>
+      <li>كل نقطة تعرض <strong>عدد العناصر</strong> في تلك المدينة</li>
+      <li>نقر على النقطة يفتح بطاقة صغيرة بثلاثة روابط: الفعاليات، الأنشطة، الإقامات في تلك المدينة</li>
+      <li>تكبير / تصغير بالأزرار (معطّل على التمرير لعدم عرقلة التصفح)</li>
+    </ul>
+  </div>
+
+  <h2>زر المشاركة الاجتماعية</h2>
+  <p>في كل صفحة تفاصيل (فعالية/نشاط/إقامة):</p>
+  <ul>
+    <li><strong>WhatsApp</strong> — يفتح محادثة مع رابط جاهز للإرسال</li>
+    <li><strong>Facebook</strong> — مشاركة على صفحتك الشخصية أو صفحة</li>
+    <li><strong>X (Twitter)</strong> — تغريدة مع العنوان والرابط</li>
+    <li><strong>نسخ الرابط</strong> — نسخ URL إلى الحافظة لإرساله بالطريقة التي تفضّل</li>
+  </ul>
+
+  <h2>نظام الوسوم (Tags)</h2>
+  <div class="card blue">
+    <p>لكل عنصر يمكنك إضافة حتى <strong>10 وسوم</strong> (كلمات مفتاحية بسيطة). مثل: <code>trail</code>، <code>sunset</code>، <code>halal</code>، <code>family</code>.</p>
+    <p>للزوار: كل وسم يظهر كـ <strong>pill</strong> قابل للنقر. النقر يعرض كل العناصر التي تحمل نفس الوسم.</p>
+  </div>
+
+  <h2>البحث النصي</h2>
+  <p>في كل كتالوج (فعاليات / أنشطة / إقامات) هناك شريط بحث بأيقونة عدسة. يبحث مباشرة (مع تأخير بسيط لتفادي بحث متكرر) في:</p>
+  <ul>
+    <li>العنوان بالفرنسية</li>
+    <li>العنوان بالعربية</li>
+    <li>العنوان بالإنجليزية</li>
+    <li>الوصف</li>
+  </ul>
+
+  <h2>معرض الصور (Lightbox)</h2>
+  <p>كل عنصر يستطيع احتواء <strong>4 صور إضافية</strong> بعد الصورة الرئيسية. الزائر يضغط على أي صورة فتفتح بحجم كامل مع:</p>
+  <ul>
+    <li>أسهم ← → للتنقل</li>
+    <li>زر إغلاق + مفتاح Escape</li>
+    <li>عدّاد (3 / 4 مثلا)</li>
+  </ul>
+
+  <h2>تصدير CSV</h2>
+  <p>زر «تصدير CSV» متوفّر في 3 صفحات: <strong>الحجوزات</strong>، <strong>المقترحات</strong>، <strong>الرسائل</strong>.</p>
+  <ul>
+    <li>الملف جاهز للفتح مباشرة في <strong>Excel العربي</strong> (ترميز UTF-8 BOM، فاصل الفاصلة المنقوطة).</li>
+    <li>اسم الملف يحتوي على التاريخ تلقائيا، مثل: <code>reservations-2026-12-06.csv</code></li>
+    <li>الملف يحترم الفلتر الحالي (إذا فلترت على «معلّق» مثلا، يصدّر المعلّقات فقط).</li>
+  </ul>
+</section>
+
+<!-- ========= 9. MULTILINGUAL ========= -->
+<section class="section">
+  <h1>٩. نظام ثلاثي اللغات</h1>
+
+  <div class="card">
+    <h4>اللغات المدعومة</h4>
+    <ul>
+      <li><strong>الفرنسية (FR)</strong> — اللغة الأساسية، إجبارية لكل عنصر</li>
+      <li><strong>العربية (AR)</strong> — موصى بها بشدة، الموقع يعمل من اليمين لليسار (RTL)</li>
+      <li><strong>الإنجليزية (EN)</strong> — اختيارية، للجمهور الدولي</li>
+    </ul>
+  </div>
+
+  <h2>كيف يختار الزائر اللغة؟</h2>
+  <p>في أعلى الصفحة يوجد مُبَدِّل <strong>FR / AR / EN</strong>. اللغة تُحْفَظ في المتصفح.</p>
+
+  <h2>الروابط حسب اللغة</h2>
+  <table>
+    <tr><th>اللغة</th><th>مثال رابط</th></tr>
+    <tr><td>الفرنسية</td><td class="url">athlora-livid.vercel.app/evenements</td></tr>
+    <tr><td>العربية</td><td class="url">athlora-livid.vercel.app/ar/evenements</td></tr>
+    <tr><td>الإنجليزية</td><td class="url">athlora-livid.vercel.app/en/evenements</td></tr>
+  </table>
+
+  <h2>قاعدة بسيطة للإدارة</h2>
+  <div class="big-note">
+    <h4>عند إنشاء محتوى جديد</h4>
+    <ul>
+      <li>املأ الحقول بالفرنسية <strong>دائما</strong> (إجبارية).</li>
+      <li>املأ الحقول بالعربية <strong>كلما استطعت</strong> (لجمهورك المحلي).</li>
+      <li>الإنجليزية <strong>اختيارية</strong>. إذا تركتها فارغة، يظهر النص الفرنسي للزوار الناطقين بالإنجليزية.</li>
+      <li>في القائمة، تظهر شارة <strong>«EN مفقود»</strong> للعناصر التي لم تُتَرْجَم.</li>
+    </ul>
+  </div>
+
+  <h2>الدعم الكامل للعربية (RTL)</h2>
+  <ul>
+    <li>كل عناصر الواجهة تنعكس (right-to-left) في النسخة العربية.</li>
+    <li>خط <strong>Noto Naskh Arabic</strong> احترافي لعرض النصوص.</li>
+    <li>الأرقام والعناوين الإلكترونية والهواتف تبقى في الاتجاه الصحيح (LTR).</li>
+  </ul>
+</section>
+
+<!-- ========= 10. SECURITY ========= -->
+<section class="section">
+  <h1>١٠. الأمان والحماية</h1>
+
+  <p>الأمان أُخذ بعين الاعتبار في كل خطوة. ما تم تطبيقه:</p>
+
+  <h2>حماية كلمات السر</h2>
+  <ul>
+    <li>تشفير <strong>bcrypt</strong> (معيار صناعي قوي).</li>
+    <li>لا يتم تخزين كلمات السر بصيغتها الأصلية أبدا.</li>
+    <li>حتى في حال وصول شخص إلى قاعدة البيانات، لا يستطيع قراءة كلمات السر.</li>
+  </ul>
+
+  <h2>حماية الجلسات</h2>
+  <ul>
+    <li>كوكي <strong>httpOnly</strong> — لا يمكن للجافاسكريبت الوصول إليه (حماية ضد XSS).</li>
+    <li>مفتاح سري قوي (<code>SESSION_SECRET</code>) محفوظ كمتغير بيئة سري.</li>
+    <li>مدة صلاحية محدودة.</li>
+  </ul>
+
+  <h2>حماية النماذج العامة</h2>
+  <ul>
+    <li><strong>Honeypot</strong> — حقل مخفي يملأه الروبوت تلقائيا فيُطْرَد.</li>
+    <li><strong>Rate limit</strong> — 3 إرسالات كحد أقصى كل 10 دقائق لكل IP (ضد الإغراق).</li>
+    <li>التحقق من كل البيانات على الخادم (Zod) قبل الحفظ.</li>
+  </ul>
+
+  <h2>حماية رفع الصور</h2>
+  <ul>
+    <li>أنواع ملفات مسموحة فقط: <code>JPG</code>، <code>PNG</code>، <code>WEBP</code>.</li>
+    <li>الحد الأقصى: 5 ميغابايت.</li>
+    <li>فحص MIME type + امتداد الملف معا.</li>
+    <li>رفض امتدادات خطيرة (<code>.html</code>، <code>.svg</code> لحماية إضافية).</li>
+  </ul>
+
+  <h2>حماية الروابط الخارجية</h2>
+  <ul>
+    <li>رفض <code>javascript:</code>، <code>data:</code>، <code>mailto:</code>.</li>
+    <li>فقط HTTPS/HTTP المشروعان مسموحان.</li>
+  </ul>
+
+  <h2>رؤوس HTTP الأمنية</h2>
+  <ul>
+    <li><code>X-Content-Type-Options: nosniff</code></li>
+    <li><code>Referrer-Policy</code></li>
+    <li><code>X-Frame-Options</code> (ضد clickjacking)</li>
+    <li><code>Permissions-Policy</code></li>
+  </ul>
+
+  <h2>قاعدة البيانات</h2>
+  <ul>
+    <li>اتصال مُشَفَّر (TLS) بين التطبيق وقاعدة البيانات.</li>
+    <li>فروع منفصلة: <strong>dev</strong> (للتطوير)، <strong>main</strong> (للإنتاج).</li>
+    <li>نسخ احتياطية تلقائية من Neon.</li>
+  </ul>
+
+  <div class="big-note">
+    <h4>📋 ملخص: ما تم إصلاحه في مراجعة الأمان قبل التسليم</h4>
+    <ul>
+      <li>إجبار وجود مفتاح جلسة قوي (منع استخدام قيمة افتراضية ضعيفة في الإنتاج).</li>
+      <li>قائمة بيضاء للصور المُرْسَلة من المقترحات العامة (منع صور من مواقع غير موثوقة).</li>
+      <li>التحقق الصارم من نوع ملفات الصور عند الرفع من الإدارة.</li>
+      <li>حماية روابط Google Maps والمواقع الخارجية.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========= 11. HOSTING ========= -->
+<section class="section">
+  <h1>١١. الاستضافة والتحديثات</h1>
+
+  <h2>البنية التحتية</h2>
+  <table>
+    <tr><th>الخدمة</th><th>المزوّد</th><th>الوظيفة</th></tr>
+    <tr><td>الاستضافة</td><td>Vercel</td><td>تشغيل الموقع وتوزيعه عالميا</td></tr>
+    <tr><td>قاعدة البيانات</td><td>Neon (Postgres)</td><td>حفظ كل البيانات</td></tr>
+    <tr><td>تخزين الصور</td><td>Vercel Blob</td><td>تخزين الصور المرفوعة</td></tr>
+    <tr><td>الكود المصدري</td><td>GitHub</td><td>النسخ الاحتياطي + التعاون</td></tr>
+  </table>
+
+  <h2>النشر التلقائي</h2>
+  <div class="card green">
+    <p>أي تعديل يقوم به المطوّر على كود الموقع ويرفعه إلى GitHub، <strong>ينشره Vercel تلقائيا</strong> على الموقع المباشر خلال <strong>20-30 ثانية</strong>. لا حاجة لأي تدخل يدوي.</p>
+  </div>
+
+  <h2>معاينة التعديلات قبل الإنتاج</h2>
+  <p>لكل تغيير جديد، يُنْشِئُ Vercel <strong>رابطا مؤقتا</strong> للمعاينة قبل نشره على الإنتاج. هذا يتيح للمطوّر اختبار التغييرات دون التأثير على الموقع الرسمي.</p>
+
+  <h2>النسخ الاحتياطي</h2>
+  <ul>
+    <li>قاعدة البيانات: نسخ احتياطية تلقائية من Neon (الأيام السبعة الأخيرة متاحة للاستعادة).</li>
+    <li>الكود: محفوظ على GitHub مع كامل التاريخ.</li>
+    <li>الصور: محفوظة على Vercel Blob مع نسخ متعددة.</li>
+  </ul>
+
+  <h2>المراقبة</h2>
+  <ul>
+    <li>لوحة Vercel تعرض كل الزيارات، الأخطاء، سرعة التحميل.</li>
+    <li>تنبيهات تلقائية في حال حدوث مشكلة.</li>
+  </ul>
+</section>
+
+<!-- ========= 12. FAQ + SUPPORT ========= -->
+<section class="section">
+  <h1>١٢. أسئلة شائعة ودعم فني</h1>
+
+  <h2>أسئلة شائعة</h2>
+
+  <h3>كيف أضيف مدينة جديدة؟</h3>
+  <p>عند إنشاء فعالية/نشاط/إقامة، اكتب اسم المدينة الجديدة في حقل «المدينة». ستُضَاف تلقائيا إلى قائمة الفلترة.</p>
+
+  <h3>نسيت كلمة السر، ماذا أفعل؟</h3>
+  <p>تواصل مع المطوّر. يستطيع إعادة تعيين كلمة سر جديدة لك خلال دقائق عبر سكريبت <code>admin:create</code>.</p>
+
+  <h3>هل يمكن إضافة مسؤولين آخرين؟</h3>
+  <p>نعم. المطوّر يستطيع إنشاء حسابات مسؤولين إضافية حسب الحاجة.</p>
+
+  <h3>ما الذي يحدث إذا حذفت عنصرا بالخطأ؟</h3>
+  <p>الحذف نهائي. لكن المطوّر يستطيع استعادة البيانات من <strong>النسخة الاحتياطية اليومية</strong> لـ Neon (آخر 7 أيام).</p>
+
+  <h3>هل يمكنني رؤية الموقع بالعربية؟</h3>
+  <p>نعم. غيّر اللغة من الزاوية العليا، أو انتقل مباشرة إلى <span class="url">/ar</span>.</p>
+
+  <h3>ما الفرق بين «في الانتظار» و«مؤكد» و«مرفوض» للحجز؟</h3>
+  <ul>
+    <li><strong>في الانتظار</strong>: حالة افتراضية، الحجز لم يُحْسَب في الأماكن المأخوذة.</li>
+    <li><strong>مؤكد</strong>: اتصلتَ بالعميل وأكّدتَ له الحجز. يُحْسَب في الأماكن المأخوذة ويقلّل من المتبقي.</li>
+    <li><strong>مرفوض</strong>: لا يُحْسَب، ويبقى في السجل للمتابعة.</li>
+  </ul>
+
+  <h3>كيف أعلم أن هناك حجزا جديدا؟</h3>
+  <p>عند دخول لوحة الإدارة، <strong>الشارة البرتقالية</strong> على بند «الحجوزات» في الشريط الجانبي تعرض الرقم. كما يظهر شريط «إجراء مطلوب» على لوحة المعلومات.</p>
+
+  <h3>هل الموقع آمن للزوار؟</h3>
+  <p>نعم. HTTPS مُفَعَّل، لا توجد نماذج دفع (الدفع يتم مباشرة مع المنظم). لا يتم جمع بيانات حساسة مثل بطاقات الائتمان.</p>
+
+  <h2>كيفية طلب الدعم</h2>
+  <div class="big-note">
+    <h4>📞 الاتصال بالفريق التقني</h4>
+    <p>إذا واجهت أي مشكلة أو كانت لديك ملاحظة، تواصل مع المطوّر مباشرة. يُفَضَّل إرفاق:</p>
+    <ul>
+      <li>وصف واضح للمشكلة (ماذا فعلتَ، ماذا حدث، ماذا كنتَ تتوقع).</li>
+      <li>لقطة شاشة إن أمكن.</li>
+      <li>الوقت التقريبي للمشكلة.</li>
+      <li>المتصفح المُسْتَخْدَم (Chrome، Firefox...).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========= LAST PAGE ========= -->
+<section class="last-page">
+  <div class="thanks">شكرا لثقتك<br/>في <span>أَثلورا</span></div>
+  <p style="font-size: 14pt; max-width: 140mm; margin: 0 auto;">
+    تم تصميم هذه المنصة بعناية لتقدّم لك أداة احترافية، سهلة الاستخدام، وقابلة للتطوّر مع نمو مشروعك.
+  </p>
+
+  <div class="sign">
+    <strong style="font-size: 14pt; display: block; margin-bottom: 4mm;">المطوّر</strong>
+    <div style="font-size: 12pt;">
+      محمد الطاهر الشيخ<br/>
+      <span class="email">cheikhmohamedtahar@gmail.com</span>
+    </div>
+    <hr style="border: none; border-top: 1px solid #CBD5E1; margin: 6mm 0;" />
+    <strong style="display: block; margin-bottom: 2mm;">المنصة</strong>
+    <span class="url">athlora-livid.vercel.app</span><br/>
+    <span class="url" style="font-size: 10pt;">athlora-livid.vercel.app/admin/login</span>
+  </div>
+
+  <div style="margin-top: 20mm; font-size: 10pt; color: #94A3B8;">
+    نسخة الدليل: ديسمبر 2026 — المرحلة الأولى (V1)
+  </div>
+</section>
+
+</body>
+</html>
