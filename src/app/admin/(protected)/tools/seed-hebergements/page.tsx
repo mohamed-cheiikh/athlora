@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { hebergements, type HebergementInsert } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { notFound } from "next/navigation";
 
 const ENTRIES: HebergementInsert[] = [
   // ALGER
@@ -324,8 +325,23 @@ const ENTRIES: HebergementInsert[] = [
 
 export const dynamic = "force-dynamic";
 
-export default async function SeedHebergementsPage() {
+async function authorize(searchParams: Promise<{ token?: string }>) {
+  const { token } = await searchParams;
+  const expected = process.env.SEED_TOKEN;
+  if (expected && token && token === expected) return;
   await requireAdmin();
+}
+
+export default async function SeedHebergementsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ token?: string }>;
+}) {
+  try {
+    await authorize(searchParams);
+  } catch {
+    notFound();
+  }
 
   const results: { slug: string; status: "added" | "skipped"; nom: string }[] = [];
   for (const entry of ENTRIES) {
